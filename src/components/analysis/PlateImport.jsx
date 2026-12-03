@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Download, FileSpreadsheet } from 'lucide-react';
 import StudioSelect from '@/components/StudioSelect';
+import ResultActions from '@/components/results/ResultActions';
 import { getProtocols } from '@/data/absorbanceProtocols';
 import { buildPlatePreview, buildPlateSamples, identifyPlateAssays } from '@/utils/plateImport';
 import { analyzeSample, absorbanceMetrics, resultIssue } from '@/utils/resultCalculations';
@@ -308,10 +309,16 @@ export default function PlateImport({ workbook, fileName, sheetIndex: initialShe
   const sheet=sheets[sheetIndex];
   if (!sheet) return <p role="alert" className="plate-error">{en?'No worksheets found in this workbook.':'이 파일에서 워크시트를 찾을 수 없습니다.'}</p>;
   const metadata=sheet.metadata||{};
+  const fileActions = [
+    {label: en ? 'Change file' : '파일 바꾸기', onSelect: onReplace},
+    {label: en ? 'Close preview' : '미리보기 닫기', onSelect: props.onCancel}
+  ];
   return <section className="plate-import" aria-label={en?'Excel plate preview':'Excel 플레이트 미리보기'}>
+    <ResultActions label={(en?'File actions · ':'파일 작업 · ')+fileName} items={fileActions}>{menu =>
     <header className="plate-heading" tabIndex={-1} ref={heading}><FileSpreadsheet size={24}/><div><h3>{en?'Excel plate preview':'Excel 플레이트 미리보기'}</h3><p>{fileName}</p></div>
       <button className="plate-btn plate-replace" type="button" onClick={onReplace}>{en?'Change file':'파일 바꾸기'}</button>
-    </header>
+      {menu}
+    </header>}</ResultActions>
     <div className={sheets.length > 1 ? "plate-sheet-info" : "plate-sheet-info plate-single-sheet"}>{sheets.length>1 ? <Selector label={en?'Worksheet':'워크시트'} value={sheetIndex} change={v=>setSheetIndex(Number(v))}
       options={sheets.map((s,i)=>({value:String(i),label:s.name}))}/> : <strong>{sheet.name}</strong>}
       <p>{[metadata.reader,metadata.plate,metadata.wavelengths?.length?[...new Set(metadata.wavelengths)].join(' / ')+' nm':''].filter(Boolean).join(' · ')}</p>

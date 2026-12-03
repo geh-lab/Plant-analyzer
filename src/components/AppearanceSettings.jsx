@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { Minus, Monitor, Moon, Plus, Settings2, Sun, X } from "lucide-react";
-import { applyDisplay, displayKey, readDisplay, scales } from "@/utils/appearance";
+import { applyDisplay, displayKey, readDisplay, reducedTransparencyQuery, saveDisplay, scales } from "@/utils/appearance";
 import "./appearance.css";
 import "./dark-surfaces.css";
 
@@ -10,14 +10,14 @@ const modes = [
   { id: "light", Icon: Sun, ko: "라이트", en: "Light" },
   { id: "dark", Icon: Moon, ko: "다크", en: "Dark" }
 ];
-
 export default function AppearanceSettings({ english }) {
   const [prefs, setPrefs] = useState(readDisplay);
   const settings = useRef(prefs);
   const label = english ? "Display settings" : "화면 설정";
   const index = scales.indexOf(prefs.scale);
   useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
+    const transparency = window.matchMedia(reducedTransparencyQuery);
     function syncSystem() { applyDisplay(settings.current); }
     function syncStorage(event) {
       if (event.key && event.key !== displayKey) return;
@@ -25,10 +25,12 @@ export default function AppearanceSettings({ english }) {
       applyDisplay(settings.current);
       setPrefs(settings.current);
     }
-    media.addEventListener("change", syncSystem);
+    colorScheme.addEventListener("change", syncSystem);
+    transparency.addEventListener("change", syncSystem);
     window.addEventListener("storage", syncStorage);
     return () => {
-      media.removeEventListener("change", syncSystem);
+      colorScheme.removeEventListener("change", syncSystem);
+      transparency.removeEventListener("change", syncSystem);
       window.removeEventListener("storage", syncStorage);
     };
   }, []);
@@ -38,7 +40,7 @@ export default function AppearanceSettings({ english }) {
     settings.current = next;
     applyDisplay(next);
     setPrefs(next);
-    try { localStorage.setItem(displayKey, JSON.stringify(next)); } catch { /* Session settings still apply. */ }
+    saveDisplay(next);
   }
   return <Popover.Root>
     <Popover.Trigger className="display-trigger" aria-label={label} title={label}><Settings2 size={18}/><span>{label}</span></Popover.Trigger>

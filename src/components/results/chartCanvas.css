@@ -1,4 +1,10 @@
 .distribution-figure {margin:0;min-width:0}
-.distribution-scroll {max-height:36rem;overflow:auto;border:1px solid #d7e1d7;border-radius:8px;background:#fff;overscroll-behavior:contain}
+.distribution-scroll {max-height:min(76vh,46rem);overflow:auto;border:1px solid var(--ui-line,#d7e1d7);border-radius:8px;background:#fff;overscroll-behavior:contain}
 .distribution-scroll svg {display:block;max-width:none;margin-inline:auto}
 .distribution-scroll:focus-visible {outline:2px solid #287a54;outline-offset:3px}
+.distribution-figure caption {text-align:start;font-weight:600;padding:.6rem .7rem}
+.distribution-figure .ra-scroll table+table {margin-top:.8rem}
+@media print {
+  .distribution-scroll {max-height:none;overflow:visible;border:0}
+  .distribution-scroll > svg {max-width:100%;height:auto;zoom:1}
+}

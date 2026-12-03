@@ -213,12 +213,12 @@ const drawings = {
   mda: Mda, h2o2: Peroxide, cat: Catalase, pod: Peroxidase, sod: Sod, dpph_scavenging: Dpph,
   chlorophyll_a_b: Chlorophyll, total_phenol: Phenols, total_flavonoid: Flavonoids, glucosinolate: Glucosinolates, anthocyanin: Anthocyanins
 };
-export default function AssayDiagram({id, en}) {
+export default function AssayDiagram({id, en, action, expanded = false}) {
   const svgId = useId();
   const figure = assayFigures[id], Drawing = drawings[id], lang = en ? 1 : 0;
   return <figure className="assay-diagram" data-method={id}>
-    <figcaption><span>{en ? 'Measurement principle' : '측정 원리'}</span><strong>{figure.name[lang]}</strong></figcaption>
-    <div className="assay-diagram-window"><svg viewBox="0 0 380 146" role="img" aria-labelledby={`${svgId}-title ${svgId}-desc`}>
+    <figcaption><span>{en ? 'Measurement principle' : '측정 원리'}</span><strong>{figure.name[lang]}</strong>{action}</figcaption>
+    <div className="assay-diagram-window" tabIndex={expanded ? 0 : undefined} role={expanded ? 'region' : undefined} aria-label={expanded ? figure.name[lang] : undefined}><svg viewBox="0 0 380 146" role="img" aria-labelledby={`${svgId}-title ${svgId}-desc`}>
       <title id={svgId+'-title'}>{figure.name[lang]}</title><desc id={svgId+'-desc'}>{figure.caption[lang]}</desc>
       <Drawing en={en} gradient={svgId+'-spectrum'}/>
     </svg></div>

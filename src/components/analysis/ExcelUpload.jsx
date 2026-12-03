@@ -11,11 +11,16 @@ export default function ExcelUpload({ analysisType, onSamplesUploaded, onCalibra
   const en = lang === "en";
   const t = (ko, eng) => en ? eng : ko;
   const input = useRef(null);
+  const chooseButton = useRef(null);
   const readId = useRef(0);
   const [dragging, setDragging] = useState(false);
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(false);
   const [workbookFile, setWorkbookFile] = useState(initialWorkbook || null);
+  function closePreview() {
+    setWorkbookFile(null);
+    requestAnimationFrame(() => chooseButton.current?.focus({preventScroll:true}));
+  }
 
   useEffect(() => () => { readId.current++; }, []);
 
@@ -98,7 +103,7 @@ export default function ExcelUpload({ analysisType, onSamplesUploaded, onCalibra
         <p>{t("파일을 놓으면 Excel의 검량선과 시료를 확인할 수 있습니다.", "Drop a workbook to review its calibration and samples.")}</p>
       </div></div>
       <div className="assay-form-tools">
-        <Button type="button" className="assay-form-submit" onClick={() => input.current?.click()} disabled={loading}><Upload aria-hidden="true"/>{loading ? t("파일 읽는 중…", "Reading file…") : t("Excel / CSV 선택", "Choose Excel / CSV")}</Button>
+        <Button ref={chooseButton} type="button" className="assay-form-submit" onClick={() => input.current?.click()} disabled={loading}><Upload aria-hidden="true"/>{loading ? t("파일 읽는 중…", "Reading file…") : t("Excel / CSV 선택", "Choose Excel / CSV")}</Button>
         <Button type="button" variant="outline" onClick={downloadTemplate}><Download aria-hidden="true"/>{t("CSV 양식 다운로드", "Download CSV template")}</Button>
       </div>
       <details className="plate-csv-help"><summary>{t("CSV 양식의 열", "CSV template columns")}</summary>
@@ -108,6 +113,6 @@ export default function ExcelUpload({ analysisType, onSamplesUploaded, onCalibra
     </div>}
     {status && <p role={status.error ? "alert" : "status"} className={status.error ? "plate-error" : "plate-note"}>{status.message}</p>}
     {workbookFile && <PlateImport key={workbookFile.fileName} {...workbookFile} analysisType={analysisType} lang={lang} params={params}
-      onReplace={() => input.current?.click()} onSwitchAssay={onSwitchAssay} onCalibrationPreview={onCalibrationPreview} onSamplesUploaded={added} onCancel={() => setWorkbookFile(null)}/>}
+      onReplace={() => input.current?.click()} onSwitchAssay={onSwitchAssay} onCalibrationPreview={onCalibrationPreview} onSamplesUploaded={added} onCancel={closePreview}/>}
   </div>;
 }

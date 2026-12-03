@@ -62,23 +62,24 @@ function DilutionLine({ rows, selected, setSelected, config, totalUl, en }) {
   </figure>;
 }
 
-export default function DilutionPlanner({config,en=false}) {
-  const [volume,setVolume]=useState(String(config.default_total_vol));
-  const [targets,setTargets]=useState(config.default_concs.join(', '));
-  const [selected,setSelected]=useState(null);
+export default function DilutionPlanner({config,en=false,draft,onEdit}) {
+  const volume=draft?.volume??String(config.default_total_vol);
+  const targets=draft?.targets??config.default_concs.join(', ');
+  const selected=draft?.selected;
   const plan=useMemo(()=>dilutionPlan(volume,targets,config.stock_conc),[volume,targets,config.stock_conc]);
   const {rows,totalUl,error}=plan;
   const index=rows.findIndex(r=>r.target===selected);
   const selectedIndex=index<0?Math.floor(rows.length/2):index;
   const current=rows[selectedIndex];
   const t=(ko,eng)=>en?eng:ko;
-  function reset() {setVolume(String(config.default_total_vol));setTargets(config.default_concs.join(', '));setSelected(null);}
+  function reset() {onEdit({volume:String(config.default_total_vol),targets:config.default_concs.join(', '),selected:null});}
+  function setSelected(target) {onEdit({selected:target});}
   return <section className="assay-detail-section dilution-planner">
     <h3>{t('표준용액 희석 계산기','Standard dilution planner')}</h3>
     <p>{config.stock_name} · {fmt(config.stock_conc)} {config.unit}</p>
     <div className="assay-controls dilution-inputs">
-      <label>{t('최종 부피 (mL)','Final volume (mL)')}<input type="number" step="any" value={volume} onChange={e=>setVolume(e.target.value)} aria-invalid={error==='volume'}/></label>
-      <label>{t('목표 농도','Target concentrations')} ({config.unit})<input value={targets} onChange={e=>setTargets(e.target.value)} aria-invalid={error==='targets'||error==='range'}/></label>
+      <label>{t('최종 부피 (mL)','Final volume (mL)')}<input type="number" step="any" value={volume} onChange={e=>onEdit({volume:e.target.value})} aria-invalid={error==='volume'}/></label>
+      <label>{t('목표 농도','Target concentrations')} ({config.unit})<input value={targets} onChange={e=>onEdit({targets:e.target.value})} aria-invalid={error==='targets'||error==='range'}/></label>
       <button type="button" className="assay-aux" onClick={reset}><RotateCcw size={15}/>{t('초기화','Reset')}</button>
     </div>
     {error ? <p role="status" className="dilution-error">{error==='volume'?t('최종 부피를 0보다 큰 수로 입력하세요.','Enter a positive final volume.') :

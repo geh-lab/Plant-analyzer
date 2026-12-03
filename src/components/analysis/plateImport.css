@@ -6,13 +6,6 @@
 .plate-heading {scroll-margin-block-start:1rem}
 .plate-read-settings summary {width:100%}
 .plate-quick-import .plate-range-note {margin:.35rem 0 0;color:var(--ui-ink);font-size:.8rem;line-height:1.45}
-@media(min-width:64rem) {
-  .ra-stack:has(.plate-import-shell) {grid-template-columns:minmax(0,2fr) minmax(18rem,.95fr);align-items:start;gap:1rem}
-  .ra-stack:has(.plate-import-shell)>* {grid-column:1/-1}
-  .ra-stack:has(.plate-import-shell)>.ra-panel:has(.plate-import-shell) {grid-column:1}
-  .ra-stack:has(.plate-import-shell)>#assay-calculation-params {grid-column:2}
-  #assay-calculation-params .assay-form-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
-}
 .plate-file-intro,.plate-heading { display:flex;align-items:flex-start;gap:.75rem; }
 .plate-file-intro>svg,.plate-heading>svg { color:var(--ui-accent); flex:none; margin-top:.15rem; }
 .plate-file-intro strong { font-size:1rem;line-height:1.4; }

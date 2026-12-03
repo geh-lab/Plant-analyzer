@@ -11,7 +11,7 @@
   margin-inline:auto;
   min-width:0;
 }
-.inst-breadcrumb,.inst-actions,.inst-links,.inst-tabs {
+.inst-actions,.inst-links,.inst-tabs {
   display:flex;gap:12px;align-items:center;flex-wrap:wrap;
 }
 .inst-intro {
@@ -38,9 +38,8 @@
   padding-block:clamp(21px,2.5vw,37px) clamp(25px,3vw,41px);
   display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
 }
-.inst-breadcrumb {gap:6px;margin:0 0 clamp(19px,2.1vw,31px);font-size:0.75rem;line-height:1.5;color:#c5d1c8}
-.inst-breadcrumb span {color:#eef4ee}
-.inst-breadcrumb a:hover,.inst-link:hover {text-decoration:underline;text-underline-offset:3px}
+.inst-intro-body > .page-return-links {align-self:stretch;margin-bottom:clamp(19px,2.1vw,31px)}
+.inst-link:hover {text-decoration:underline;text-underline-offset:3px}
 .inst-intro h1 {
   color:#fff;font-size:clamp(1.9375rem,calc(4.4vw * var(--type-scale, 1)),3.8125rem);line-height:1.1;letter-spacing:-.052em;
   font-weight:620;margin:0 0 12px;word-break:keep-all;text-wrap:balance;
@@ -518,7 +517,7 @@
       linear-gradient(0deg,rgba(12,24,16,.83),rgba(12,24,16,.05));
   }
   .inst-intro-body {min-height:187px;padding-block:16px 22px}
-  .inst-breadcrumb {margin-bottom:17px}
+  .inst-intro-body > .page-return-links {margin-bottom:17px}
   .inst-intro-photo :is(h1,p) {max-width:100%}
   .inst-intro p {max-width:55ch}
   .inst-page .inst-side {gap:5px;padding:8px}

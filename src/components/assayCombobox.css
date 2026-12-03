@@ -1,0 +1,29 @@
+.app-assay-picker {min-width:0;margin:.35rem .25rem .65rem .7rem}
+.app-assay-combobox.lg-combobox {display:block;width:100%;max-width:100%}
+.app-assay-combobox .lg-combobox-field.lg-input {
+  box-sizing:border-box;width:100%;max-width:none;height:auto;min-height:2.45rem;padding-inline:.65rem 2rem;
+  color:var(--ui-ink);border:1px solid var(--glass-border,var(--ui-line));border-radius:999px;background:var(--glass-panel,var(--ui-panel));
+}
+.app-assay-combobox .lg-combobox-field:focus-within {outline:2px solid var(--rail-icon,var(--ui-focus));outline-offset:-2px}
+.app-assay-combobox input {min-width:0;color:var(--ui-ink);font-family:inherit;font-size:.78rem;line-height:1.3;font-weight:600;text-overflow:ellipsis}
+.app-assay-combobox .lg-combobox-toggle {width:2.15rem;color:var(--ui-muted)}
+.lg-combobox-card:has(.lg-combobox-list:is([aria-label="흡광도 분석법 검색"],[aria-label="Find an absorbance method"])) {
+  z-index:155;pointer-events:auto;color:var(--ui-ink);--lg-glass:var(--glass-panel,var(--ui-panel));--lg-foreground:var(--ui-ink);
+}
+.lg-combobox-list:is([aria-label="흡광도 분석법 검색"],[aria-label="Find an absorbance method"]) {
+  max-height:min(19rem,var(--lg-combobox-room,45vh));overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y;
+}
+.lg-combobox-list:is([aria-label="흡광도 분석법 검색"],[aria-label="Find an absorbance method"]) .lg-combobox-option {
+  min-height:2.55rem;padding:.45rem .6rem;font-size:.85rem;line-height:1.4;
+}
+.lg-combobox-list:is([aria-label="흡광도 분석법 검색"],[aria-label="Find an absorbance method"]) .lg-combobox-option>span {
+  white-space:normal;overflow-wrap:anywhere;text-overflow:clip;
+}
+.app-drawer .app-assay-combobox .lg-combobox-field.lg-input {min-height:44px}
+.app-drawer .app-assay-combobox input {font-size:max(16px,.95rem)}
+@media(min-width:961px) {
+  .lg-combobox-card:has(.lg-combobox-list:is([aria-label="흡광도 분석법 검색"],[aria-label="Find an absorbance method"])) {min-width:15.5rem}
+}
+@media(pointer:coarse) {
+  .lg-combobox-list:is([aria-label="흡광도 분석법 검색"],[aria-label="Find an absorbance method"]) .lg-combobox-option {min-height:44px}
+}

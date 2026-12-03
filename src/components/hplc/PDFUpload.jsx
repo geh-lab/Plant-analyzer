@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
-import { FileUp, Trash2 } from "lucide-react";
+import { Download, FileUp, Trash2 } from "lucide-react";
+import ResultActions from "@/components/results/ResultActions";
+import { downloadCsv } from "@/utils/resultData";
 import {
   hplcFileInfo,
   parsePeakTable,
@@ -171,6 +173,17 @@ export default function PDFUpload({
     onFilesUploaded(next, true);
     onResultsGenerated(next.flatMap((file) => file.processedResults || []));
   }
+  function peakActions(file, remove, removeLabel) {
+    const actions = [];
+    if (file.rawPeaks?.length) {
+      actions.push({label:t("피크 표 CSV 저장", "Download peak table CSV"), icon:<Download size={16}/>,
+        onSelect:() => downloadCsv(file.name.replace(/\.[^.]+$/, '')+'-peaks', [
+          ['RT (min)', 'Area'], ...file.rawPeaks.map(peak=>[peak.rt, peak.area])
+        ])});
+    }
+    actions.push({label:removeLabel, icon:<Trash2 size={16}/>, disabled:busy, onSelect:remove, destructive:true});
+    return actions;
+  }
   const commit = () => {
     const matched = pending.map((file) => rematchHplcFile(file, rtStandards));
     replaceFiles([...uploadedFiles, ...matched]);
@@ -332,7 +345,9 @@ export default function PDFUpload({
         <div className="inst-section">
           <h3>{t("피크 확인", "Review imported peaks")}</h3>
           {pending.map((f) => (
-            <details key={f.name} className="inst-details" open>
+            <ResultActions key={f.name} label={t('파일 작업 · ', 'File actions · ')+f.name} items={peakActions(f,
+              () => setPending(current => current.filter(p => p.name !== f.name)), t('미리보기에서 제외', 'Discard from preview'))}>{menu =>
+            <details className="inst-details" open>
               <summary>
                 {f.name} · {f.peaks} {t("피크", "peaks")} · ±{f.tolerance} min
               </summary>
@@ -379,7 +394,8 @@ export default function PDFUpload({
               >
                 {t("제외", "Discard")}
               </button>
-            </details>
+              {menu}
+            </details>}</ResultActions>
           ))}
           <button
             className="inst-button"
@@ -395,6 +411,8 @@ export default function PDFUpload({
         <ul className="inst-filelist">
           {uploadedFiles.map((file, index) => (
             <li key={file.name + "-" + index}>
+              <ResultActions className="ra-file-actions" label={t('파일 작업 · ', 'File actions · ')+file.name} items={peakActions(file,
+                () => replaceFiles(uploadedFiles.filter((_, i) => i !== index)), t('시료 제거', 'Remove sample'))}>{menu => <>
               <span>
                 {file.name} · {file.peaks} {t("피크", "peaks")}
               </span>
@@ -408,6 +426,8 @@ export default function PDFUpload({
               >
                 <Trash2 size={14} />
               </button>
+              {menu}
+              </>}</ResultActions>
             </li>
           ))}
         </ul>

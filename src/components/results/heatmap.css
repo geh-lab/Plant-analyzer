@@ -1,11 +1,38 @@
-.heatmap-figure { margin: 0; min-width: 0; }
-.heatmap-scroll, .heatmap-table-scroll { width: 100%; min-width: 0; overflow: auto; overscroll-behavior: contain; }
-.heatmap-scroll { max-height: min(74vh, 900px); border: 1px solid #d8e3d9; border-radius: 8px; background: white; }
+.heatmap-figure { margin: 0; min-width: 0; width: 100%; }
+.heatmap-scroll,
+.heatmap-table-scroll {
+  min-width: 0;
+  max-width: 100%;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+}
+.heatmap-scroll {
+  width: fit-content;
+  max-height: min(75vh, 56rem);
+  border: 1px solid var(--ui-line, #d6dce0);
+  border-radius: 6px;
+  background: #fff;
+}
 .heatmap-scroll svg { display: block; width: auto; max-width: none; }
-.heatmap-scroll:focus-visible, .heatmap-data summary:focus-visible { outline: 2px solid #34734c; outline-offset: 2px; }
-.heatmap-figure figcaption, .heatmap-empty { margin: .6rem 0; color: #4c6153; font-size: .85rem; line-height: 1.6; }
-.heatmap-data summary { cursor: pointer; width: fit-content; padding: .45rem 0; font-weight: 600; font-size: .86rem; }
-.heatmap-table-scroll { max-height: 26rem; }
+.heatmap-figure :is(.heatmap-scroll, .heatmap-table-scroll, summary):focus-visible {
+  outline: 2px solid var(--ui-focus, #286ca1);
+  outline-offset: 2px;
+}
+.heatmap-figure figcaption,
+.heatmap-empty { margin: .55rem 0 .2rem; color: var(--ui-muted, #465865); font-size: .84rem; line-height: 1.5; }
+.heatmap-inspection {
+  display: block;
+  margin-top: .45rem;
+  overflow-wrap: anywhere;
+  color: var(--ui-ink, #17242f);
+  font-size: .84rem;
+  font-variant-numeric: tabular-nums;
+}
+.heatmap-data summary { cursor: pointer; width: fit-content; padding: .5rem 0; font-weight: 600; font-size: .86rem; }
+.heatmap-table-scroll { width: fit-content; max-height: 26rem; }
 .heatmap-data table { border-collapse: collapse; text-align: left; font-size: .84rem; font-variant-numeric: tabular-nums; }
-.heatmap-data td, .heatmap-data th { padding: .45rem .7rem; border-bottom: 1px solid #dde5dc; }
+.heatmap-data td, .heatmap-data th { padding: .45rem .7rem; border-bottom: 1px solid var(--ui-line, #d6dce0); }
+.heatmap-data td { text-align: right; }
+.heatmap-data th { vertical-align: bottom; }
+.heatmap-data th small { display: block; color: var(--ui-muted, #465865); font-size: .75rem; font-weight: 400; }
 .heatmap-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

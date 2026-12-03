@@ -1,141 +1,158 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { displayNumber as fmt } from '@/utils/resultData';
-import { chartFont, distributionData, makeLineWrapper, xmlLabel } from '@/utils/distributionPlot';
+import { chartFont, distributionData, makeLineWrapper, valueAxis, xmlLabel } from '@/utils/distributionPlot';
 import './chartCanvas.css';
 
-const ink = '#205f43', muted = '#496255', rule = '#d4e1d7';
+const ink = '#1c2925', muted = '#475650', grid = '#d8e0dc', accent = '#245d52';
+const exact = value => value == null ? '—' : String(value);
 
-function Extent({ x1, x2, y, color = ink }) {
-  return <g stroke={color} strokeWidth="1.8" fill="none">
-    <line x1={x1} x2={x2} y1={y} y2={y}/>
-    <path d={`M${x1} ${y - 5}v10 M${x2} ${y - 5}v10`}/>
+function Lines({ lines, x, y, size = 12, leading = 16, anchor = 'start', weight = 400, fill = ink }) {
+  return <text x={x} y={y} textAnchor={anchor} fontSize={size} fontWeight={weight} fill={fill}>
+    {lines.map((line, i) => <tspan key={i} x={x} dy={i ? leading : 0}>{line}</tspan>)}
+  </text>;
+}
+
+function AxisLabel({ lines, x, y, rotated = false }) {
+  return <g transform={`translate(${x} ${y})${rotated ? ' rotate(-90)' : ''}`}>
+    <Lines lines={lines} x={0} y={-(lines.length - 1) * 8} size={13} anchor="middle" weight={600}/>
   </g>;
 }
 
-function Mark({ kind, row, x, y }) {
-  if (kind === 'box') {
-    const box = row.box;
-    return <g>
-      <Extent x1={x(box.whiskerLow)} x2={x(box.whiskerHigh)} y={y}/>
-      <rect x={x(box.q1)} width={Math.max(0, x(box.q3) - x(box.q1))} y={y-9} height="18" fill="#ccdfce" stroke={ink} strokeWidth="1.5"/>
-      <line x1={x(box.median)} x2={x(box.median)} y1={y-11} y2={y+11} stroke="#113c2d" strokeWidth="2.5"/>
-      {box.outliers.map((v, i) => <circle key={i} cx={x(v)} cy={y} r="3.5" fill="#fff" stroke={ink} strokeWidth="1.6"><title>{fmt(v)}</title></circle>)}
-    </g>;
-  }
-  return <g>
-    {kind === 'bar' && (row.mean === 0
-      ? <line x1={x(0)} x2={x(0)} y1={y-7} y2={y+7} stroke={ink} strokeWidth="2.5"/>
-      : <rect x={Math.min(x(0),x(row.mean))} y={y-7} width={Math.abs(x(row.mean)-x(0))} height="14" rx="2" fill="#6b997a"/>)}
-    {row.se !== null && <Extent x1={x(row.mean-row.se)} x2={x(row.mean+row.se)} y={y} color="#153e2d"/>}
-    {kind === 'point' && <circle cx={x(row.mean)} cy={y} r="5" fill={ink}/>}
+function Interval({ a, b, cap, stroke = ink }) {
+  return <path d={`M0 ${a}V${b}M${-cap} ${a}H${cap}M${-cap} ${b}H${cap}`} stroke={stroke} strokeWidth="1.4" fill="none"/>;
+}
+
+function Marks({ row, kind, pos, center, swapped, half, overlay, tooltip }) {
+  const box = row.box;
+  const mark = pos(row.mean);
+  const rawDots = overlay ? row.samples.filter(s => !box || s.value >= box.whiskerLow && s.value <= box.whiskerHigh) : [];
+  // Jitter only the categorical coordinate. Keep measured values at their exact positions.
+  const offset = i => row.count < 2 ? 0 : ((.5 + (i + 1) * .61803398875) % 1 - .5) * half * 1.55;
+  const pointTitle = s => xmlLabel([s.name, s.group, exact(s.value)].filter(Boolean).join(' · '));
+  const outliers = box ? row.samples.filter(s => s.value < box.whiskerLow || s.value > box.whiskerHigh) : [];
+  return <g transform={swapped ? `matrix(0 1 1 0 0 ${center})` : `translate(${center} 0)`}>
+    <title>{tooltip}</title>
+    {kind === 'bar' && (row.mean === 0 ? <path d={`M${-half} ${mark}H${half}`} stroke={accent} strokeWidth="2"/> :
+      <rect data-mark="bar" x={-half} y={Math.min(pos(0), mark)} width={half * 2} height={Math.abs(pos(0) - mark)} fill="#82ad9e" stroke={accent} strokeWidth="1.2"/>)}
+    {box && <>
+      <Interval a={pos(box.whiskerLow)} b={pos(box.whiskerHigh)} cap={half * .48}/>
+      <rect data-mark="box" x={-half} width={half * 2} y={Math.min(pos(box.q1), pos(box.q3))} height={Math.abs(pos(box.q3) - pos(box.q1))} fill="#c6dacf" stroke={accent} strokeWidth="1.4"/>
+    </>}
+    {rawDots.map((s, i) => <circle key={i} data-mark="observation" cx={offset(i)} cy={pos(s.value)} r="3.15" fill="#436961" fillOpacity=".72" stroke="white" strokeWidth=".75"><title>{pointTitle(s)}</title></circle>)}
+    {box && <path d={`M${-half} ${pos(box.median)}H${half}`} stroke={ink} strokeWidth="2.35"/>}
+    {outliers.map((s, i) => <circle key={i} data-mark="outlier" cx={overlay ? offset(i) : 0} cy={pos(s.value)} r="3.7" fill="white" stroke={ink} strokeWidth="1.4"><title>{pointTitle(s)}</title></circle>)}
+    {row.error != null && <g data-mark="uncertainty"><Interval a={pos(row.mean, -row.error)} b={pos(row.mean, row.error)} cap={Math.min(7, half * .65)}/></g>}
+    {kind === 'point' && <circle data-mark="point" cy={mark} r="5" fill={accent} stroke="white" strokeWidth="1"/>}
   </g>;
 }
 
-function TextLines({ lines, x, y, size = 14, weight = 400, color = '#203b2b', leading = 19 }) {
-  return lines.map((line,i) => <text key={i} x={x} y={y+i*leading} fontSize={size} fontWeight={weight} fill={color}>{line}</text>);
-}
-
-function ChartValues({ rows, kind, lang, unit }) {
-  const en = lang === 'en';
-  const box = kind === 'box';
-  const columns = box
-    ? [en ? 'Treatment' : '처리구', 'n', en ? 'Lower whisker' : '아래 수염', 'Q1', en ? 'Median' : '중앙값', 'Q3', en ? 'Upper whisker' : '위 수염', en ? 'Outliers' : '이상치']
-    : [en ? 'Sample' : '시료', en ? 'Treatment' : '처리구', unit || (en ? 'Value' : '값')];
-  return <details className="ra-details">
-    <summary>{box ? (en ? 'Box plot values' : '상자 그림 통계표') : (en ? 'Plotted sample values' : '그래프에 표시된 시료값')}</summary>
-    <div className="ra-scroll"><table><thead><tr>{columns.map((c,i) => <th key={i}>{c}</th>)}</tr></thead><tbody>
-      {rows.map((r,i) => <tr key={i}><th scope="row">{r.name}</th>{box ? <><td>{r.count}</td>
-        {[r.box.whiskerLow,r.box.q1,r.box.median,r.box.q3,r.box.whiskerHigh].map((v,n) => <td key={n}>{fmt(v)}</td>)}
-        <td>{r.box.outliers.map(fmt).join(' · ') || '—'}</td></> : <><td>{r.detail}</td><td>{fmt(r.mean)}</td></>}</tr>)}
-    </tbody></table></div>
+function Values({ rows, box, grouped, errorType, unit, en }) {
+  const [open, setOpen] = useState(false);
+  const sample = en ? 'Sample' : '시료', group = en ? 'Treatment' : '처리구';
+  const fields = box ? [[en ? 'Lower whisker' : '아래 수염','whiskerLow'],['Q1','q1'],[en ? 'Median' : '중앙값','median'],['Q3','q3'],[en ? 'Upper whisker' : '위 수염','whiskerHigh']] : [[en ? 'Mean' : '평균','mean']];
+  if (!box && errorType !== 'none') fields.push([errorType.toUpperCase(), 'error']);
+  return <details className="ra-details" onToggle={e=>setOpen(e.currentTarget.open)}>
+    <summary>{en ? 'Plotted values' : '그래프 수치표'}</summary>
+    {open && <div className="ra-scroll">
+      {grouped && <table><caption>{[en ? 'Group summaries' : '처리구 통계',unit].filter(Boolean).join(' · ')}</caption>
+        <thead><tr><th scope="col">{group}</th><th scope="col">n</th>{fields.map(([label,key])=><th scope="col" key={key}>{label}</th>)}{box && <th scope="col">{en ? 'Outliers' : '이상치'}</th>}</tr></thead>
+        <tbody>{rows.map((row, i)=><tr key={i}><th scope="row">{row.name}</th><td>{row.count}</td>{fields.map(([,key])=><td key={key}>{exact((row.box || row)[key])}</td>)}{box && <td>{row.box.outliers.map(exact).join(', ') || '—'}</td>}</tr>)}</tbody>
+      </table>}
+      <table><caption>{en ? 'Individual observations' : '개별 관측값'}</caption><thead><tr><th scope="col">{sample}</th><th scope="col">{group}</th><th scope="col">{unit || (en?'Value':'측정값')}</th></tr></thead>
+        <tbody>{rows.flatMap((row,i)=>row.samples.map((s,j)=><tr key={i+'-'+j}><th scope="row">{s.name || '—'}</th><td>{s.group}</td><td>{exact(s.value)}</td></tr>))}</tbody></table>
+    </div>}
   </details>;
 }
 
-export default function DistributionPlot({ kind = 'point', view = 'group', observations = [], metric, unit, lang = 'ko', assayTitle, svgRef }) {
+export default function DistributionPlot({kind='point',view='group',observations=[],metric,unit,lang='ko',assayTitle,svgRef,swapped=false,fontFamily=chartFont,errorType='se',showPoints=false}) {
   const en = lang === 'en';
-  const t = (ko,english) => en ? english : ko;
-  const outer = useRef(null);
-  const [width,setWidth] = useState(800);
-  const id = useId();
+  const t = (ko, english) => en ? english : ko;
+  const outer = useRef(null), id = useId();
+  const [available, setAvailable] = useState(680);
   useEffect(() => {
-    const host = outer.current;
-    if (!host) return;
-    const update = () => {
-      const measured = Math.floor(host.clientWidth);
-      if (measured) setWidth(Math.max(300,Math.min(1260,measured)));
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(host);
+    const node = outer.current;
+    const resize = () => {if (node?.clientWidth) setAvailable(Math.floor(node.clientWidth));};
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(node);
     return () => observer.disconnect();
-  }, []);
-  const {rows,grouped,low,high} = useMemo(() => distributionData(observations,kind,view,lang),[observations,kind,view,lang]);
-  const wrap = useMemo(() => makeLineWrapper(lang),[lang]);
-  const box = kind === 'box';
-  const small = width < 620;
-  const margin = small ? 16 : 24;
-  const left = small ? margin + 10 : Math.min(230,Math.floor(width * .27));
-  const right = small ? width - margin - 10 : width - 145;
-  const x = v => left + (v - low) / (high - low) * (right - left);
-  const rawTitle = [assayTitle,metric].filter((v,i,a) => v && a.indexOf(v) === i).join(' · ');
-  const title = xmlLabel(rawTitle);
-  const mode = box ? t('처리구별 상자 그림','Group box plot') : grouped ? t('처리구 평균','Group means') : t('개별 시료','Individual samples');
-  const kindName = kind === 'bar' ? t('막대','Bars') : t('점','Points');
-  const subtitle = [box ? mode : mode+' · '+kindName, unit].filter(Boolean).join(' · ');
-  const legend = box
-    ? t('상자는 Q1~Q3, 가운데 선은 중앙값입니다. 수염은 Q1 − 1.5×IQR부터 Q3 + 1.5×IQR 안의 가장 바깥 관측값까지이며, 원은 이상치입니다.', 'Boxes span Q1 to Q3. The central line is the median. Whiskers end at observations within 1.5 × IQR of the box. Open circles mark outliers.')
-    : grouped ? t('처리구별 평균을 표시합니다. 오차 막대는 n ≥ 2일 때 평균 ± 1 표준오차(SE)입니다.', 'Values are group means. Error bars show ±1 standard error (SE) for groups with at least two observations.')
-    : t('각 행은 시료 하나의 계산값입니다.', 'Each row shows the calculated value of one sample.');
-  const titleLines = wrap(title, width-2*margin,small?18:22,650);
-  const subtitleLines = wrap(subtitle,width-2*margin,14);
-  const subY = 28 + titleLines.length * 26;
-  const axisY = subY + subtitleLines.length * 19 + 25;
-  const firstRowY = axisY + 10;
-  let bottom = firstRowY;
-  const laidRows = rows.map(row => {
-    const names = wrap(row.name,small ? width-2*margin : left-margin-20,14,650);
-    const suffix = box ? fmt(row.box.median) : fmt(row.mean) + (row.se !== null ? ' ± '+fmt(row.se) : '');
-    const detail = small ? row.detail + '  ·  ' + (box ? t('중앙값 ','Median ') : '') + suffix : row.detail;
-    const details = wrap(detail,small ? width-2*margin : left-margin-20,12);
-    const textHeight = names.length*19 + details.length*17;
-    const height = textHeight + (small ? 40 : 18);
-    const y = bottom;
-    bottom += height;
-    return {row,names,details,suffix,y,markY:small ? bottom-18 : y+height/2};
+  },[]);
+  const error = ['sd','none'].includes(errorType) ? errorType : 'se';
+  const data = useMemo(()=>distributionData(observations,kind,view,lang,error,showPoints),[observations,kind,view,lang,error,showPoints]);
+  const axis = useMemo(()=>valueAxis(data.low,data.high,data.rows),[data]);
+  const wrap = useMemo(()=>makeLineWrapper(lang,fontFamily),[lang,fontFamily]);
+  const {rows, grouped} = data;
+  const box = kind === 'box', overlay = grouped && showPoints;
+  const category = grouped ? t('처리구','Treatment') : t('시료','Sample');
+  const title = xmlLabel(assayTitle || metric || t('측정 결과','Measurements'));
+  const metricName = xmlLabel(metric || t('측정값','Measured value'));
+  const measured = [metricName,unit && unit !== metric ? '('+xmlLabel(unit)+')' : '',axis.exponent ? '× 10'+ superscript(axis.exponent) : ''].filter(Boolean).join(' ');
+  const legend = (box ? t('상자는 Q1–Q3, 가운데 선은 중앙값입니다. 수염은 상자에서 1.5 × IQR 이내의 끝 관측값까지 이어집니다. 빈 원은 이상치입니다.','Boxes span Q1–Q3. The line marks the median. Whiskers reach the outermost observations within 1.5 × IQR of the box. Open circles show outliers.') :
+    grouped ? (error === 'none' ? t('처리구별 평균.','Group means.') : t('처리구별 평균 ± 1 '+error.toUpperCase()+' (n ≥ 2).','Group means ±1 '+error.toUpperCase()+' (n ≥ 2).')) : t('각 표식은 시료 하나의 측정값입니다.','Each mark shows one sample value.')) + (overlay ? t(' 작은 점은 개별 관측값입니다.',' Small dots show individual observations.') : '');
+  const count = Math.max(1,rows.length), pad = 20;
+  const base = Math.max(340,Math.min(available,swapped ? 820 : Math.min(870,510+count*42)));
+  const plotHeight = Math.round(Math.max(189,Math.min(290,base * .415)));
+  const digitWidth = Math.max(...axis.ticks.map(tick=>tick.label.length)) * 8 + 5;
+  const labelColumn = Math.max(72,Math.min(170,base * .22));
+  const horizontalPlotWidth = base - pad * 2 - 25 - labelColumn - digitWidth / 2 - 4;
+  const measureLines = wrap(measured,swapped ? horizontalPlotWidth-6 : plotHeight-8,13,600);
+  const left = swapped ? pad + 25 + labelColumn : pad + measureLines.length*16 + digitWidth+12;
+  const slotMin = rows.length>16 ? 60 : 85;
+  const width = swapped ? base : Math.max(base,left+pad+count*slotMin);
+  const right = width-pad-(swapped ? digitWidth/2+4 : 1);
+  const slot = (right-left)/count;
+  const bodyWidth = right-left, labelWidth = swapped ? labelColumn-10 : Math.min(170,slot-9);
+  const labels = rows.map(row=>({name:wrap(row.name || '—',labelWidth,12,550),detail:wrap(row.detail,labelWidth,11)}));
+  const titleLines = wrap(title,width-2*pad,17,600);
+  const top = 21 + titleLines.length * 22 + 17;
+  const centers=[];
+  let bottom = top;
+  labels.forEach((l,i)=>{
+    if (!swapped) {centers.push(left+(i+.5)*slot);return;}
+    const h = Math.max(42,16*(l.name.length+l.detail.length)+9);
+    centers.push(bottom+h/2);bottom+=h;
   });
-  const legendLines = wrap(legend,width-2*margin,13);
-  const height = bottom + 32 + legendLines.length*18;
-  const ticks = Array.from({length:small ? 3 : 5},(_,i) => {
-    const f=i/(small?2:4);
-    return (1-f)*low+f*high;
-  });
+  if (!swapped) bottom=top+plotHeight;
+  const axisHeight = swapped ? 36 + measureLines.length*16 : 27 + labels.reduce((n,l)=>Math.max(n,l.name.length*15+l.detail.length*14),0);
+  const legendY = bottom + axisHeight + 27;
+  const legendLines = wrap(legend,width-2*pad,12);
+  const height = Math.ceil(legendY + (legendLines.length-1)*16 + pad);
+  const extent = (f) => swapped ? left+f*bodyWidth : bottom-f*(bottom-top);
+  const pos = (value,delta=0)=>extent(axis.fraction(value,delta));
+  const half = swapped ? 10 : Math.min(29,slot*.27);
+  const makeTooltip = row => {
+    const values=box ? ['Q1 '+exact(row.box.q1),t('중앙값 ','Median ')+exact(row.box.median),'Q3 '+exact(row.box.q3)] : [exact(row.mean)+(row.error!=null?' ± '+exact(row.error)+' '+error.toUpperCase():'')];
+    return xmlLabel([row.name,row.detail,...values,unit].filter(Boolean).join(' · '));
+  };
   return <figure className="distribution-figure">
-    <div className="distribution-scroll" ref={outer} tabIndex={0} aria-label={xmlLabel([title,subtitle].join(' · '))}>
-      <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`}
-        lang={lang} role="img" aria-labelledby={id+'-title '+id+'-desc'} fontFamily={chartFont} fill="#203b2b">
-        <title id={id+'-title'}>{title+' · '+subtitle}</title>
-        <desc id={id+'-desc'}>{legend}</desc>
-        <rect width={width} height={height} fill="#ffffff"/>
-        <TextLines lines={titleLines} x={margin} y={30} size={small?18:22} weight={650} leading={26}/>
-        <TextLines lines={subtitleLines} x={margin} y={subY} color={muted} leading={19}/>
-        {!small && <><text x={margin} y={axisY} fontSize="12" fontWeight="600">{grouped?t('처리구','Treatment'):t('시료','Sample')}</text>
-          <text x={width-margin} y={axisY} textAnchor="end" fontSize="12" fontWeight="600">{box?t('중앙값','Median'):grouped?t('평균 ± SE','Mean ± SE'):t('계산값','Value')}</text></>}
-        {ticks.map((v,i) => <g key={i}><text x={x(v)} y={axisY} textAnchor={small && i===0?'start':small && i===ticks.length-1?'end':'middle'} fontSize="12" fill={muted}>{fmt(v)}</text>
-          <line x1={x(v)} x2={x(v)} y1={axisY+4} y2={axisY+9} stroke={rule}/></g>)}
-        {laidRows.map(({row,names,details,suffix,y,markY},i) => <g key={i} data-observation={i}>
-          <title>{xmlLabel(row.name+' · '+row.detail+' · '+suffix+' '+unit)}</title>
-          <line x1={margin} x2={width-margin} y1={y} y2={y} stroke={rule}/>
-          <TextLines lines={names} x={margin} y={y+19} weight={650}/>
-          <TextLines lines={details} x={margin} y={y+18+names.length*19} size={12} color={muted} leading={17}/>
-          <line x1={left} x2={right} y1={markY} y2={markY} stroke={rule}/>
-          {kind === 'bar' && <line x1={x(0)} x2={x(0)} y1={markY-11} y2={markY+11} stroke="#859a8b"/>}
-          <Mark kind={kind} row={row} x={x} y={markY}/>
-          {!small && <text x={width-margin} y={markY+4} textAnchor="end" fontSize="13" fontWeight="650">{suffix}</text>}
-        </g>)}
-        <line x1={margin} x2={width-margin} y1={bottom} y2={bottom} stroke={rule}/>
-        <TextLines lines={legendLines} x={margin} y={bottom+23} size={13} leading={18} color={muted}/>
+    <div className="distribution-scroll" ref={outer} tabIndex={0} aria-label={title}>
+      <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" lang={lang}
+        fontFamily={fontFamily} fill={ink} aria-labelledby={id+'-title '+id+'-desc'} data-orientation={swapped?'horizontal':'vertical'}>
+        <title id={id+'-title'}>{title+' · '+measured}</title><desc id={id+'-desc'}>{legend}</desc>
+        <rect width={width} height={height} fill="white"/>
+        <Lines lines={titleLines} x={pad} y={26} size={17} leading={22} weight={600}/>
+        {axis.ticks.map(({fraction,label})=>{const n=extent(fraction);return <g key={label} data-axis-tick={label}>
+          {swapped ? <><line x1={n} x2={n} y1={top} y2={bottom} stroke={grid} strokeWidth=".75"/><path d={`M${n} ${bottom}v4`} stroke={ink}/><text x={n} y={bottom+18} textAnchor="middle" fontSize="12">{label}</text></> :
+            <><line x1={left} x2={right} y1={n} y2={n} stroke={grid} strokeWidth=".75"/><path d={`M${left-4} ${n}h4`} stroke={ink}/><text x={left-8} y={n+4} textAnchor="end" fontSize="12">{label}</text></>}
+        </g>;})}
+        <path data-axis="cartesian" d={`M${left} ${top}V${bottom}H${right}`} stroke={ink} strokeWidth="1.35" fill="none"/>
+        {kind==='bar' && axis.fraction(0)>0 && axis.fraction(0)<1 && <path d={swapped?`M${pos(0)} ${top}V${bottom}`:`M${left} ${pos(0)}H${right}`} stroke="#76857d" strokeWidth="1.1"/>}
+        {rows.map((row,i)=>{const center=centers[i],l=labels[i];
+          const y=swapped ? center-(l.name.length*15+l.detail.length*14)/2+11 : bottom+17;
+          const x=swapped ? left-9 : center;
+          return <g key={i} data-observation={i}>
+            <Marks {...{row,kind,pos,center,swapped,half,overlay}} tooltip={makeTooltip(row)}/>
+            <Lines lines={l.name} x={x} y={y} size={12} leading={15} anchor={swapped?'end':'middle'} weight={550}/>
+            <Lines lines={l.detail} x={x} y={y+l.name.length*15} size={11} leading={14} anchor={swapped?'end':'middle'} fill={muted}/>
+          </g>;})}
+        <AxisLabel lines={swapped?[category]:measureLines} x={pad+9+(swapped?0:(measureLines.length-1)*8)} y={(top+bottom)/2} rotated/>
+        <AxisLabel lines={swapped?measureLines:[category]} x={(left+right)/2} y={bottom+axisHeight-3-(swapped?(measureLines.length-1)*8:0)}/>
+        <Lines lines={legendLines} x={pad} y={legendY} size={12} leading={16} fill={muted}/>
       </svg>
     </div>
-    {(box || !grouped) && rows.length>0 && <ChartValues rows={rows} kind={kind} lang={lang} unit={unit}/>}
+    {rows.length>0 && <Values rows={rows} box={box} grouped={grouped} errorType={error} unit={unit} en={en}/>}
   </figure>;
+}
+
+function superscript(value) {
+  return String(value).replace(/[-0-9]/g,c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(c)]);
 }

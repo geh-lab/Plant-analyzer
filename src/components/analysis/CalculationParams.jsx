@@ -57,6 +57,8 @@ export default function CalculationParams({ analysisType, onParamsChange, initia
   const fields = config.fields;
   const defaults = fieldsFromParams(analysisType, config, initialParams);
   const curveKeys = analysisType === "h2o2" ? ["a", "b"] : ["std_a", "std_b"];
+  const curveFields = fields.filter(f => curveKeys.includes(f.key));
+  const otherFields = fields.filter(f => !curveKeys.includes(f.key));
   const curve = platePreview?.applied && platePreview.calibration?.curve;
   const savedSource = initialParams.plateCalibrationSource;
   const curveVersion = JSON.stringify([defaults[curveKeys[0]], defaults[curveKeys[1]], savedSource?.savedAt ?? savedSource?.fileName]);
@@ -116,10 +118,11 @@ export default function CalculationParams({ analysisType, onParamsChange, initia
         : platePreview.calibration?.curve ? (en ? "The file curve is off. The fields below use your workspace settings." : "파일 검량선 사용을 해제했습니다. 아래 계수는 워크스페이스 계산 조건입니다.")
         : <><strong>{en ? "Excel curve unavailable. " : "Excel 검량선 없음. "}</strong>{platePreview.status?.reason?.[lang]}{" "}{en ? "Use verified coefficients here." : "검증한 기울기와 절편을 아래에 입력할 수 있습니다."}</>}</p>
         : savedSource && <p className="plate-note">{en ? "Saved Excel curve" : "저장된 Excel 검량선"} · {savedSource.fileName} / {savedSource.sheetName}</p>}
-      {platePreview ? <><div className="assay-form-fields">{fields.filter(f=>curveKeys.includes(f.key)).map(inputField)}</div>
+      {curveFields.length > 0 && <div className="assay-form-fields">{curveFields.map(inputField)}</div>}
+      {platePreview ?
         <details className="plate-csv-help"><summary>{en ? "Extraction and dilution settings" : "추출 부피·질량·희석 설정"}</summary>
-          <div className="assay-form-fields">{fields.filter(f=>!curveKeys.includes(f.key)).map(inputField)}</div>
-        </details></> : <div className="assay-form-fields">{fields.map(inputField)}</div>}
+          <div className="assay-form-fields">{otherFields.map(inputField)}</div>
+        </details> : <div className="assay-form-fields">{otherFields.map(inputField)}</div>}
       <div className="assay-form-tools">{(!curve || Object.keys(draft).some(key => !curveKeys.includes(key))) && <Button type="submit" className="assay-form-submit"><Check/>{en ? "Apply parameters" : "분석 변수 적용"}</Button>}
         {status && <p role="status">{status}</p>}
       </div>

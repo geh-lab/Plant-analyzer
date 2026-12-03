@@ -1,105 +1,69 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { SidebarGroup, SidebarGroupContent, SidebarMenu } from "glisse";
+import { motion, useReducedMotion } from "framer-motion";
+import { Activity, ChartNoAxesCombined, ChevronDown, FlaskConical, House, Leaf, Waves } from "lucide-react";
 import { pageUrl, workspaces } from "@/data/workspaces";
 
-const sections = [
-  { id: "home", family: "instrument", title: ["기기 분석", "Instruments"], overview: ["기기 분석 목록", "All instruments"] },
-  { id: "physiological", family: "physiology", title: ["생리 계측", "Physiology"], overview: ["생리 계측 목록", "All physiology tools"] }
+const AssaySidebarIndex = lazy(() => import("./AssaySidebarIndex"));
+const instruments = [
+  { id: "home", family: "instrument", ko: "기기 분석", en: "Instrumental analysis" },
+  { id: "physiological", family: "physiology", ko: "생리 계측", en: "Plant physiology" }
 ];
-const resultParents = { results: "analysis", hplc_results: "hplc" };
+const icons = { analysis: Waves, hplc: ChartNoAxesCombined, kjeldahl: FlaskConical, li6800: Leaf, fp100: Activity };
+const parentTool = { results: "analysis", hplc_results: "hplc" };
+const selectionMotion = { type: "spring", stiffness: 540, damping: 42, mass: .65 };
 
-export default function HeaderNavigation({ page, english }) {
-  const lang = Number(english);
-  const currentTool = resultParents[page] || page;
-  const [expanded, setExpanded] = useState(null);
-  const nav = useRef(null);
-  const closeTimer = useRef(null);
-  const buttons = useRef({});
-  const focusFirstLink = useRef(false);
-  const isDesktopHover = event => event.pointerType === "mouse" && window.matchMedia("(min-width: 691px) and (hover: hover) and (pointer: fine)").matches;
+export default function HeaderNavigation({ page, english, collapsed = false, selected, onFollow }) {
+  const currentTool = parentTool[page] || page;
+  const isAssay = currentTool === "analysis";
+  const [methodsOpen, setMethodsOpen] = useState(isAssay);
+  const [indexReady, setIndexReady] = useState(false);
+  const regionId = useId();
+  const reduced = useReducedMotion();
+  const showMethods = !collapsed && methodsOpen;
+  const home = english ? "Home" : "홈";
 
-  function close() {
-    window.clearTimeout(closeTimer.current);
-    setExpanded(null);
+  useEffect(() => { setMethodsOpen(isAssay); }, [isAssay]);
+
+  function markSelected() {
+    return <motion.span aria-hidden="true" className="app-nav-selection" initial={false}
+      layoutId={reduced ? undefined : "active-tool-" + regionId} transition={selectionMotion}/>;
   }
 
-  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
-  useLayoutEffect(() => {
-    if (expanded && focusFirstLink.current) {
-      focusFirstLink.current = false;
-      document.getElementById("nav-directory-" + expanded.id)?.querySelector("a")?.focus();
-    }
-  }, [expanded]);
-  useEffect(() => {
-    if (!expanded) return;
-    function onOutside(event) {
-      if (!nav.current?.contains(event.target)) close();
-    }
-    function onEscape(event) {
-      if (event.key !== "Escape") return;
-      if (nav.current?.contains(document.activeElement)) buttons.current[expanded.id]?.focus();
-      close();
-    }
-    document.addEventListener("pointerdown", onOutside);
-    document.addEventListener("keydown", onEscape);
-    return () => {
-      document.removeEventListener("pointerdown", onOutside);
-      document.removeEventListener("keydown", onEscape);
-    };
-  }, [expanded]);
-
-  function onEnter(event, id) {
-    window.clearTimeout(closeTimer.current);
-    if (isDesktopHover(event)) setExpanded(previous => previous?.id === id ? previous : { id, hover: true });
-  }
-  function onLeave(event) {
-    if (!isDesktopHover(event) || event.currentTarget.querySelector(".nav-directory")?.contains(document.activeElement)) return;
-    closeTimer.current = window.setTimeout(() => setExpanded(previous => previous?.hover ? null : previous), 170);
-  }
-  function toggle(id) {
-    window.clearTimeout(closeTimer.current);
-    setExpanded(previous => previous?.id === id && !previous.hover ? null : { id, hover: false });
-  }
-  function onArrow(event, id) {
-    if (event.key !== "ArrowDown") return;
-    event.preventDefault();
-    window.clearTimeout(closeTimer.current);
-    focusFirstLink.current = true;
-    setExpanded({ id, hover: false });
-  }
-
-  return <nav className="studio-nav" aria-label={english ? "Main menu" : "주 메뉴"} ref={nav}>
-    <Link className={"studio-nav-root" + (page === "mainhome" ? " is-current" : "")} to={pageUrl("mainhome", english)}
-      aria-current={page === "mainhome" ? "page" : undefined} onClick={close} onFocus={close}
-      onPointerEnter={event => { if (isDesktopHover(event)) close(); }}>{english ? "Home" : "홈"}</Link>
-    {sections.map(section => {
-      const { id, family, title, overview } = section;
-      const items = workspaces.filter(item => item.family === family);
-      const active = page === id || items.some(item => item.id === currentTool);
-      const open = expanded?.id === id;
-      return <div key={id} className="studio-nav-group" data-current={active || undefined}
-        onPointerEnter={event => onEnter(event, id)} onPointerLeave={onLeave}
-        onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget) && open) close(); }}>
-        <Link className="studio-nav-parent" to={pageUrl(id, english)} onClick={close}
-          aria-current={active ? (page === id ? "page" : "location") : undefined}
-          onKeyDown={event => onArrow(event, id)}>{title[lang]}</Link>
-        <button type="button" className="studio-nav-toggle" ref={el => { buttons.current[id] = el; }}
-          aria-label={english ? title[lang] + " menu" : title[lang] + " 메뉴"} aria-controls={"nav-directory-" + id}
-          aria-expanded={open} onClick={() => toggle(id)} onKeyDown={event => onArrow(event, id)}>
-          <span>{title[lang]}</span><ChevronDown size={15} aria-hidden="true"/>
-        </button>
-        <div id={"nav-directory-" + id} className="nav-directory" hidden={!open}>
-          <ul>
-            <li><Link className="nav-directory-all" to={pageUrl(id, english)} onClick={close}
-              aria-current={page === id ? "page" : undefined}>{overview[lang]}<ArrowRight size={15} aria-hidden="true"/></Link></li>
-            {items.map(item => <li key={item.id}><Link to={pageUrl(item.id, english)} onClick={close}
-              aria-current={currentTool === item.id ? (page === item.id ? "page" : "location") : undefined}>
-              {item.id === "li6800" ? "LI-6800 " : ""}{item.name[lang]}
-            </Link></li>)}
-          </ul>
-        </div>
-      </div>;
-    })}
+  return <nav className="app-nav" aria-label={english ? "Main navigation" : "주 메뉴"}>
+    <Link className="app-nav-link app-nav-home" to={pageUrl("mainhome", english)} onClick={onFollow}
+      title={collapsed ? home : undefined} aria-label={home} aria-current={page === "mainhome" ? "page" : undefined}>
+      {page === "mainhome" && markSelected()}<House size={18} aria-hidden="true"/><span className="app-nav-text">{home}</span>
+    </Link>
+    {instruments.map(group => <section key={group.id} className="app-nav-group">
+      <Link className="app-nav-heading" to={pageUrl(group.id, english)} onClick={onFollow}
+        tabIndex={collapsed ? -1 : undefined} aria-hidden={collapsed || undefined}
+        aria-current={page === group.id ? "page" : undefined}>{english ? group.en : group.ko}</Link>
+      <SidebarMenu>{workspaces.filter(item => item.family === group.family).map(tool => {
+        const Icon = icons[tool.id];
+        const label = tool.id === "li6800" ? "LI-6800 " + tool.name[Number(english)] : tool.name[Number(english)];
+        const isActive = currentTool === tool.id;
+        const hasMethods = tool.id === "analysis";
+        const row = <div className="app-nav-tool" data-active={isActive || undefined}>
+          {isActive && markSelected()}
+          <Link className="app-nav-link" to={pageUrl(tool.id, english)} onClick={onFollow} aria-label={label}
+            title={collapsed ? label : undefined} aria-current={isActive ? (selected || page !== tool.id ? "location" : "page") : undefined}>
+            <Icon size={18} aria-hidden="true"/><span className="app-nav-text">{label}</span>
+          </Link>
+          {hasMethods && <button className="app-assay-toggle" type="button" tabIndex={collapsed ? -1 : undefined} aria-hidden={collapsed || undefined}
+            aria-label={english ? "Absorbance methods" : "흡광도 분석법 목록"} aria-controls={regionId}
+            aria-expanded={showMethods} onClick={() => setMethodsOpen(value => !value)}><ChevronDown size={15} aria-hidden="true"/></button>}
+        </div>;
+        return <li key={tool.id}>{hasMethods ? <SidebarGroup collapsible open={showMethods && indexReady} className="app-assay-disclosure">
+          {row}
+          <SidebarGroupContent id={regionId} inert={showMethods && indexReady ? undefined : ""} aria-hidden={!showMethods || !indexReady}>
+            {(showMethods || indexReady) && <Suspense fallback={null}>
+              <AssaySidebarIndex selected={selected} isProtocolPage={page === "analysis"} english={english} onFollow={onFollow} onReady={setIndexReady}/>
+            </Suspense>}
+          </SidebarGroupContent>
+        </SidebarGroup> : row}</li>;
+      })}</SidebarMenu>
+    </section>)}
   </nav>;
 }

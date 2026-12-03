@@ -152,13 +152,13 @@ function Membrane({en}) {
 }
 const drawings={plastid:Plastid, leaf:Leaf, vacuole:Cell, pigment:Cell, cell:Cell, peroxisome:Peroxisome, peroxideExtract:PeroxideExtract, brassicaLeaf:BrassicaLeaf, membrane:Membrane, wall:Wall};
 
-export default function SpecimenDiagram({id,en}) {
+export default function SpecimenDiagram({id,en,action,expanded = false}) {
   const uid=useId();
   const [variant,ko,eng,koNote,enNote]=tissues[id];
   const Drawing=drawings[variant], title=en?eng:ko, note=en?enNote:koNote;
   return <figure className="assay-specimen">
-    <figcaption><span>{en?'Plant material':'식물 시료'}</span><strong>{title}</strong></figcaption>
-    <div className="assay-specimen-window">
+    <figcaption><span>{en?'Plant material':'식물 시료'}</span><strong>{title}</strong>{action}</figcaption>
+    <div className="assay-specimen-window" tabIndex={expanded ? 0 : undefined} role={expanded ? 'region' : undefined} aria-label={expanded ? title : undefined}>
       <svg viewBox="0 0 370 150" role="img" aria-labelledby={uid+'-t '+uid+'-d'}>
         <title id={uid+'-t'}>{title}</title><desc id={uid+'-d'}>{note}</desc><Drawing variant={variant} en={en}/>
       </svg>

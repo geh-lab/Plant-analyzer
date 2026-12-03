@@ -1,8 +1,9 @@
-import { Link } from "react-router-dom";
-import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import PageReturnLinks from "@/components/PageReturnLinks";
 import "./instruments.css";
 
 export function InstrumentFrame({
+  en,
   parent,
   parentPath,
   title,
@@ -15,11 +16,7 @@ export function InstrumentFrame({
       <header className={image ? "inst-intro inst-intro-photo" : "inst-intro"}>
         {image && <div className="inst-intro-media" aria-hidden="true"><img src={image} alt="" /></div>}
         <div className="inst-wrap inst-intro-body">
-          <div className="inst-breadcrumb">
-            <Link to={parentPath}>{parent}</Link>
-            <ChevronRight size={13} aria-hidden="true"/>
-            <span aria-current="page">{title}</span>
-          </div>
+          <PageReturnLinks en={en} parentTo={parentPath} parentLabel={parent}/>
           <h1>{title}</h1>
           <p>{summary}</p>
         </div>
