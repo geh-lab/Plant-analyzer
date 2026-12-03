@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { distributionData, makeLineWrapper, tukeySummary, xmlLabel } from '../src/utils/distributionPlot.js';
+import { distributionData, makeLineWrapper, tukeySummary, valueAxis, xmlLabel } from '../src/utils/distributionPlot.js';
+import { summarize } from '../src/utils/resultData.js';
 
 test('box plot uses interpolated quartiles, Tukey fences and all outliers', () => {
   const stats = tukeySummary([1,2,3,4,5,6,100,null,'']);
@@ -29,8 +30,42 @@ test('chart data keeps signed samples and genuine zeroes, discards missing readi
 test('formatting preserves complete names and chart data is not sliced', () => {
   const name='긴 이름🌱 <A & B> '.repeat(25);
   assert.equal(makeLineWrapper('ko')(name,120,14).join(''),name);
+  assert.deepEqual(makeLineWrapper('en')('Open circles show outliers.',150,10),['Open circles ','show outliers.']);
   assert.equal(xmlLabel('A\u0001B'),'A B');
   const many=Array.from({length:6000},(_,i)=>({group:'A',name:'S'+i,value:i}));
   assert.equal(distributionData(many,'point','sample').rows.length,6000);
   assert.equal(distributionData(many,'box','group').rows[0].box.median,2999.5);
+});
+
+test('plotted domain tracks the selected uncertainty and individual observation overlay', () => {
+  const obs = [1,3,5].map((value,i)=>({name:'Sample '+i,group:'Leaf',value}));
+  const sd = distributionData(obs,'point','group','en','sd');
+  assert.equal(sd.rows[0].error,2);
+  assert.deepEqual([sd.low,sd.high],[1,5]);
+  assert.equal(distributionData(obs,'point','group','en','se').rows[0].error,2/Math.sqrt(3));
+  const hidden = distributionData(obs,'point','group','en','none');
+  assert.ok(hidden.low>1 && hidden.high<5);
+  assert.equal(hidden.rows[0].error,null);
+  const overlay = distributionData(obs,'point','group','en','none',true);
+  assert.deepEqual([overlay.low,overlay.high],[1,5]);
+  assert.deepEqual(overlay.rows[0].samples,obs);
+  assert.equal(distributionData(obs,'point','sample','en','sd').rows[0].error,null);
+  assert.equal(distributionData(obs.slice(1,2),'bar','group','en','sd').rows[0].error,null);
+});
+
+test('readable Cartesian ticks cover opposite extremes and retain finite sample errors', () => {
+  for(const [minimum,maximum] of [[-1e300,1.7e300],[1e-310,2.4e-310],[-Number.MAX_VALUE,Number.MAX_VALUE],[Number.MIN_VALUE,2*Number.MIN_VALUE],[2,2+Number.EPSILON*2]]){
+    const a=valueAxis(minimum,maximum);
+    assert.ok(a.ticks.length>=2 && a.ticks.length<=9);
+    assert.equal(new Set(a.ticks.map(t=>t.label)).size,a.ticks.length);
+    assert.ok(a.fraction(minimum)>=-1e-12 && a.fraction(maximum)<=1+1e-12);
+    assert.ok(a.ticks.every(t=>Number.isFinite(t.fraction)&&Number.isFinite(Number(t.label))));
+  }
+  const values=[1e308,1.6e308];
+  const {mean,sd,se}=summarize(values);
+  assert.ok(Math.abs(mean/1e308-1.3)<1e-12);
+  assert.ok(Math.abs(se/1e308-.3)<1e-12);
+  assert.ok(Math.abs(sd/1e308-Math.sqrt(.18))<1e-12);
+  assert.equal(summarize([-Number.MAX_VALUE,Number.MAX_VALUE]).se,Number.MAX_VALUE);
+  assert.ok(summarize([1e-280,2e-280]).sd>0);
 });

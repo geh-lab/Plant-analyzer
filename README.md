@@ -37,6 +37,11 @@ LI-6800 가이드 8개 항목과 켈달 실험 3단계에서는 항목을 열면
 
 ## 디자인 자료
 
-바질·대마·배초향·노지·상추·쑥속 식물 사진과 연구실 로고는 제공된 GEH Lab 아카이브에서, 장비 사진과 실험 단계 이미지는 Plant Analyzer 아카이브에서 가져왔습니다. 메인의 사진은 6초마다 전환되며 일시정지와 수동 이동을 지원합니다. 기기의 동작 줄이기 설정이 켜져 있으면 수동으로 시작합니다. 검색 다이얼로그와 입력 컨트롤에는 기존 shadcn/ui를 사용합니다. 메인 사진 위의 반투명 패널에서 다섯 장비로 바로 들어갈 수 있습니다. 상단 화면 설정에서 시스템 모드·라이트·다크와 글자 크기(85–150%)를 선택하면 같은 브라우저의 모든 화면에 적용됩니다. 장비 안내와 결과 화면에서는 선택한 항목의 도면·사진·측정값을 가까이 배치하고 항목을 변경할 때 짧게 전환합니다.
+바질·대마·배초향·노지·상추·쑥속 식물 사진과 연구실 로고는 제공된 GEH Lab 아카이브에서, 장비 사진과 실험 단계 이미지는 Plant Analyzer 아카이브에서 가져왔습니다. 메인 사진은 6초마다 바뀌며 드래그·스와이프·확대 보기를 지원합니다. 기기에서 동작 줄이기를 켜면 수동으로 시작합니다. 홈에서 다섯 분석 도구를 열 수 있으며 왼쪽 메뉴에서는 분석법 이름과 파장을 검색할 수 있습니다. 라이트·다크·시스템 모드와 글자 크기(85–150%)는 같은 브라우저에 저장됩니다. 유리 패널은 투명한 재질을 사용하며 기기의 투명도 줄이기 설정을 따릅니다.
+
+- 사진 갤러리에 shadcn의 캐러셀 원본을 연결했습니다. 사진 선택기의 움직임에는 Vengeance UI Glass Dock, 선택 표시 이동에는 EasyUI SlidePagination 코드를 적용했습니다. 각 MIT 라이선스를 `public/licenses`에 포함했습니다. [shadcn Carousel](https://ui.shadcn.com/docs/components/radix/carousel) · [Vengeance Glass Dock](https://www.vengenceui.com/components/glass-dock) · [EasyUI SlidePagination](https://easyui.site/components/slide-pagination)
+- 사진 선택기의 유리 효과와 결과 화면의 드래그 전환·작업 메뉴에는 Glisse를 사용했습니다. 큰 사진과 조작부의 배치는 Morphin의 캐러셀을 참고했습니다. [Glisse](https://github.com/0kzh/glisse) · [Morphin Liquid Glass Carousel](https://morphin.dev/components/liquid-glass-carousel-gsap-react)
+- 검색 결과에는 분석법과 파장을 함께 표시합니다. 프로토콜에서는 실험 모식도를 확대할 수 있습니다. [shadcn Command](https://ui.shadcn.com/docs/components/radix/command) · [PaceUI Expanding Search](https://paceui.com/components/crafts/expanding-search) · [MengTo 식물 도감 레이아웃](https://github.com/MengTo/Skills/blob/main/agent-skills/web-design/sylva-field-guide-layout/SKILL.md) · [DesignBookmark Expand Card](https://designbookmark.com/motion/expand-card)
+- 그래프 선택기에는 차트의 방향과 형태를 축소해 표시합니다. [shadcn Interactive Bar Chart](https://ui.shadcn.com/view/new-york-v4/chart-bar-interactive) · [Skiper UI](https://skiper-ui.com/v1/skiper96) · [Emil Kowalski](https://github.com/emilkowalski/skills)
 
 [Tesla Model 3 터치스크린](https://www.tesla.com/ownersmanual/model3/en_eu/GUID-518C51C1-E9AC-4A68-AE12-07F4FF8C881E.html) · [DesignBookmark Motion](https://designbookmark.com/motion) · [Emil Kowalski](https://github.com/emilkowalski/skills) · [Tactile Glass](https://kit.uixninja.com/components) · [Morphin](https://morphin.dev/components/viscose-carousel-interactive-portfolio-gallery) · [PaceUI](https://paceui.com/blocks/dashboard/widgets) · [EasyUI](https://easyui.site/components/slide-pagination) · [shadcn/ui](https://ui.shadcn.com/)
