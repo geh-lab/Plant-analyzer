@@ -1,0 +1,1 @@
+import{j as r}from"./index-CEPXbMKn.js";import t from"./Kjeldahl-kSR1ctec.js";import"./GuideVideo-DL7SlBsJ.js";import"./InstrumentFrame-BJhX1l_i.js";import"./PageReturnLinks-DCDu3Vfr.js";import"./arrow-left-BU60-Wuw.js";import"./instrumentData-DfgVWpS6.js";function l(){return r.jsx(t,{lang:"en"})}export{l as default};

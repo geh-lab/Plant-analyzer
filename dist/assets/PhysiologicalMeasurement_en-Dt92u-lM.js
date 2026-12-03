@@ -1,0 +1,1 @@
+import{j as o}from"./index-CEPXbMKn.js";import r from"./PhysiologicalMeasurement-Dtwk1KYE.js";import"./InstrumentFrame-BJhX1l_i.js";import"./PageReturnLinks-DCDu3Vfr.js";import"./arrow-left-BU60-Wuw.js";import"./arrow-right-9e1V79Ja.js";function a(){return o.jsx(r,{lang:"en"})}export{a as default};
