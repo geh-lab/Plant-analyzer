@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { pageUrl, workspaces } from "@/data/workspaces";
+import PageReturnLinks from "@/components/PageReturnLinks";
 import "./assay.css";
 
 const instruments = workspaces.filter(item => item.family === "instrument");
@@ -16,10 +17,7 @@ export default function Home({ lang = "ko" }) {
   return (
     <section className="assay-page">
       <div className="assay-wrap">
-        <nav className="assay-crumb" aria-label={en ? "Breadcrumb" : "현재 위치"}>
-          <Link to={en ? "/mainhome_en" : "/"}>Plant Analyzer</Link><span aria-hidden="true">/</span>
-          <span>{en ? "Instrumental analysis" : "기기 분석"}</span>
-        </nav>
+        <PageReturnLinks en={en}/>
         <header className="assay-head">
           <h1>{en ? "Instrumental analysis" : "기기 분석"}</h1>
           <p>{en ? "Choose your instrument to browse laboratory methods and analyze sample readings." : "사용한 장비를 선택해 실험 방법을 확인하고 측정 데이터를 분석하세요."}</p>

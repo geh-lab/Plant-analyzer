@@ -27,7 +27,8 @@ export default function HPLC({ lang = "ko" }) {
     );
   return (
     <InstrumentFrame
-      parent={en ? "Instrumental analysis" : "기기 분석"}
+      en={en}
+      parent={en ? "Back to instruments" : "기기 분석 목록으로"}
       parentPath={en ? "/home_en" : "/home"}
       title={en ? "HPLC protocols" : "HPLC 분석 프로토콜"}
       image="/instruments/hplc.webp"

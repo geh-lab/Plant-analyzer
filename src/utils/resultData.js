@@ -25,6 +25,19 @@ export function summarize(values) {
     min = Math.min(min, value);
     max = Math.max(max, value);
   });
+  if (count > 1 && (!Number.isFinite(m2) || (m2 === 0 && min !== max))) {
+    // A squared deviation can exceed the numeric range even when SD or SE still fit.
+    const scale = Math.max(Math.abs(min), Math.abs(max));
+    const normalized = summarize(numbers.map(value => value / scale));
+    const sd = normalized.sd * scale, se = normalized.se * scale;
+    const variance = sd * sd;
+    return {
+      count, min, max, mean: normalized.mean * scale,
+      variance: Number.isFinite(variance) ? variance : null,
+      sd: Number.isFinite(sd) ? sd : null, se: Number.isFinite(se) ? se : null,
+      cv: Number.isFinite(normalized.cv) ? normalized.cv : null
+    };
+  }
   const variance = count > 1 ? Math.max(0, m2 / (count - 1)) : null;
   const sd = variance === null ? null : Math.sqrt(variance);
   return { count, mean, sd, variance, se: sd === null ? null : sd / Math.sqrt(count),

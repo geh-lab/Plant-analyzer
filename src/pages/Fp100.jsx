@@ -285,7 +285,8 @@ export default function Fp100({ lang = "ko" }) {
   }
   return (
     <InstrumentFrame
-      parent={t("생리 계측", "Plant physiology")}
+      en={en}
+      parent={t("생리 계측 목록으로", "Back to plant physiology")}
       parentPath={en ? "/physiological_en" : "/physiological"}
       title={t("FP100 엽록소 형광", "FP100 chlorophyll fluorescence")}
       image="/specimens/hemp-geh.webp"

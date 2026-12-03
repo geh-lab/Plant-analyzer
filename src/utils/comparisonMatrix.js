@@ -6,7 +6,7 @@ export function treatmentLabel(row, lang) {
 }
 
 export function hplcMatrix(results, unit, lang, compounds = [...new Set(results.map(row => row.compound).filter(Boolean))].sort()) {
-  const columns = compounds.map((name, i) => ({ key: 'c' + i, label: hplcCompoundLabel(name, lang), unit }));
+  const columns = compounds.map((name, i) => ({ key: 'c' + i, variableId: name, label: hplcCompoundLabel(name, lang), unit }));
   const keys = new Map(compounds.map((name, i) => [name, columns[i].key]));
   const samples = new Map();
   for (const row of results) {

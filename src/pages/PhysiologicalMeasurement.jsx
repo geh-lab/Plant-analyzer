@@ -5,8 +5,7 @@ export default function PhysiologicalMeasurement({ lang = "ko" }) {
   const en = lang === "en";
   return (
     <InstrumentFrame
-      parent={en ? "Plant Analyzer" : "분석 홈"}
-      parentPath={en ? "/mainhome_en" : "/"}
+      en={en}
       title={en ? "Plant physiology" : "식물 생리 측정"}
       summary={
         en

@@ -1,5 +1,6 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { SegmentedControl } from 'glisse';
 import { getProtocols } from '@/data/absorbanceProtocols';
 import AbsorbanceGuide from "@/components/analysis/AbsorbanceGuide";
 import ManualInput from '@/components/analysis/ManualInput';
@@ -11,6 +12,7 @@ import CalculationParamsEn from '@/components/analysis_en/CalculationParams';
 import SampleResults from '@/components/analysis/SampleResults';
 import ChartVisualization from '@/components/analysis/ChartVisualization';
 import { useResultsRoute } from '@/components/results/useResultsRoute';
+import { useSegmentScroll } from '@/components/results/useSegmentScroll';
 import { AssayMissing, WorkspaceFrame } from '@/components/results/WorkspaceFrame';
 import { analyzeSample, mergeCalibrationParams, snapshotSampleCalibration } from '@/utils/resultCalculations';
 import { readStored } from '@/utils/resultData';
@@ -28,8 +30,10 @@ function AbsorbanceWorkspace({ type, lang, protocol, back, tab, setTab, transfer
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [received, setReceived] = useState(() => transfer?.type === type ? transfer.payload : null);
   const [urlParams, setUrlParams] = useSearchParams();
+  const scrollHandlers = useSegmentScroll();
   const input = urlParams.get('input') === 'file' ? 'csv' : 'manual';
   function chooseInput(next) {
+    if (next === input) return;
     setReceived(null);
     setUrlParams(previous => {
       const updated = new URLSearchParams(previous);
@@ -111,17 +115,23 @@ function AbsorbanceWorkspace({ type, lang, protocol, back, tab, setTab, transfer
     activeTab={tab} inputKey="data_input_analysis" onTabChange={key=>{setReceived(null);setTab(key);}}>
     {storageError && <p role="alert" className="ra-warning">{en ? 'Browser storage is unavailable. Export your results before leaving.' : '브라우저 저장 공간을 사용할 수 없습니다. 페이지를 떠나기 전에 결과를 내보내세요.'}</p>}
     {tab === 'visualization' ? <ChartVisualization assayTitle={protocol.title} samples={picked.length ? picked : calculated} analysisType={type} lang={lang} selectedCount={picked.length}/> : <>
-      <section className="ra-panel ra-input">
-        <div className="ra-panel-head"><h2>{en ? 'Measurement entry' : '측정값 입력'}</h2>
-          <div className="ra-switch">{[['manual', en ? 'Manual' : '직접 입력'], ['csv', en ? 'Upload file' : '파일 업로드']].map(([k, label]) =>
-            <button type="button" key={k} aria-pressed={input === k} onClick={() => chooseInput(k)}>{label}</button>)}</div>
-        </div>
-        {input === 'manual' ? <Manual analysisType={type} onSaveSample={edit}/> : <Upload analysisType={type} initialWorkbook={received} onSwitchAssay={switchAssay} params={params} onCalibrationPreview={setPlatePreview} onSamplesUploaded={add}/>}
-      </section>
-      <section id="assay-calculation-params" tabIndex={-1} className="ra-panel ra-input">
-        <div className="ra-panel-head"><h2>{en ? 'Calculation parameters' : '계산 조건'}</h2></div>
-        <Params analysisType={type} initialParams={params} platePreview={platePreview} onParamsChange={p => { persist(absorbanceParameterKey(type), p); setParams(p); }}/>
-      </section>
+      <div className="ra-entry-pair">
+        <section className="ra-panel ra-input">
+          <div className="ra-panel-head ra-entry-head"><h2>{en ? 'Measurement entry' : '측정값 입력'}</h2>
+            <SegmentedControl className="ra-segments ra-entry-segments" size="md"
+              aria-label={en ? 'Measurement entry method' : '측정값 입력 방식'} {...scrollHandlers}
+              value={input} onValueChange={chooseInput} items={[
+                { value: 'manual', label: en ? 'Manual' : '직접 입력' },
+                { value: 'csv', label: en ? 'Upload file' : '파일 업로드' }
+              ]}/>
+          </div>
+          {input === 'manual' ? <Manual analysisType={type} onSaveSample={edit}/> : <Upload analysisType={type} initialWorkbook={received} onSwitchAssay={switchAssay} params={params} onCalibrationPreview={setPlatePreview} onSamplesUploaded={add}/>}
+        </section>
+        <section id="assay-calculation-params" tabIndex={-1} className="ra-panel ra-input">
+          <div className="ra-panel-head"><h2>{en ? 'Calculation parameters' : '계산 조건'}</h2></div>
+          <Params analysisType={type} initialParams={params} platePreview={platePreview} onParamsChange={p => { persist(absorbanceParameterKey(type), p); setParams(p); }}/>
+        </section>
+      </div>
       <AbsorbanceGuide en={en} analysisType={type} />
       <SampleResults samples={calculated} selectedIds={selectedIds} onSelectionChange={setSelectedIds} onEdit={edit} onRemoveMultiple={remove} analysisType={type} lang={lang} params={params}/>
     </>}

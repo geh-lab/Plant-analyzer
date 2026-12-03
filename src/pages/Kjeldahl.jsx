@@ -99,7 +99,8 @@ export default function Kjeldahl({ lang = "ko" }) {
     : method?.visualSteps;
   return (
     <InstrumentFrame
-      parent={en ? "Instrumental analysis" : "기기 분석"}
+      en={en}
+      parent={en ? "Back to instruments" : "기기 분석 목록으로"}
       parentPath={en ? "/home_en" : "/home"}
       title={en ? "Kjeldahl nitrogen" : "켈달 질소 분석"}
       image="/instruments/kjeldahl.webp"

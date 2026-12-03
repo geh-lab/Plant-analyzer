@@ -89,7 +89,8 @@ export default function Li6800({ lang = "ko" }) {
   }
   return (
     <InstrumentFrame
-      parent={en ? "Plant physiology" : "식물 생리 측정"}
+      en={en}
+      parent={en ? "Back to plant physiology" : "생리 계측 목록으로"}
       parentPath={en ? "/physiological_en" : "/physiological"}
       title="LI-6800"
       image="/instruments/li6800.webp"

@@ -4,7 +4,9 @@ function quantile(sorted, fraction) {
   const position = (sorted.length - 1) * fraction;
   const lower = Math.floor(position), upper = Math.ceil(position);
   const share = position - lower;
-  return sorted[lower] * (1 - share) + sorted[upper] * share;
+  const a = sorted[lower], b = sorted[upper];
+  if (a === b) return a;
+  return a < 0 && b > 0 ? a * (1 - share) + b * share : a + (b - a) * share;
 }
 
 // Quartiles use linear interpolation at (n − 1) p. Whiskers stop at observed values.
@@ -21,41 +23,77 @@ export function tukeySummary(values) {
     outliers: sorted.slice(0, first).concat(sorted.slice(last + 1)) };
 }
 
-export function distributionData(observations, kind, view, lang = 'ko') {
+export function distributionData(observations, kind, view, lang = 'ko', errorType = 'se', showPoints = false) {
   const rows = [];
   const groups = new Map();
   const grouped = kind === 'box' || view !== 'sample';
-  let low = kind === 'box' ? Infinity : 0, high = kind === 'box' ? -Infinity : 0;
+  let low = kind === 'bar' ? 0 : Infinity, high = kind === 'bar' ? 0 : -Infinity;
   for (const item of observations) {
     const value = numeric(item.value);
     if (value === null) continue;
     const group = String(item.group || (lang === 'en' ? 'Unassigned' : '미지정'));
+    const sample = { name: xmlLabel(item.name), group, value };
     if (grouped) {
       if (!groups.has(group)) groups.set(group, []);
-      groups.get(group).push(value);
+      groups.get(group).push(sample);
     } else {
-      rows.push({ name: String(item.name ?? ''), detail: group, count: 1, mean: value, se: null, min: value, max: value });
+      rows.push({ name: sample.name, detail: group, count: 1, mean: value, se: null, error:null, min: value, max: value, samples:[sample] });
     }
-    low = Math.min(low, value);
-    high = Math.max(high, value);
+    if (!grouped || kind === 'box' || showPoints) {
+      low = Math.min(low, value);
+      high = Math.max(high, value);
+    }
   }
-  for (const [name, values] of groups) {
+  for (const [name, samples] of groups) {
+    const values = samples.map(s => s.value);
     const stats = summarize(values);
     const box = kind === 'box' ? tukeySummary(values) : null;
-    rows.push({ name, detail: 'n = ' + stats.count, ...stats, box });
-    if (!box && stats.se !== null) {
-      low = Math.min(low, stats.mean - stats.se);
-      high = Math.max(high, stats.mean + stats.se);
+    const error = !box && (errorType === 'se' || errorType === 'sd') ? stats[errorType] : null;
+    rows.push({ name: xmlLabel(name), detail: 'n = ' + stats.count, ...stats, box, error, samples });
+    if (!box) {
+      low = Math.min(low, Math.max(-Number.MAX_VALUE, stats.mean - (error ?? 0)));
+      high = Math.max(high, Math.min(Number.MAX_VALUE, stats.mean + (error ?? 0)));
     }
   }
   if (grouped) rows.sort((a,b) => a.name.localeCompare(b.name, lang, { numeric: true }));
   if (!rows.length || (low === 0 && high === 0)) return { rows, grouped, low: 0, high: 1 };
   if (low === high) {
     const padding = Math.max(Math.abs(low) * .05, Number.MIN_VALUE);
-    low -= padding;
-    high += padding;
+    low = Math.max(-Number.MAX_VALUE, low - padding);
+    high = Math.min(Number.MAX_VALUE, high + padding);
   }
   return { rows, grouped, low, high };
+}
+
+// Tick labels share a decimal exponent when magnitudes are large or small.
+// Position values and uncertainty separately to avoid overflowing a raw mean ± SD.
+export function valueAxis(low, high, rows = []) {
+  const largest = Math.max(Math.abs(low), Math.abs(high));
+  const power = largest > 0 ? Math.max(-323, Math.min(308, Math.floor(Math.log10(largest)))) : 0;
+  const exponent = power >= 5 || power <= -3 ? power : 0;
+  const factor = 10 ** exponent;
+  let min = low / factor, max = high / factor;
+  for (const row of rows) {
+    if (row.error == null) continue;
+    min = Math.min(min, row.mean / factor - row.error / factor);
+    max = Math.max(max, row.mean / factor + row.error / factor);
+  }
+  // Values separated by less than the display precision still have distinct tooltips.
+  if (max - min < 1e-9 * Math.max(Math.abs(min), Math.abs(max)) || max === min) {
+    const pad = Math.max(Math.abs(min) * .02, 1e-12);
+    min -= pad;
+    max += pad;
+  }
+  const segment = (max - min) / 5;
+  const decade = 10 ** Math.floor(Math.log10(segment));
+  const step = ([1, 2, 2.5, 5, 10].find(v => v >= segment / decade) || 10) * decade;
+  const first = Math.floor(min / step), last = Math.ceil(max / step);
+  const start = first * step, span = (last - first) * step;
+  const ticks = Array.from({length:last - first + 1}, (_, i) => {
+    const n = Number(((first + i) * step).toPrecision(12));
+    return { fraction:i / (last - first), label:String(n === 0 ? 0 : n) };
+  });
+  return { exponent, ticks, fraction:(value, delta = 0) => (value / factor + delta / factor - start) / span };
 }
 
 export function xmlLabel(value) {
@@ -68,22 +106,33 @@ export function xmlLabel(value) {
 
 export const chartFont = 'Arial, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 
-export function makeLineWrapper(lang) {
+export function makeLineWrapper(lang, fontFamily = chartFont) {
   const ctx = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
   const segments = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(lang, { granularity: 'grapheme' }) : null;
   return function wrap(text, width, size, weight = 400) {
-    if (ctx) ctx.font = weight + ' ' + size + 'px ' + chartFont;
+    if (ctx) ctx.font = weight + ' ' + size + 'px ' + fontFamily;
+    const pixels = value => ctx ? ctx.measureText(value).width : Array.from(value).length * size;
     const lines = [];
     for (const paragraph of xmlLabel(text).split(/\r\n|[\r\n]/)) {
-      const chars = segments ? Array.from(segments.segment(paragraph), c => c.segment) : Array.from(paragraph);
       let line = '';
-      for (const c of chars) {
-        const candidate = line + c;
-        if (line && (ctx ? ctx.measureText(candidate).width : candidate.length * size) > width) {
+      for (const token of paragraph.match(/\S+\s*|\s+/gu) || []) {
+        const word = token.trimEnd();
+        if (line && word && pixels(line + word) > width) {
           lines.push(line);
           line = '';
         }
-        line += c;
+        if (!word || pixels(word) <= width) {
+          line += token;
+          continue;
+        }
+        const chars = segments ? Array.from(segments.segment(token), c => c.segment) : Array.from(token);
+        for (const c of chars) {
+          if (line && c.trim() && pixels(line + c) > width) {
+            lines.push(line);
+            line = '';
+          }
+          line += c;
+        }
       }
       lines.push(line);
     }
