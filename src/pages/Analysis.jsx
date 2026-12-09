@@ -22,6 +22,7 @@ function AssayDilutions({ id, config, en }) {
   }
   return <details className="method-planner">
     <summary><h3>{en ? "Standard dilution planner" : "표준액 희석 계산기"}</h3><ChevronDown size={17} aria-hidden="true"/></summary>
+    {(id === "total_phenol" || id === "total_flavonoid") && <p>{en ? "The stock concentration shown here is an example from the original calculator. Use this plan only when it matches your stock." : "표시된 원액 농도는 기존 희석 계산기의 예시입니다. 실제 원액 농도가 같을 때 이 분주량을 사용하세요."}</p>}
     <DilutionPlanner config={config} en={en} draft={drafts[id]} onEdit={editDraft}/>
   </details>;
 }
@@ -79,6 +80,7 @@ function ProtocolDetails({ id, protocol: p, en }) {
           <div className="method-stack">
             <section id="method-procedure" tabIndex={-1} className="method-block method-procedure" aria-labelledby="method-procedure-heading">
               <h3 id="method-procedure-heading">{en ? "Measurement procedure" : "실험 방법"}</h3>
+              {p.sourceReadout && <p>{p.sourceReadout}</p>}
               <ol>{p.protocol.map((step, i) => <li key={i}>{step}</li>)}</ol>
             </section>
             <ReagentPreparation guide={reagents} en={en}/>

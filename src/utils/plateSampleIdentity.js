@@ -1,4 +1,5 @@
 import { effectiveSampleParams } from './resultCalculations.js';
+import { LAB_PDF_METHOD, PREVIOUS_METHOD, sampleCalculationMethod } from './absorbanceMethods.js';
 import { numeric } from './resultData.js';
 
 // Object field order can change after a parser upgrade or a JSON round trip.
@@ -20,10 +21,12 @@ function curveIdentity(curve) {
 function workspaceCurve(row, workspace) {
   const type = row.analysis_type;
   if (row.plate_import.overrides || !["h2o2", "total_phenol", "total_flavonoid", "anthocyanin", "glucosinolate"].includes(type)) return null;
+  if (["anthocyanin", "glucosinolate"].includes(type) && sampleCalculationMethod(row) !== PREVIOUS_METHOD) return null;
   const params = effectiveSampleParams(row, workspace);
   const a = type === "h2o2" ? params.h2o2?.a : params.std_a;
   const b = type === "h2o2" ? params.h2o2?.b : params.std_b;
-  return [numeric(a), numeric(b, 0), curveIdentity(params.plateCalibrationSource?.curve)];
+  return [numeric(a), numeric(b, 0), curveIdentity(params.plateCalibrationSource?.curve),
+    sampleCalculationMethod(row) === LAB_PDF_METHOD ? (params.std_unit ?? null) : null];
 }
 
 export function plateSampleIdentity(row, workspace) {
@@ -39,7 +42,7 @@ export function plateSampleIdentity(row, workspace) {
   const referenceWells = [...(plate.controlWells || [])];
   if (row.analysis_type !== "sod") referenceWells.sort();
   return stableJson([
-    row.analysis_type, plate.file, plate.sheet, plate.plate ?? null, plate.well, plate.label ?? "", plate.signal,
+    row.analysis_type, sampleCalculationMethod(row), plate.file, plate.sheet, plate.plate ?? null, plate.well, plate.label ?? "", plate.signal,
     channels, kinetic, row.absorbance_values, referenceWells, plate.overrides ?? null,
     curveIdentity(plate.curve), workspaceCurve(row, workspace),
   ]);

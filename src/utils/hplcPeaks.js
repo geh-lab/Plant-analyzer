@@ -111,17 +111,21 @@ export function hplcFileInfo(name) {
 
 export function rematchHplcFile(file, standards) {
   if (!Array.isArray(file.rawPeaks)) return file;
-  const tolerance = file.tolerance ?? 0.1;
+  const tolerance = file.tolerance;
+  const original = tolerance == null;
   const matches = Object.entries(standards).map(([compound, standardRT]) => {
     const candidates = file.rawPeaks
       .map((peak, index) => ({
         index,
         distance: Math.abs(peak.rt - standardRT),
+        rt: peak.rt,
       }))
-      .filter((candidate) => candidate.distance <= tolerance + 1e-10)
+      .filter((candidate) => original
+        ? Math.floor(candidate.rt) === Math.floor(standardRT)
+        : candidate.distance <= tolerance + 1e-10)
       .sort((a, b) => a.distance - b.distance);
     const tied =
-      candidates.length > 1 &&
+      !original && candidates.length > 1 &&
       Math.abs(candidates[0].distance - candidates[1].distance) < 1e-10;
     return {
       compound,
@@ -137,7 +141,7 @@ export function rematchHplcFile(file, standards) {
   const processedResults = matches.map(
     ({ compound, standardRT, index, ambiguous }) => {
       const shared = used.get(index) > 1,
-        peak = shared ? null : file.rawPeaks[index];
+        peak = shared && !original ? null : file.rawPeaks[index];
       return {
         sampleName: file.name,
         factor: file.factor,
@@ -148,7 +152,7 @@ export function rematchHplcFile(file, standards) {
         matchedRT: peak?.rt ?? null,
         area: peak?.area ?? null,
         matchStatus:
-          ambiguous || shared ? "ambiguous" : peak ? "matched" : "unmatched",
+          shared && original ? "shared-original" : ambiguous || shared ? "ambiguous" : peak ? "matched" : "unmatched",
       };
     },
   );

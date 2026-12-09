@@ -1,3 +1,4 @@
+import { LAB_PDF_METHOD, defaultAbsorbanceMethod } from "./absorbanceMethods.js";
 import { readStored } from "./resultData.js";
 
 export const hplcParameterKey = (type) => "hplc_calc_params_" + type;
@@ -56,4 +57,13 @@ export function readAbsorbanceParameters(type, read = readStored) {
     delete current.std_b;
   }
   return current;
+}
+
+
+export const currentAbsorbanceParameterKey = type => defaultAbsorbanceMethod(type) === LAB_PDF_METHOD
+  ? 'lab_pdf_calc_params_' + type : absorbanceParameterKey(type);
+
+export function readCurrentAbsorbanceParameters(type, read = readStored) {
+  return defaultAbsorbanceMethod(type) === LAB_PDF_METHOD
+    ? read(currentAbsorbanceParameterKey(type), {}) : readAbsorbanceParameters(type, read);
 }

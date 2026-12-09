@@ -23,7 +23,6 @@ export function hplcConcentration(row, params, type) {
     area === null ||
     area < 0 ||
     !row.compound ||
-    row.compound === "4-Hydroxy-3-benzoic acid" ||
     !params
   )
     return null;
@@ -35,13 +34,20 @@ export function hplcConcentration(row, params, type) {
       dilution = numeric(params.dilutionFactor, 1);
     if (
       !(slope > 0 && dryMass > 0 && volume > 0 && dilution > 0) ||
-      intercept === null ||
-      area < intercept
+      intercept === null
     )
       return null;
     return numeric(
-      (((area - intercept) / slope) * volume * dilution) / dryMass / 1000,
+      Math.max(0, (((area - intercept) / slope) * volume * dilution) / dryMass / 1000),
     );
+  }
+  if (type === "glucosinolate" && !params.method) {
+    const standard = numeric(params.standardArea);
+    const mw = numeric(params.molecularWeight);
+    const mass = numeric(params.sampleWeight);
+    const factor = numeric(params.conversionFactor, 1);
+    if (!(standard > 0 && mw > 0 && mass > 0 && factor > 0)) return null;
+    return numeric((area / standard) * 0.5 / mw * 1000 / mass * factor);
   }
   if (
     type !== "glucosinolate" ||

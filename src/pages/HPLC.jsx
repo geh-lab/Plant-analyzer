@@ -98,7 +98,7 @@ export default function HPLC({ lang = "ko" }) {
             items={selected.notes}
           />
           <GuideDetails
-            title={en ? "Earlier project settings" : "기존 프로젝트 설정 비교"}
+            title={["glucosinolate", "phenol"].includes(selected.key) ? (en ? "Original worksheet notes" : "원본 실험식 참고") : (en ? "Earlier project settings" : "기존 프로젝트 설정 비교")}
             items={selected.archiveNotes}
           />
           {selected.key === "cannabinoid" && <HempStudy en={en} />}

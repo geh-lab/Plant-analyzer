@@ -7,9 +7,9 @@ import {
   GuideDetails,
 } from "@/components/instruments/InstrumentFrame";
 import methods from "@/data/kjeldahlGuide.json";
-import { kjeldahlNitrogen } from "@/utils/instrumentData";
+import { kjeldahlNitrogen, originalKjeldahlNitrogen } from "@/utils/instrumentData";
 
-function Titration({ en }) {
+function GeneralTitration({ en }) {
   const [v, setValues] = useState({
     sample: "",
     blank: "",
@@ -26,7 +26,7 @@ function Titration({ en }) {
   ];
   return (
     <article className="inst-panel">
-      <h2>{en ? "Kjeldahl nitrogen calculator" : "켈달 질소 함량 계산"}</h2>
+      <h3>{en ? "Blank-corrected calculation" : "공시험 보정 계산"}</h3>
       <p className="inst-muted">
         {en
           ? "Use the acid volume at the endpoint for the entire distillate collected in boric acid. Enter the blank from the same batch."
@@ -84,6 +84,25 @@ function Titration({ en }) {
       </ExternalLink>
     </article>
   );
+}
+
+function Titration({ en }) {
+  const [volume, setVolume] = useState("");
+  const result = originalKjeldahlNitrogen(volume);
+  return <article className="inst-panel">
+    <h2>{en ? "Kjeldahl nitrogen calculator" : "켈달 질소 함량 계산"}</h2>
+    <p className="inst-muted">{en ? "The original lab worksheet uses 0.1 g dry sample and 0.05 N sulfuric acid." : "원본 실험 조건은 건조 시료 0.1 g과 0.05 N 황산입니다."}</p>
+    <label className="inst-field">{en ? "Endpoint sulfuric acid volume (mL)" : "종말점 황산 주입량 (mL)"}
+      <input type="number" min="0" step="any" value={volume} onChange={event => setVolume(event.target.value)}/>
+    </label>
+    <p className="inst-note">{en ? "Nitrogen (%) = H₂SO₄ volume (mL) × 0.7" : "질소 함량(%) = 황산 주입량(mL) × 0.7"}</p>
+    <div className="inst-readout" aria-live="polite"><strong>{result === null ? "—" : result.toLocaleString(en ? "en" : "ko", {maximumFractionDigits:4})} %</strong>
+      <span>{en ? "Kjeldahl nitrogen on a dry mass basis" : "건물 기준 켈달 질소"}</span>
+    </div>
+    <details className="inst-details"><summary>{en ? "Different sample mass, acid normality or measured blank" : "시료량·산 농도가 다르거나 공시험을 보정할 때"}</summary>
+      <GeneralTitration en={en}/>
+    </details>
+  </article>;
 }
 
 export default function Kjeldahl({ lang = "ko" }) {

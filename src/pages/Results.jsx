@@ -14,18 +14,23 @@ import ChartVisualization from '@/components/analysis/ChartVisualization';
 import { useResultsRoute } from '@/components/results/useResultsRoute';
 import { useSegmentScroll } from '@/components/results/useSegmentScroll';
 import { AssayMissing, WorkspaceFrame } from '@/components/results/WorkspaceFrame';
-import { analyzeSample, mergeCalibrationParams, snapshotSampleCalibration } from '@/utils/resultCalculations';
+import { analyzeSample, confirmSavedCurveUnit, mergeCalibrationParams, preserveSavedMethod, snapshotSampleCalibration } from '@/utils/resultCalculations';
 import { readStored } from '@/utils/resultData';
+import { PREVIOUS_METHOD, LAB_PDF_METHOD, defaultAbsorbanceMethod } from '@/utils/absorbanceMethods';
+import { originalCurveAssays } from '@/utils/originalAbsorbance';
 import { plateSampleIdentity } from '@/utils/plateSampleIdentity';
-import { absorbanceParameterKey, readAbsorbanceParameters } from '@/utils/calibrationStorage';
+import { currentAbsorbanceParameterKey, readCurrentAbsorbanceParameters, readAbsorbanceParameters } from '@/utils/calibrationStorage';
 
 const sampleKey = 'phyto_samples';
-const getAssayRows = type => readStored(sampleKey, []).filter(s => s?.analysis_type === type);
+function savedAssayRows(saved, type, params) {
+  return saved.filter(s => s?.analysis_type === type).map(s => preserveSavedMethod(s, params));
+}
+const getAssayRows = type => savedAssayRows(readStored(sampleKey, []), type, readAbsorbanceParameters(type));
 
 function AbsorbanceWorkspace({ type, lang, protocol, back, tab, setTab, transfer, consumeTransfer, switchAssay }) {
   const en = lang === 'en';
   const [samples, setSamples] = useState(() => getAssayRows(type));
-  const [params, setParams] = useState(() => readAbsorbanceParameters(type));
+  const [params, setParams] = useState(() => readCurrentAbsorbanceParameters(type));
   const [platePreview, setPlatePreview] = useState(null);
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [received, setReceived] = useState(() => transfer?.type === type ? transfer.payload : null);
@@ -49,7 +54,7 @@ function AbsorbanceWorkspace({ type, lang, protocol, back, tab, setTab, transfer
   useEffect(() => {
     function sync(e) {
       if (!e.key || e.key === sampleKey) setSamples(getAssayRows(type));
-      if (!e.key || e.key === absorbanceParameterKey(type) || e.key === 'calc_params_' + type) setParams(readAbsorbanceParameters(type));
+      if (!e.key || e.key === currentAbsorbanceParameterKey(type) || e.key === 'calc_params_' + type) setParams(readCurrentAbsorbanceParameters(type));
     }
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
@@ -60,7 +65,7 @@ function AbsorbanceWorkspace({ type, lang, protocol, back, tab, setTab, transfer
   }
   function changeRows(update) {
     const saved = readStored(sampleKey, []);
-    const own = storageError ? samples : saved.filter(s => s?.analysis_type === type);
+    const own = storageError ? samples : savedAssayRows(saved, type, readAbsorbanceParameters(type));
     const next = update(own);
     const stored = persist(sampleKey, saved.filter(s => s?.analysis_type !== type).concat(next));
     setSamples(next);
@@ -68,16 +73,17 @@ function AbsorbanceWorkspace({ type, lang, protocol, back, tab, setTab, transfer
   }
   function add(rows, staged = null) {
     let count = 0;
-    const activeCurve = staged?.applied && staged.calibration?.curve;
-    const oldParams = storageError ? params : readAbsorbanceParameters(type);
+    const activeCurve = originalCurveAssays.includes(type) && staged?.applied && staged.calibration?.curve;
+    const oldParams = storageError ? params : readCurrentAbsorbanceParameters(type);
     const stored = changeRows(current => {
       const seen = new Set(current.map(row => plateSampleIdentity(row, oldParams)).filter(Boolean));
       const incoming = [];
-      for (const row of rows) {
+      for (const incomingRow of rows) {
+        const row = { ...incomingRow, analysis_type: type, calculation_method: incomingRow.calculation_method || defaultAbsorbanceMethod(type) };
         const key = plateSampleIdentity(row, oldParams);
         if (key && seen.has(key)) continue;
         if (key) seen.add(key);
-        incoming.push({ ...row, id: crypto.randomUUID(), analysis_type: type, created_date: new Date().toISOString() });
+        incoming.push(preserveSavedMethod({ ...row, id: crypto.randomUUID(), created_date: new Date().toISOString() }, oldParams));
       }
       count = incoming.length;
       const previous = activeCurve && count ? current.map(s => snapshotSampleCalibration(s, type, oldParams)) : current;
@@ -88,10 +94,21 @@ function AbsorbanceWorkspace({ type, lang, protocol, back, tab, setTab, transfer
       next.plateCalibrationSource = { fileName:staged.fileName, sheetName:staged.sheetName, signal:staged.signal, repeat:staged.repeat, curve:activeCurve, savedAt:new Date().toISOString() };
       // If row storage failed, keep the change in memory. Old records on disk still
       // depend on their prior global coefficients until their snapshots are saved.
-      if (stored) persist(absorbanceParameterKey(type), next);
+      if (stored) persist(currentAbsorbanceParameterKey(type), next);
       setParams(next);
     }
     return { added: count, skipped: rows.length - count };
+  }
+  function applyParams(next) {
+    // Snapshot the effective earlier setup before replacing its only stored copy.
+    const saved = readStored(sampleKey, []);
+    const currentMethod = defaultAbsorbanceMethod(type);
+    const needsSnapshot = saved.some(s => s?.analysis_type === type && (!s.calculation_method || (!s.calculation_parameters &&
+      (s.calculation_method === PREVIOUS_METHOD || (currentMethod === LAB_PDF_METHOD && s.calculation_method !== currentMethod)))));
+    const confirmUnit = currentMethod === LAB_PDF_METHOD && next.std_unit && next.plateCalibrationSource;
+    const rowsStored = (!needsSnapshot && !confirmUnit && !storageError) || changeRows(rows => rows.map(row => confirmUnit ? confirmSavedCurveUnit(row, next) : row));
+    if (rowsStored) persist(currentAbsorbanceParameterKey(type), next);
+    setParams(next);
   }
   function edit(row, isEdit) {
     if (!isEdit) return add([row]);
@@ -129,7 +146,7 @@ function AbsorbanceWorkspace({ type, lang, protocol, back, tab, setTab, transfer
         </section>
         <section id="assay-calculation-params" tabIndex={-1} className="ra-panel ra-input">
           <div className="ra-panel-head"><h2>{en ? 'Calculation parameters' : '계산 조건'}</h2></div>
-          <Params analysisType={type} initialParams={params} platePreview={platePreview} onParamsChange={p => { persist(absorbanceParameterKey(type), p); setParams(p); }}/>
+          <Params analysisType={type} initialParams={params} platePreview={platePreview} onParamsChange={applyParams}/>
         </section>
       </div>
       <AbsorbanceGuide en={en} analysisType={type} />

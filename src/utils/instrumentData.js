@@ -83,6 +83,11 @@ export function parseGasExchange(text) {
   return { records, skipped, foundHeaders: Boolean(indices) };
 }
 
+export function originalKjeldahlNitrogen(volume) {
+  const ml = measurementNumber(volume);
+  return ml !== null && ml >= 0 ? ml * 0.7 : null;
+}
+
 export function kjeldahlNitrogen({ sample, blank, normality, mass }) {
   const [v, b, n, w] = [sample, blank, normality, mass].map(measurementNumber);
   if (

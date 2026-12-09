@@ -1,6 +1,6 @@
 import { getFieldValueFromRow, getMeasurementFields } from "./analysisFields.js";
-
-import { makeCsv } from "./resultData.js";
+import { defaultAbsorbanceMethod, LAB_PDF_METHOD, MDA_METHOD, ORIGINAL_METHOD, PREVIOUS_METHOD, UNKNOWN_METHOD } from "./absorbanceMethods.js";
+import { makeCsv, numeric } from "./resultData.js";
 
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
@@ -41,22 +41,47 @@ export function readAssayCsv(text, type, lang = "ko") {
   const [headers = [], ...rows] = csvRows(text, en);
   if (!rows.length) throw new Error(en ? "Include a header and at least one sample." : "머리글과 한 개 이상의 시료 행을 넣으세요.");
   if (new Set(headers).size !== headers.length || headers.includes("")) throw new Error(en ? "Each column needs a unique header." : "열마다 서로 다른 머리글이 필요합니다.");
-  const fields = getMeasurementFields(type, lang);
+  const priorStudioExport = ["Sample Name","Treatment Name","Calculation parameters","QC"].every(header => headers.includes(header));
+  function archivedObject(value, line, heading) {
+    try {
+      const object = JSON.parse(value);
+      if (object && typeof object === "object" && !Array.isArray(object)) return object;
+    } catch { /* Report the row and field instead of a JSON parser offset. */ }
+    throw new Error(line + " · " + heading + " · " + (en ? "Invalid archived settings." : "저장된 설정 형식을 확인하세요."));
+  }
   return rows.map((cells, index) => {
     const line = en ? `Row ${index + 2}` : `${index + 2}행`;
     if (cells.length !== headers.length) throw new Error(`${line} · ${en ? "Column count differs from header." : "머리글과 열 수가 다릅니다."}`);
     const row = Object.fromEntries(headers.map((header, n) => [header, cells[n]]));
+    const method = type === "mda" ? MDA_METHOD : (row["Calculation method"] || (priorStudioExport ? PREVIOUS_METHOD : defaultAbsorbanceMethod(type)));
+    if (![LAB_PDF_METHOD, ORIGINAL_METHOD, PREVIOUS_METHOD, UNKNOWN_METHOD, MDA_METHOD].includes(method) || (method === MDA_METHOD && type !== "mda")) {
+      throw new Error(line + " · " + (en ? "Unrecognized calculation method in the CSV." : "CSV에 인식할 수 없는 계산식이 있습니다."));
+    }
+    const fields = getMeasurementFields(type, lang, method);
     const treatment = row.treatment_name || row["Treatment Name"];
     const name = row.sample_name || row["Sample Name"];
     if (!treatment || !name) throw new Error(`${line} · ${en ? "Enter treatment_name and sample_name." : "treatment_name과 sample_name을 입력하세요."}`);
     const absorbance_values = {};
     for (const field of fields) {
       const str = String(getFieldValueFromRow(row, field)).trim().replace(",", ".");
-      if (!str && field.optional) continue;
+      if (!str && (field.optional || priorStudioExport)) continue;
       if (!decimal.test(str) || !Number.isFinite(Number(str))) throw new Error(`${line} · ${field.label} · ${en ? "A numeric reading is required." : "숫자로 된 측정값이 필요합니다."}`);
       absorbance_values[field.key] = Number(str);
     }
-    const sample = { treatment_name: treatment, sample_name: name, absorbance_values, analysis_type: type };
+    if (type === "sod" && method === LAB_PDF_METHOD && !priorStudioExport && !["517","560"].some(k => k in absorbance_values)) throw new Error(line + " · " + (en ? "Provide a recorded A517 or A560." : "실측한 A517 또는 A560이 필요합니다."));
+    const sample = { treatment_name: treatment, sample_name: name, absorbance_values, analysis_type: type, calculation_method:method };
+    if (method === PREVIOUS_METHOD || (priorStudioExport && method !== UNKNOWN_METHOD && row["Calculation parameters"])) {
+      if (!row["Calculation parameters"]) throw new Error(line + " · " + (en ? "A historical result needs its saved calculation parameters." : "이전 계산식에는 당시의 계산 조건이 필요합니다."));
+      sample.calculation_parameters = archivedObject(row["Calculation parameters"],line,"Calculation parameters");
+    }
+    if (method === UNKNOWN_METHOD) {
+      sample.result = numeric(row["Recorded result"]);
+      sample.unit = row["Result unit"] || "";
+    }
+    if (priorStudioExport && row["Source measurements"]) {
+      const source = archivedObject(row["Source measurements"],line,"Source measurements");
+      if (source.file && source.sheet && source.well && Array.isArray(source.channels)) sample.plate_import = source;
+    }
     if (row.Description || row.description) sample.description = row.Description || row.description;
     if (row.Replicate || row.replicate) sample.replicate = row.Replicate || row.replicate;
     if (type === "h2o2" && (row.Weight || row.weight)) {
@@ -73,8 +98,10 @@ export function assayTemplate(type) {
   const sampleRows = Array.from({ length: 4 }, (_, n) => {
     const group = n < 2 ? "Control" : "Treatment";
     const readings = fields.map(field => {
+      if (type === "sod" && field.key==="560") return [0.43,0.45,0.51,0.52][n];
       if (field.optional) return "";
       if (type === "mda") return field.key === "532" ? [0.205, 0.236, 0.360, 0.391][n] : "0.050";
+      if (type === "anthocyanin") return field.key === "530" ? [0.283,0.305,0.418,0.446][n] : [0.063,0.065,0.068,0.066][n];
       if (type === "cat") return [-0.048, -0.052, -0.044, -0.046][n];
       return [0.123, 0.145, 0.198, 0.210][n];
     });

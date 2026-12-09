@@ -1,5 +1,7 @@
 import { getMeasurementFields } from "./analysisFields.js";
-import { kineticFits, selectKineticSeries, sodControlSettings } from "./plateKinetics.js";
+import { standardUnits as standardUnitChoices } from './labPdfAbsorbance.js';
+import { defaultAbsorbanceMethod } from "./absorbanceMethods.js";
+import { kineticFits, selectKineticSeries } from "./plateKinetics.js";
 
 const text = (ko,en) => ({ko,en});
 const roles = new Set(["sample","unassigned","standard","blank","control","light","dark","sample_blank"]);
@@ -30,19 +32,26 @@ function endpointChannels(blocks, keys, kind) {
 }
 
 const curveUnits = {
-  total_phenol: "µg/mL", total_flavonoid: "µg/mL", glucosinolate: "µg/mL",
-  anthocyanin: "µg/mL", h2o2: "mM"
+  total_phenol: "µg/mL", total_flavonoid: "µg/mL", h2o2: "mM"
 };
 const concentrationFactors = {
   "µg/mL": {"ug/ml":1, "mg/l":1, "mg/ml":1000, "g/l":1000, "ng/ml":.001, "ug/l":.001},
   mM: {mm:1, "mmol/l":1, um:.001, "umol/l":.001, nm:1e-6, "nmol/l":1e-6, m:1000, "mol/l":1000}
 };
 
-function resolveCurveUnit(sheet, expected, readerUnits) {
+export { standardUnitChoices };
+
+function resolveCurveUnit(sheet, expected, readerUnits, confirmedUnit) {
   const labels = [...new Set([...(sheet.metadata?.concentrationUnits || []), sheet.metadata?.concentrationUnit, ...readerUnits].filter(Boolean))];
-  const factors = labels.map(label => concentrationFactors[expected][String(label).replace(/[µμ]/g,"u").replace(/\s/g,"").toLowerCase()]);
-  if (factors.some(f => !Number.isFinite(f)) || new Set(factors).size > 1) return { error: labels.join(" / ") };
-  return { factor:factors[0] ?? 1, assumed:labels.length === 0, input:labels.join(" / ") };
+  if (!labels.length) {
+    const unit = expected === "mM" ? expected : standardUnitChoices.includes(confirmedUnit) ? confirmedUnit : null;
+    return {unit, factor:1, assumed:true};
+  }
+  const normalized=labels.map(label=>String(label).replace(/[µμ]/g,"u").replace(/\s/g,"").toLowerCase());
+  const base=expected === "mM" || normalized.every(u=>Object.hasOwn(concentrationFactors.mM,u)) ? "mM" : "µg/mL";
+  const factors=normalized.map(u=>concentrationFactors[base][u]);
+  if (factors.some(f=>!Number.isFinite(f)) || new Set(factors).size>1) return {error:labels.join(" / ")};
+  return {unit:base.replace("µ","μ"),factor:factors[0],assumed:false,input:labels.join(" / ")};
 }
 
 function regressStandards(points) {
@@ -75,15 +84,14 @@ function readerSignalMatches(curve, sheet, chosen) {
   return chosen.length === 1 && physical.length === 1 && (sheet.metadata?.wavelengths?.length ?? 0) <= 1;
 }
 
-function standardCalibration(type, rows, sheet, chosen, compatible) {
+function standardCalibration(type, rows, sheet, chosen, compatible, confirmedUnit) {
   const unavailable = (ko,en) => ({ calibration:null, calibrationStatus:{state:"unavailable",reason:text(ko,en)} });
   if (!compatible) return unavailable("선택한 분석의 측정 파장이 없습니다.","The sheet does not contain the required signal.");
-  const unit = curveUnits[type], key = chosen[0].key;
-  const subtractKey = type === "anthocyanin" ? "600" : null;
+  const key = chosen[0].key;
   const standards = rows.filter(row => row.valid && row.role === "standard" && Number.isFinite(sheet.layout?.[row.well]?.concentration));
   const measured = standards.map(row => ({
     well:row.well, x:sheet.layout[row.well].concentration,
-    y:row.values[key] - (subtractKey ? row.values[subtractKey] : 0)
+    y:row.values[key]
   })).filter(point => Number.isFinite(point.y) && point.x >= 0);
   const enough = new Set(measured.map(p => p.x)).size >= 3;
   let reader = null;
@@ -100,20 +108,23 @@ function standardCalibration(type, rows, sheet, chosen, compatible) {
     }
   }
   const declared = reader ? [reader] : (sheet.curves || []).filter(c => c.unit && readerSignalMatches(c,sheet,chosen));
-  const scale = resolveCurveUnit(sheet, unit, declared.map(c => c.unit).filter(Boolean));
-  if (scale.error) return unavailable("표준 농도 단위를 확인하세요 (" + scale.error + "). 이 분석에는 " + unit + "가 필요합니다.",
-    "Check the calibration unit (" + scale.error + "). This assay requires " + unit + ".");
+  const scale = resolveCurveUnit(sheet, curveUnits[type], declared.map(c => c.unit).filter(Boolean),confirmedUnit);
+  const unit=scale.unit;
+  if (scale.error) return unavailable("검량 단위가 호환되지 않거나 모호합니다: " + scale.error, "The calibration units are ambiguous or incompatible: " + scale.error);
   const points = measured.map(p => ({...p,x:p.x * scale.factor}));
   const fit = enough ? regressStandards(points) : {a:reader.slope / scale.factor,b:reader.intercept,r2:reader.r2 ?? null,range:null,source:"reader"};
   if (!fit) return unavailable("표준점에서 양의 선형 기울기를 구할 수 없습니다.","The measured standards do not yield a positive linear fit.");
-  const curve = {...fit,key,...(subtractKey ? {subtractKey} : {}),unit,unitAssumed:scale.assumed};
+  const curve = {...fit,key,unit,unitAssumed:scale.assumed,...(scale.assumed && type !== "h2o2" && unit ? {unitConfirmed:true} : {})};
   let ko = enough ? "선택 신호로 표준 웰 " + points.length + "개를 회귀했습니다." : "선택 신호에 해당하는 장비 선형 검량식을 사용합니다. 검증 범위는 파일에 없습니다.";
   let en = enough ? "Refit " + points.length + " standard wells using the selected signal." : "Using the reader’s linear fit for the selected signal. Its validated range is unavailable.";
   if (fit.range) {
-    const bounds = fit.range.join("–") + " " + unit + " · R² " + short(fit.r2);
+    const bounds = fit.range.join("–") + (unit ? " "+unit : "") + " · R² " + short(fit.r2);
     ko += " " + bounds + "."; en += " " + bounds + ".";
   }
-  if (scale.assumed) {
+  if (scale.assumed && type !== "h2o2") {
+    ko += unit ? " 실험 기록에서 확인한 농도 단위: "+unit+"." : " 파일에 표준액 농도 단위가 없습니다. 단위를 확인할 때까지 농도 결과는 비워 둡니다.";
+    en += unit ? " Concentration unit confirmed from the experiment record: "+unit+"." : " Standard concentration units are missing. Concentrations remain blank until the unit is confirmed.";
+  } else if (scale.assumed) {
     ko += " 파일에 농도 단위가 없어 " + unit + "로 가정했습니다. 실험 기록에서 확인하세요.";
     en += " The workbook omits the concentration unit. Confirm the assumed " + unit + " in your records.";
   } else if (scale.factor !== 1) {
@@ -122,48 +133,42 @@ function standardCalibration(type, rows, sheet, chosen, compatible) {
   }
   const {a,b} = curve;
   return {calibration:{curve,points:enough ? points : [],wells:enough ? points.map(p=>p.well) : [],
-    overrides:type === "h2o2" ? {h2o2:{a,b}} : {std_a:a,std_b:b},
+    overrides:type === "h2o2" ? {h2o2:{a,b}} : {std_a:a,std_b:b,std_unit:unit},
     label:["이 플레이트의 검량선 사용","Use this plate’s standard curve"],basis:[ko,en]},
     calibrationStatus:{state:"ready",reason:text(ko,en)}};
 }
 
-function controlCalibration(type,rows) {
-  const byRole = role=>rows.filter(r=>r.role===role);
-  if (type==="sod") {
-    const lightWells=byRole("light").map(r=>r.well),darkWells=byRole("dark").map(r=>r.well);
-    const values=Object.fromEntries(rows.map(r=>[r.well,r.values["560"]]));
-    const fit=sodControlSettings(values,{lightWells,darkWells});
-    if (!fit.params) return null;
-    const p=fit.params;
-    const summary=`Light (${lightWells.length}) ${short(p.light_control_abs)} AU · Dark (${darkWells.length}) ${short(p.dark_blank_abs)} AU`;
-    return {overrides:{sod:p},label:["플레이트의 광·암 대조 평균 사용","Use plate light and dark control means"],basis:[summary,summary],wells:[...lightWells,...darkWells]};
-  }
-  const descriptions={
-    dpph_scavenging:["control","517","DPPH 대조 흡광도","DPPH control absorbance"],
-    cat:["control","sample_slope","CAT 대조 기울기","CAT control slope"],
-    pod:["blank","sample_slope","POD 블랭크 기울기","POD blank slope"]
-  };
-  if (!Object.hasOwn(descriptions,type)) return null;
-  const [role,key,ko,en]=descriptions[type],chosen=byRole(role);
-  if (!chosen.length || chosen.some(r=>!r.valid)) return null;
-  const value=mean(chosen.map(r=>r.values[key]));
-  if (type==="dpph_scavenging" && !(value>0)) return null;
-  const overrides=type==="cat"?{cat:{h2o2_control_slope:value}}:type==="pod"?{pod:{blank_slope:value}}:{dpph_control:value};
-  const result=short(value)+(key==="sample_slope"?" ΔA/min":" AU");
-  return {overrides,label:[ko+" 사용","Use "+en],basis:[chosen.length+"개 웰 평균 · "+result,chosen.length+" wells, mean · "+result],wells:chosen.map(r=>r.well)};
+function controlCalibration(type,rows,sodWavelength) {
+  const sod = type === "sod";
+  if (!sod && type !== "dpph_scavenging") return null;
+  const key=sod ? String(sodWavelength || "") : "517";
+  if (sod && !["517","560"].includes(key)) return null;
+  const controls=rows.filter(r=>r.role===(sod ? "light" : "control"));
+  if (!controls.length || controls.some(r=>!Number.isFinite(r.values[key]))) return null;
+  const value=mean(controls.map(r=>r.values[key]));
+  if (!(value>0)) return null;
+  const label=sod ? ["플레이트 광 대조 평균 사용","Use the plate light-control mean"] : ["플레이트 DPPH 대조 평균 사용","Use the plate DPPH control mean"];
+  const summary="A"+key+" · "+controls.length+" × · "+short(value)+" AU";
+  return {overrides:sod ? {sod:{wavelength:key,light_control_abs:value}} : {dpph_control:value}, label,basis:[summary,summary],wells:controls.map(r=>r.well)};
+}
+
+function assayChannels(type, blocks, kind) {
+  if (type === "sod") return endpointChannels(blocks,["560","517"],kind).filter(f=>f.channels.length);
+  return endpointChannels(blocks,getMeasurementFields(type).filter(f=>!f.optional).map(f=>f.key),kind);
 }
 
 export function buildPlatePreview(sheet, analysisType, options={}) {
   const layout=sheet?.layout || {}, blocks=sheet?.blocks || [];
   const kinetic=analysisType==="cat" || analysisType==="pod";
-  const keys=getMeasurementFields(analysisType).filter(f=>!f.optional).map(f=>f.key);
   const rawSeries=kinetic ? selectKineticSeries(sheet,analysisType) : [];
   const series=rawSeries.length===1 ? rawSeries[0] : null;
-  const signals=kinetic ? ["raw"] : Object.entries(signalKinds).filter(([,kind])=>
-    keys.length && endpointChannels(blocks,keys,kind).every(f=>f.channels.length)).map(([signal])=>signal);
+  const signals=kinetic ? ["raw"] : Object.entries(signalKinds).filter(([,kind])=>{
+    const channels=assayChannels(analysisType,blocks,kind);
+    return channels.length && channels.every(f=>f.channels.length);
+  }).map(([signal])=>signal);
   const signal=options.signal || "raw";
   const repeat=options.repeat ?? 1;
-  const channels=kinetic ? [] : endpointChannels(blocks,keys,signalKinds[signal]);
+  const channels=kinetic ? [] : assayChannels(analysisType,blocks,signalKinds[signal]);
   const repeats=channels.length ? Math.min(...channels.map(f=>f.channels.length)) : 1;
   const compatible=kinetic ? Boolean(series) : signals.includes(signal) && !(sheet?.kinetics?.length);
   const chosen=channels.map(f=>({...f,channels:repeat==="mean"?f.channels:f.channels.filter(b=>b.repeat===Number(repeat))}));
@@ -174,7 +179,11 @@ export function buildPlatePreview(sheet, analysisType, options={}) {
   const notices=[];
   if (!compatible) notices.push(text("이 분석에 필요한 파장 또는 시간별 측정값이 없습니다. 파일과 분석 항목을 확인하세요.","This assay requires other wavelengths or a kinetic time series. Check the file and the chosen assay."));
   if (needsWavelengthConsent) notices.push(text("파일의 665·652 nm를 665.2·652.4 nm 계수에 대응하면 근사 계산입니다. 실제 판독 파장은 가져온 시료에 기록됩니다.","Mapping 665/652 nm to coefficients for 665.2/652.4 nm is an approximation. The measured wavelengths stay in each imported record."));
-  if (signal==="corrected") notices.push(text("장비가 광경로를 보정한 신호입니다. 검량선도 같은 보정 기준인지 확인하세요.","The reader normalized these signals for path length. Use a calibration with the same normalization."));
+  if (signal==="corrected") notices.push(Object.hasOwn(curveUnits, analysisType)
+    ? text("장비가 광경로를 보정한 신호입니다. 검량선도 같은 보정 기준인지 확인하세요.","The reader normalized these signals for path length. Use a calibration with the same normalization.")
+    : text("장비가 광경로를 보정한 흡광도를 가져옵니다. 실험 기록의 판독 조건과 일치하는지 확인하세요.","The reader corrected these absorbances for path length. Check the selected signal against your recorded measurement conditions."));
+  if (kinetic && compatible) notices.push(text("시간 구간은 파일의 전체 판독 범위로 시작합니다. 반응 초기에 선형인 구간을 지정하고 기울기와 R²를 확인하세요. 블랭크 웰은 열평형 확인용입니다.","The initial interval spans the recorded time series. Select the initial linear interval and inspect the slope and R². Blank wells document thermal equilibration."));
+  if (analysisType==="anthocyanin" && compatible) notices.push(text("실험법은 1.5 mL 큐벳에서 A530과 A600을 측정합니다. 플레이트 파일은 실제 광경로와 보정 여부를 실험 기록과 대조하세요.","The protocol uses a 1.5 mL cuvette for A530 and A600. For plate measurements, check the optical path and correction against the experiment record."));
   const fits=series?kineticFits(series,options):{};
   const measured=kinetic ? Object.keys(fits) : chosen.flatMap(f=>f.channels.flatMap(b=>[...Object.keys(b.values),...Object.keys(b.flags||{})]));
   const wells=[...new Set([...Object.keys(layout).filter(w=>layout[w]?.label),...measured])].sort(cmpWell);
@@ -195,37 +204,15 @@ export function buildPlatePreview(sheet, analysisType, options={}) {
       values[key]=mean(list.map(b=>b.values[well]));
       for(const b of list) source.push({field:key,channel:b.label,wavelength:b.wavelength,cell:b.cells?.[well],reading:b.values[well]});
     }
+    if (analysisType==="sod" && Object.keys(values).length) issue=null;
     return {well,label,role,values,source,fit,issue,valid:compatible&&!issue};
   });
-  let sampleBlankPairs=0;
-  if (analysisType==="dpph_scavenging") {
-    const pairs=new Map();
-    for (const blank of rows.filter(r=>r.role==="sample_blank")) {
-      const number=/^SPLC\s*(\d+)$/i.exec(blank.label)?.[1];
-      if(number) pairs.set(number,[...(pairs.get(number)||[]),blank]);
-    }
-    for (const row of rows.filter(r=>r.role==="sample")) {
-      const number=/^SPL\s*(\d+)$/i.exec(row.label)?.[1];
-      const matches=pairs.get(number)||[];
-      const blank=matches.length===1 && matches[0].valid ? matches[0]:null;
-      if (blank) sampleBlankPairs++;
-      if (!options.pairSampleBlanks) continue;
-      if (blank) {
-        row.values.sample_blank=blank.values["517"];
-        row.source.push(...blank.source.map(ch=>({...ch,field:"sample_blank",well:blank.well})));
-      } else {
-        row.valid=false;
-        row.issue=text("같은 번호의 유효한 시료 블랭크가 하나 필요합니다.","Exactly one valid sample blank with this sample number is required.");
-      }
-    }
-    if(options.pairSampleBlanks) fields.push({key:"sample_blank",source:"SPL ↔ SPLC · 517 nm"});
-  }
   const timeRange=series?.times.length?[Math.min(...series.times),Math.max(...series.times)]:null;
   const {calibration,calibrationStatus} = Object.hasOwn(curveUnits,analysisType)
-    ? standardCalibration(analysisType,rows,sheet,chosen,compatible)
-    : {calibration:compatible ? controlCalibration(analysisType,rows) : null};
+    ? standardCalibration(analysisType,rows,sheet,chosen,compatible,options.standardUnit)
+    : {calibration:compatible ? controlCalibration(analysisType,rows,options.sodWavelength) : null};
   const counts={};for(const r of rows)counts[r.role]=(counts[r.role]||0)+1;
-  return {analysisType,fields,rows,counts,signals,repeats,compatible,needsWavelengthConsent,calibration,calibrationStatus,reportedCurve:sheet?.curves?.[0]||null,sampleBlankPairs,notices,kinetic,timeRange,signal,repeat,plate:sheet?.metadata?.plate};
+  return {analysisType,fields,rows,counts,signals,repeats,compatible,needsWavelengthConsent,calibration,calibrationStatus,reportedCurve:sheet?.curves?.[0]||null,notices,kinetic,timeRange,signal,repeat,plate:sheet?.metadata?.plate};
 }
 
 export function buildPlateSamples(preview, config) {
@@ -233,14 +220,14 @@ export function buildPlateSamples(preview, config) {
   const {selectedWells,groups={},names={},defaultGroup,fileName,sheetName,useCalibration}=config;
   const calibration=useCalibration ? preview.calibration : null;
   return preview.rows.filter(row=>row.valid && ["sample","unassigned"].includes(row.role) && selectedWells.has(row.well)).map(row=>{
-    const provenance={file:fileName,sheet:sheetName,plate:preview.plate,well:row.well,label:row.label,signal:preview.signal,channels:row.source};
+    const provenance={file:fileName,sheet:sheetName,plate:preview.plate,well:row.well,label:row.label,signal:preview.signal,repeat:preview.repeat,channels:row.source};
     if(row.fit) provenance.fit={...row.fit,wavelength:preview.analysisType==="cat"?240:470,unit:"ΔA/min"};
     if(calibration) {
       provenance.overrides=calibration.overrides;
       provenance.controlWells=calibration.wells;
       if(calibration.curve) provenance.curve=calibration.curve;
     }
-    return {analysis_type:preview.analysisType,treatment_name:String(groups[row.well]||defaultGroup||"—").trim(),
+    return {analysis_type:preview.analysisType, calculation_method:defaultAbsorbanceMethod(preview.analysisType), treatment_name:String(groups[row.well]||defaultGroup||"—").trim(),
       sample_name:String(names[row.well]||row.label||row.well).trim(),absorbance_values:{...row.values},plate_import:provenance};
   });
 }
@@ -250,7 +237,9 @@ export function identifyPlateAssays(sheet) {
   if (sheet?.kinetics?.length) return ["cat","pod"].filter(type=>selectKineticSeries(sheet,type).length===1);
   const candidates=["chlorophyll_a_b","total_phenol","total_flavonoid","anthocyanin","glucosinolate","dpph_scavenging","sod","h2o2","mda"];
   return candidates.filter(type=>{
-    const keys=getMeasurementFields(type).filter(field=>!field.optional).map(field=>field.key);
-    return Object.values(signalKinds).some(kind=>endpointChannels(sheet?.blocks||[],keys,kind).every(field=>field.channels.length));
+    return Object.values(signalKinds).some(kind=>{
+      const fields=assayChannels(type,sheet?.blocks||[],kind);
+      return fields.length>0 && fields.every(field=>field.channels.length);
+    });
   });
 }

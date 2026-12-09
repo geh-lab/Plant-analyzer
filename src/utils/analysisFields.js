@@ -1,3 +1,5 @@
+import { LAB_PDF_METHOD, defaultAbsorbanceMethod, PREVIOUS_METHOD } from "./absorbanceMethods.js";
+
 const COMMON_FIELDS = {
   chlorophyll_a_b: ["665.2", "652.4", "470"],
   carotenoid: ["470", "665.2", "652.4"],
@@ -42,10 +44,10 @@ const baseField = (key) => ({
   aliases: []
 });
 
-export const getMeasurementFields = (analysisType, lang = "ko") => {
+export const getMeasurementFields = (analysisType, lang = "ko", method = defaultAbsorbanceMethod(analysisType)) => {
   const text = LABELS[lang] || LABELS.ko;
 
-  if (analysisType === "dpph_scavenging") {
+  if (analysisType === "dpph_scavenging" && method === PREVIOUS_METHOD) {
     return [baseField("517"), { key: "sample_blank", label: lang === "en" ? "Sample blank A517 (optional)" : "시료 블랭크 A517 (선택)", shortLabel: "Blank A517", placeholder: "0.000", optional: true, aliases: ["blank_517"] }];
   }
 
@@ -75,6 +77,10 @@ export const getMeasurementFields = (analysisType, lang = "ko") => {
     ];
   }
 
+  if (analysisType === "sod" && method === LAB_PDF_METHOD) {
+    return ["560","517"].map(key => ({...baseField(key),optional:true,aliases:["A"+key],label:(lang === "en" ? "Measured sample A" : "시료 실측 A")+key}));
+  }
+
   if (analysisType === "sod") {
     return [
       {
@@ -92,11 +98,11 @@ export const getMeasurementFields = (analysisType, lang = "ko") => {
         placeholder: text.emptyHint,
         optional: true,
         aliases: ["560_dark_blank", "sample_dark", "sample_dark_abs", "sample_dark_a560"]
-      }, {
+      }, ...(method === PREVIOUS_METHOD ? [{
         key: "endpoint_ul",
         label: lang === "en" ? "Undiluted extract equivalent at 50% inhibition (µL, optional)" : "50% 억제점의 원추출액 상당 부피 (µL, 선택)",
         shortLabel: "V₅₀ (µL)", placeholder: text.emptyHint, optional: true, aliases: ["V50"]
-      }
+      }] : [])
     ];
   }
 

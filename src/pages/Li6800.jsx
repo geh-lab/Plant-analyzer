@@ -47,10 +47,11 @@ function Guide({ en, selected, onSelect }) {
           open
         />
         <GuideDetails
-          title={en ? "Archived lab settings" : "기존 실험실 설정 예시"}
+          title={en ? "Original laboratory settings" : "원본 실험실 조건"}
           items={
             item.settings || item.config?.map((c) => c.label + " · " + c.value)
           }
+          open
         />
         {(item.tip || item.caution) && (
           <p className="inst-note">{item.tip || item.caution}</p>
