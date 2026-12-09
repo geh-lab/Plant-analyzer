@@ -95,7 +95,7 @@ export default function SampleResults({ samples, selectedIds, onSelectionChange,
     const rows = chosen.map(s => {
       const settings = reportedSampleParams(s,params);
       const row = [s.sample_name,s.description,s.treatment_name,s.replicate,...fields.map(f => numeric(reading(s,f)))];
-      if (analysisType === 'h2o2') row.push(numeric(s.weight),s.freshWeightFallback ? 'Dry mass fallback' : numeric(s.weight) > 0 ? 'Measured fresh mass' : '');
+      if (analysisType === 'h2o2') row.push(numeric(s.weight),s.freshWeightFallback ? 'Dry mass fallback' : numeric(s.weight) > 0 ? 'Measured fresh mass' : 'Not recorded');
       if (analysisType === 'mda') row.push(numeric(settings.mda?.pathlength,1));
       row.push(sampleCalculationMethod(s),s.unit,s.result,
         ...metrics.map(m => groupMetrics.get(s).has(metricId(m)) ? s[m[0]] : null),
@@ -128,12 +128,12 @@ export default function SampleResults({ samples, selectedIds, onSelectionChange,
       <table>{showMethod && <caption>{[cohort.label,cohort.unit].filter(Boolean).join(' · ')}</caption>}<thead><tr>
         <th><input type="checkbox" aria-label={selectLabel} ref={node => { if (node) node.indeterminate = some && !all; }} checked={all} onChange={toggleGroup}/></th>
         <th>{en ? 'Sample' : '시료'}</th><th>{en ? 'Treatment' : '처리구'}</th>
-        {fields.map(f => <th key={f.key}>{f.label}</th>)}
+        {fields.map(f => <th key={f.key}>{f.label}</th>)}{analysisType==='h2o2' && <th>{en ? 'Measured fresh weight (g)' : '실측 생체중 (g)'}</th>}
         {metrics.map(m => <th key={m[0]}>{m[1]} <small>({m[2]})</small></th>)}<th>{en ? 'Actions' : '관리'}</th>
       </tr></thead><tbody>{cohort.samples.map(s => <tr key={s.id}>
         <td><input type="checkbox" aria-label={(en ? 'Select ' : '선택 ') + s.sample_name} checked={selectedIds.has(s.id)} onChange={() => toggle(s.id)}/></td>
         <th scope="row">{s.sample_name}{s.plate_import && <small className="ra-block" title={s.plate_import.file}>{s.plate_import.plate} · {s.plate_import.well}</small>}{s.replicate && <small className="ra-block">{s.replicate}</small>}</th><td>{s.treatment_name || '—'}</td>
-        {fields.map(f => <td key={f.key}>{fmt(reading(s, f))}</td>)}
+        {fields.map(f => <td key={f.key}>{fmt(reading(s, f))}</td>)}{analysisType==='h2o2' && <td>{fmt(s.weight)}</td>}
         {metrics.map(([key], i) => <td key={key}>{fmt(s[key])}{key === 'result_fw' && s.freshWeightFallback && <small className="ra-block">{en ? 'Dry mass fallback' : '건물중 대입값'}</small>}{i === 0 && s.issue && <small className="ra-block ra-warning-text">{resultIssue(s.issue, lang)}</small>}</td>)}
         <td><div className="ra-actions"><button className="ra-icon" type="button" aria-label={(en ? 'Edit ' : '수정 ') + s.sample_name} onClick={() => setEditing(s)}><Pencil size={15}/></button>
         <button className="ra-icon" type="button" aria-label={(en ? 'Delete ' : '삭제 ') + s.sample_name} onClick={() => remove([s.id])}><Trash2 size={15}/></button></div></td>

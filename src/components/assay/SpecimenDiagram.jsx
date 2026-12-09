@@ -10,7 +10,7 @@ const tissues = {
   sod: ['cell', '잎 세포의 SOD', 'SOD in leaf cells', '잎의 세포질과 여러 소기관에 초과산화물 불균등화효소(SOD)가 있습니다. 추출액의 억제율은 시료 전체의 반응을 반영합니다.', 'Leaf cells contain superoxide dismutase (SOD) in the cytosol and in organelles. The inhibition assay measures the combined response of the extract.'],
   pod: ['wall', '세포벽과 세포 사이 공간', 'The cell wall and apoplast', '식물 퍼옥시다아제 중 일부는 세포벽에 존재합니다. 측정값은 구아이아콜과 반응한 조직 추출액의 활성입니다.', 'Some plant peroxidases occur in cell walls. This assay measures guaiacol-reactive activity in the tissue extract.'],
   cat: ['peroxisome', '과산화소체 속 카탈라아제', 'Catalase in a peroxisome', '과산화소체의 카탈라아제는 과산화수소를 분해합니다. 측정에는 조직 전체에서 얻은 효소 추출액을 사용합니다.', 'Peroxisomal catalase breaks down hydrogen peroxide. The assay uses an enzyme extract prepared from the tissue.'],
-  h2o2: ['peroxideExtract', '잎 조직에서 얻은 상층액', 'Clarified leaf extract', '조직을 차가운 0.1% TCA로 균질화하고 원심분리합니다. 맑은 상층액에 담긴 과산화수소를 발색 반응에 사용합니다.', 'Homogenize tissue in cold 0.1% TCA and centrifuge. The clear supernatant supplies the hydrogen peroxide for the colour reaction.'],
+  h2o2: ['peroxideExtract', '잎 조직에서 얻은 상층액', 'Clarified leaf extract', '조직을 0.1% TCA에 넣고 액체질소·초음파 추출 후 원심분리합니다. 맑은 상층액에 담긴 과산화수소를 발색 반응에 사용합니다.', 'Extract tissue in 0.1% TCA using liquid nitrogen and sonication, then centrifuge. The clear supernatant supplies the hydrogen peroxide for the colour reaction.'],
   mda: ['membrane', '막 지질의 이중층', 'The membrane lipid bilayer', '막 지질의 불포화 지방산이 과산화되면 말론디알데하이드(MDA)가 생길 수 있습니다. TBA 발색은 가열한 조직 추출액에서 측정합니다.', 'Peroxidation of unsaturated fatty acids in membrane lipids can generate malondialdehyde (MDA). The TBA colour reaction is measured in the heated tissue extract.']
 };
 

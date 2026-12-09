@@ -16,19 +16,21 @@ const exampleSettings = {
   total_flavonoid: {std_a:.004, std_b:.01, std_unit:'μg/mL'},
   h2o2: {h2o2:{a:.2,b:.01,vol:2,dw:.02}},
   dpph_scavenging: {dpph_control:.8},
-  cat: {cat:{reactionUl:200,aliquotUl:3,tissueMgPerMl:10}},
-  pod: {pod:{reactionUl:199.9,aliquotUl:20,tissueMgPerMl:10}},
-  sod: {sod:{wavelength:'560',light_control_abs:.8,aliquotUl:20,tissueMgPerMl:10}}
+  cat: {cat:{h2o2_control_slope:-.002,pathlength:1,dilutionFactor:1}},
+  pod: {pod:{blank_slope:.004,pathlength:1,dilutionFactor:1}},
+  sod: {sod:{light_control_abs:.8,dark_blank_abs:.05,dilutionFactor:1}}
 };
 
 export function exampleBasis(type, lang) {
   const en=lang==='en', p=exampleSettings[type];
   if (type==='sod') return en
-    ? 'Example uses a light control of 0.8 at 560 nm, 20 µL of extract in a 200 µL reaction and 10 mg DW/mL extract.'
-    : '예시 계산 조건은 A560 광 대조 0.8, 추출액 20 µL, 반응액 200 µL, 추출액 중 건물량 10 mg DW/mL입니다.';
-  if (type==='cat' || type==='pod') return en
-    ? `Example uses ${p[type].aliquotUl} µL of extract in a ${p[type].reactionUl} µL reaction and 10 mg DW/mL extract.`
-    : `예시 계산 조건은 추출액 ${p[type].aliquotUl} µL, 반응액 ${p[type].reactionUl} µL, 추출액 중 건물량 10 mg DW/mL입니다.`;
+    ? 'Example uses A560 light control 0.8, reagent dark blank 0.05 and dilution factor 1.'
+    : '예시 계산은 A560 광 대조 0.8, 시약 암 블랭크 0.05, 희석배수 1을 사용합니다.';
+  if (type==='cat' || type==='pod') {
+    const control=type==='cat'?-0.002:0.004;
+    const role=type==='cat'?(en?'H₂O₂ control':'H₂O₂ 대조'):(en?'Blank':'블랭크');
+    return role+' · '+control+' ΔA/min · '+(en?'1 cm path length, dilution factor 1':'광경로 1 cm, 희석배수 1');
+  }
   if (type==='total_phenol' || type==='total_flavonoid') return (en ? 'Example curve' : '예시 검량선')+' · A = '+p.std_a+' × C + '+p.std_b+' (C, '+p.std_unit+')';
   return '';
 }

@@ -27,7 +27,6 @@ export default function ManualInput({ analysisType, onSaveSample, lang = "ko" })
       if (value === "" || !Number.isFinite(Number(value))) return;
       values[field.key] = Number(value);
     }
-    if (analysisType === "sod" && !["517","560"].some(k => k in values)) { setFeedback(en ? "Enter the actual reading at A517 or A560." : "실측한 A517 또는 A560을 입력하세요."); return; }
     const sample = { treatment_name: group.trim(), sample_name: name.trim(), analysis_type: analysisType, absorbance_values: values };
     if (analysisType === "h2o2" && weight) {
       if (Number(weight) <= 0) { setFeedback(en ? "Enter a positive fresh weight." : "생체중을 양수로 입력하세요."); return; }
@@ -55,7 +54,7 @@ export default function ManualInput({ analysisType, onSaveSample, lang = "ko" })
         })}
         {analysisType === "h2o2" && <label>{en ? "Fresh weight (g, optional)" : "생체중 (g, 선택)"}<Input type="number" step="any" min="0" value={weight} onChange={e => setWeight(e.target.value)} /></label>}
       </div>
-      {analysisType === "sod" && <p>{en ? "Enter the wavelength actually measured. Confirm that wavelength in Calculation parameters." : "실제 측정한 파장의 값을 입력하고 계산 조건에서 해당 파장을 확인하세요."}</p>}
+      {analysisType === "sod" && <p>{en ? "Use the light and dark controls measured at 560 nm. If no sample-specific dark blank is recorded, the reagent dark blank is used." : "560 nm에서 측정한 광 대조와 암 블랭크를 사용합니다. 시료의 암 블랭크를 비워 두면 시약 암 블랭크를 적용합니다."}</p>}
       <Button type="submit" className="assay-form-submit"><Plus/>{en ? "Add sample" : "시료 추가"}</Button>
       {feedback && <p role="status">{feedback}</p>}
     </form>

@@ -29,7 +29,7 @@ export default function ChartVisualization({ samples, analysisType, assayTitle, 
   const title = [assayTitle, previewing && (en ? 'Example data' : '예시 데이터'), identifyMethod && cohort.label].filter(Boolean).join(' · ');
   const description = previewing ? (exampleBasis(analysisType,lang) || (en ? 'Example measurements' : '예시 측정값')) :
     selectedCount ? (en ? 'Selected samples' : '선택한 시료') + ' · ' + selectedCount : (en ? 'All samples in this assay' : '이 분석에 등록된 전체 시료');
-  const noFreshWeight = rows.filter(s => s.freshWeightFallback).length;
+  const noFreshWeight = analysisType === 'h2o2' ? rows.filter(s => s.freshWeightFallback || (s.result != null && s.result_fw == null && !(Number(s.weight) > 0))).length : 0;
   return <section className="ra-panel">
     <div className="ra-panel-head"><div><h2>{en ? 'Sample comparison' : '시료 비교'}</h2><p>{description}</p></div></div>
     {identifyMethod && <div className="ra-chart-fields">

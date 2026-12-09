@@ -107,7 +107,8 @@ export default function ExcelUpload({ analysisType, onSamplesUploaded, onCalibra
         <Button type="button" variant="outline" onClick={downloadTemplate}><Download aria-hidden="true"/>{t("CSV 양식 다운로드", "Download CSV template")}</Button>
       </div>
       <details className="plate-csv-help"><summary>{t("CSV 양식의 열", "CSV template columns")}</summary>
-        <p>{t("필수 열", "Required columns")} · treatment_name, sample_name, {analysisType === 'sod' ? t('560 또는 517 (실측 파장)','560 or 517 (measured wavelength)') : getMeasurementFields(analysisType, lang).filter(f => !f.optional).map(f => f.key).join(", ")}</p>
+        <p>{t("필수 열", "Required columns")} · treatment_name, sample_name, {getMeasurementFields(analysisType, lang).filter(f => !f.optional).map(f => f.key).join(", ")}</p>
+        {analysisType === "h2o2" && <p>{t('선택 열 Weight에는 실측한 생체중(g)을 입력하세요. 빈칸이면 생체중 기준 결과를 비워 둡니다.', 'Enter measured fresh mass in grams in the optional Weight column. Leave it blank to omit the fresh-weight result.')}</p>}
         {analysisType === "mda" && <p>{t("흡광도는 현재 설정한 광경로 길이로 다시 계산합니다.", "Readings are recalculated with the current optical path length.")}</p>}
       </details>
     </div>}

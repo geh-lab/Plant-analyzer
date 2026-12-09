@@ -1,117 +1,200 @@
-// Laboratory protocol; page numbers are displayed with each procedure.
+// GEH Lab worksheets. Reagent amounts are recorded with the preparation notes below.
 const korean = {
-  "pod": {
-    "title": "퍼옥시다아제 활성",
-    "wavelengths": [
-      "470"
-    ],
-    "protocol": [
-      "시료마다 20 mg씩 3반복을 준비합니다.",
-      "시료 20 mg을 2 mL 튜브에 넣고 pH 7.0의 50 mM PBS 2 mL와 혼합합니다.",
-      "액체질소에 5분간 둔 뒤 20 °C에서 중간 강도로 10분간 초음파 처리합니다. 이 과정을 3회 반복합니다.",
-      "4 °C, 15,000 rpm에서 10분간 원심분리합니다.",
-      "상층액 1.5 mL를 회수하여 초저온 냉동고에 보관합니다.",
-      "선택 전처리 · 원심분리 후 상층액에 입자가 남으면 완충액과 호환되는 저단백질결합 0.45 µm 필터로 여과할 수 있습니다.",
-      "40 mM 인산나트륨 완충액(pH 6.1) 66.6 µL, 20 mM 구아이아콜 80 µL, 3% H₂O₂ 33.3 µL를 섞습니다.",
-      "효소 추출액 20 µL를 넣고 470 nm에서 10초마다 측정합니다.",
-      "효소 추출액을 넣지 않은 반응액으로 블랭크를 측정해 열평형을 확인합니다."
-    ],
-    "reagents": [
-      "50 mM PBS (pH 7.0)",
-      "40 mM 인산나트륨 완충액 (pH 6.1)",
-      "20 mM 구아이아콜",
-      "3% H₂O₂"
-    ],
-    "storage_conditions": [],
-    "recipes": [],
-    "formulas": [
-      "R (µmol min⁻¹ mL⁻¹) = (A470/min) × Vtotal × 1,000 / (26.6 × Venzyme)",
-      "POD (µmol min⁻¹ mg⁻¹ DW) = R / E"
-    ],
-    "unit": "µmol min⁻¹ mg⁻¹ DW",
-    "sourceReadout": "연구실 원문 · 「흡광도 분석」 3–4쪽",
-    "references": [
-      {
-        "citation": "연구실 제공 「흡광도 분석」, 3–4쪽."
-      }
-    ],
-    "interpretation": "E는 계산에 사용한 효소 추출액의 건물중 환산 농도(mg DW/mL)입니다."
-  },
-  "sod": {
-    "title": "슈퍼옥사이드 디스뮤타아제 활성",
-    "wavelengths": [
-      "560"
-    ],
-    "protocol": [
-      "시료마다 20 mg씩 3반복을 준비합니다.",
-      "시료 20 mg을 2 mL 튜브에 넣고 pH 7.0의 50 mM PBS 2 mL와 혼합합니다.",
-      "액체질소에 5분간 둔 뒤 20 °C에서 중간 강도로 10분간 초음파 처리합니다. 이 과정을 3회 반복합니다.",
-      "4 °C, 15,000 rpm에서 10분간 원심분리합니다.",
-      "상층액 1.5 mL를 회수하여 초저온 냉동고에 보관합니다.",
-      "선택 전처리 · 원심분리 후 상층액에 입자가 남으면 완충액과 호환되는 저단백질결합 0.45 µm 필터로 여과할 수 있습니다.",
-      "50 mM 인산나트륨(pH 7.0) 93.5 µL, 0.1 M 메티오닌 52 µL, 2.5 mM NBT 24.5 µL, 10 mM EDTA 2 µL, 0.5 mM 리보플라빈 8 µL를 차례로 섞습니다.",
-      "시료와 효소 추출액을 넣지 않은 광 대조구를 PPFD 50 µmol m⁻² s⁻¹의 LED 광에 15분간 노출한 후 빛을 차단합니다.",
-      "효소 추출액을 넣지 않은 암조건 블랭크로 열평형을 확인합니다. 본문의 측정 파장은 560 nm, 식 (2)에 적힌 파장은 517 nm입니다."
-    ],
-    "reagents": [
-      "50 mM PBS (pH 7.0)",
-      "50 mM 인산나트륨 (pH 7.0)",
-      "0.1 M 메티오닌",
-      "2.5 mM NBT",
-      "10 mM EDTA",
-      "0.5 mM 리보플라빈"
-    ],
-    "storage_conditions": [],
-    "recipes": [],
-    "formulas": [
-      "Inhibition (%) = (Acontrol − Aenzyme) / Acontrol × 100",
-      "U/mL = inhibition (%) × Vtotal / (50 × Venzyme)",
-      "SOD (unit/mg DW) = (U/mL) / E"
-    ],
-    "unit": "unit/mg DW",
-    "sourceReadout": "연구실 원문 · 「흡광도 분석」 3–5쪽",
-    "references": [
-      {
-        "citation": "연구실 제공 「흡광도 분석」, 3–5쪽."
-      }
-    ],
-    "interpretation": "NBT 환원을 50% 억제하는 효소량을 1 unit으로 정의합니다. 계산에는 실측 파장과 실제 효소액 분주량을 사용합니다."
-  },
   "cat": {
     "title": "카탈라아제 활성",
+    "subtitle": "Catalase (CAT) Activity",
     "wavelengths": [
       "240"
     ],
     "protocol": [
-      "시료마다 20 mg씩 3반복을 준비합니다.",
-      "시료 20 mg을 2 mL 튜브에 넣고 pH 7.0의 50 mM PBS 2 mL와 혼합합니다.",
-      "액체질소에 5분간 둔 뒤 20 °C에서 중간 강도로 10분간 초음파 처리합니다. 이 과정을 3회 반복합니다.",
-      "4 °C, 15,000 rpm에서 10분간 원심분리합니다.",
-      "상층액 1.5 mL를 회수하여 초저온 냉동고에 보관합니다.",
-      "선택 전처리 · 원심분리 후 상층액에 입자가 남으면 완충액과 호환되는 저단백질결합 0.45 µm 필터로 여과할 수 있습니다.",
-      "3% H₂O₂ 3.4 µL와 50 mM 인산나트륨 완충액(pH 7.0) 193.6 µL를 섞습니다.",
-      "효소 추출액 3 µL를 넣고 240 nm에서 10초마다 10분간 측정합니다.",
-      "효소 추출액을 넣지 않은 반응액으로 블랭크를 측정해 열평형을 확인합니다."
+      "2 mL 튜브에 시료 20 mg + 50 mM PBS (pH 7.0) 2 mL 순서대로 혼합 후 vortex",
+      "액체질소 5분 → sonication 10분 (3회 반복) 후 vortex",
+      "15,000 RPM, 4℃, 10 min centrifuge",
+      "Centrifuge 후 상층액 1~1.5 mL를 회수하고 얼음 위에서 보관하며 가능한 한 즉시 분석. 장기 보관이 필요하면 소분하여 −80℃ 보관하고 반복 동결·해동 금지",
+      "Sample: 반응 혼합물 197 μL + 상층액 3 μL 혼합",
+      "H₂O₂ control: 상층액 대신 PBS 3 μL를 넣어 같은 조건에서 slope 측정",
+      "96-well에 200 μL 분주 후 240 nm에서 10초마다 10분간 흡광도 측정"
     ],
     "reagents": [
       "50 mM PBS (pH 7.0)",
       "3% H₂O₂",
-      "50 mM 인산나트륨 완충액 (pH 7.0)"
+      "반응 혼합물"
     ],
-    "storage_conditions": [],
-    "recipes": [],
+    "storage_conditions": [
+      "효소 추출액: 얼음 위에서 유지하고 즉시 분석. 장기 보관 시 소분하여 −80℃ 보관, 반복 동결·해동 금지",
+      "H₂O₂: 냉장보관 (4℃), 갈색병 또는 호일 보관 권장, 공기 노출 최소화",
+      "PBS 완충액: 냉장보관 (4℃) (제조 후) - 오염 주의"
+    ],
     "formulas": [
-      "R (µmol min⁻¹ mL⁻¹) = (A240/min) × Vtotal × 1,000 / (43.6 × Venzyme)",
-      "CAT (µmol min⁻¹ mg⁻¹ DW) = R / E"
+      "ΔA (corr)/min = slope (H₂O₂ control) − slope (sample)",
+      "CAT activity (μmol/min/mg DW) = ΔA (corr)/min × 152.9 / l × DF"
     ],
-    "unit": "µmol min⁻¹ mg⁻¹ DW",
-    "sourceReadout": "연구실 원문 · 「흡광도 분석」 3, 5쪽",
+    "unit": "μmol/min/mg DW",
     "references": [
       {
-        "citation": "연구실 제공 「흡광도 분석」, 3, 5쪽."
+        "citation": "Aebi H. (1984).",
+        "doi": "10.1016/S0076-6879(84)05016-3"
       }
     ],
-    "interpretation": "E는 계산에 사용한 효소 추출액의 건물중 환산 농도(mg DW/mL)입니다. 원문은 A240/min의 부호 규약을 명시하지 않습니다."
+    "optionalFiltration": "선택 사항 · 원심분리 후 상층액에 입자가 남으면 추출 완충액에 적합한 저단백질결합 0.45 µm 필터로 여과할 수 있습니다.",
+    "preparationNote": "원문의 인산염 질량을 합산한 농도는 표기된 50 mM와 일치하지 않습니다. 실제 시약의 수화 상태와 최종 부피, pH를 배치 조제 기록에서 확인하세요.",
+    "interpretation": "두 기울기는 같은 시간 구간에서 얻은 흡광도 변화량(AU/min)입니다. l은 실제 광경로 길이(cm), DF는 희석배수입니다.",
+    "recipes": [
+      {
+        "name": "50 mM PBS (pH 7.0)",
+        "prep": "100 mL 증류수에 0.68 g KH₂PO₄ + 0.87 g K₂HPO₄ 용해"
+      },
+      {
+        "name": "3% H₂O₂",
+        "prep": "30% H₂O₂ 1 mL + 증류수 9 mL"
+      },
+      {
+        "name": "반응 혼합물",
+        "prep": "3% H₂O₂ 3.4 μL + 50 mM PBS 193.6 μL"
+      }
+    ]
+  },
+  "pod": {
+    "title": "퍼옥시다아제 활성",
+    "subtitle": "Peroxidase (POD) Activity",
+    "wavelengths": [
+      "470"
+    ],
+    "protocol": [
+      "2 mL 튜브에 시료 20 mg + 50 mM PBS (pH 7.0) 2 mL 순서대로 혼합 후 vortex",
+      "액체질소 5분 → sonication 10분 (3회 반복) 후 vortex",
+      "15,000 RPM, 4℃, 10 min centrifuge",
+      "Centrifuge 후 상층액 1~1.5 mL를 회수하고 얼음 위에서 보관하며 가능한 한 즉시 분석. 장기 보관이 필요하면 소분하여 −80℃ 보관하고 반복 동결·해동 금지",
+      "반응 혼합물 + 상층액 20 μL 혼합",
+      "Blank는 상층액 대신 PBS를 넣은 반응 혼합물로 준비",
+      "96-well에 200 μL 분주 후 470 nm에서 10초마다 흡광도 측정하고 sample slope − blank slope로 보정"
+    ],
+    "reagents": [
+      "50 mM PBS (pH 7.0)",
+      "40 mM Phosphate buffer",
+      "20 mM Guaiacol",
+      "3% H₂O₂",
+      "반응 혼합물"
+    ],
+    "storage_conditions": [
+      "효소 추출액: 얼음 위에서 유지하고 즉시 분석. 장기 보관 시 소분하여 −80℃ 보관, 반복 동결·해동 금지",
+      "H₂O₂: 냉장보관 (4℃), 갈색병 또는 호일 보관 권장, 공기 노출 최소화",
+      "Guaiacol: 실온 보관 가능 (장기 보관 시 냉장), 휘발성 강하므로 밀폐",
+      "PBS 완충액(pH 7.0): 냉장보관 (4℃) (제조 후) - 오염 주의"
+    ],
+    "formulas": [
+      "ΔA (corr)/min = slope (sample) − slope (blank)",
+      "POD activity (μmol/min/mg DW) = ΔA (corr)/min × 0.0376 / l × DF",
+      "ε = 26.6 mM⁻¹ cm⁻¹ 기준이므로 ×1000을 넣지 않음"
+    ],
+    "unit": "μmol/min/mg DW",
+    "references": [
+      {
+        "citation": "Rao, M.V. et al. (1996).",
+        "doi": "10.1104/pp.110.1.125"
+      }
+    ],
+    "optionalFiltration": "선택 사항 · 원심분리 후 상층액에 입자가 남으면 추출 완충액에 적합한 저단백질결합 0.45 µm 필터로 여과할 수 있습니다.",
+    "preparationNote": "원문의 인산염 질량을 합산한 농도는 표기된 50 mM, 40 mM와 일치하지 않습니다. 실제 시약의 수화 상태와 최종 부피, pH를 배치 조제 기록에서 확인하세요.",
+    "interpretation": "두 기울기는 같은 시간 구간에서 얻은 흡광도 변화량(AU/min)입니다. l은 실제 광경로 길이(cm), DF는 희석배수입니다.",
+    "recipes": [
+      {
+        "name": "50 mM PBS (pH 7.0)",
+        "prep": "100 mL 증류수에 0.68 g KH₂PO₄ + 0.87 g K₂HPO₄ 용해"
+      },
+      {
+        "name": "40 mM Phosphate buffer",
+        "prep": "100 mL 증류수에 0.54 g KH₂PO₄ + 0.70 g K₂HPO₄ 용해"
+      },
+      {
+        "name": "20 mM Guaiacol",
+        "prep": "100 mL 증류수에 248 mg guaiacol (20 mM) 용해"
+      },
+      {
+        "name": "3% H₂O₂",
+        "prep": "30% H₂O₂ 1 mL + 증류수 9 mL"
+      },
+      {
+        "name": "반응 혼합물",
+        "prep": "40 mM phosphate buffer 66.6 μL + 20 mM guaiacol 80 μL + 3% H₂O₂ 33.3 μL"
+      }
+    ]
+  },
+  "sod": {
+    "title": "슈퍼옥사이드 디스뮤타아제",
+    "subtitle": "Superoxide Dismutase (SOD) Activity",
+    "wavelengths": [
+      "560"
+    ],
+    "protocol": [
+      "2 mL 튜브에 시료 20 mg + 50 mM PBS (pH 7.0) 2 mL 순서대로 혼합 후 vortex",
+      "액체질소 5분 → sonication 10분 (3회 반복) 후 vortex",
+      "15,000 RPM, 4℃, 10 min centrifuge",
+      "Centrifuge 후 상층액 1~1.5 mL를 회수하고 얼음 위에서 보관하며 가능한 한 즉시 분석. 장기 보관이 필요하면 소분하여 −80℃ 보관하고 반복 동결·해동 금지",
+      "Sample: 시료 상층액 20 μL + SOD 반응혼합물 180 μL",
+      "Light control: PBS 20 μL + SOD 반응혼합물 180 μL, LED 노출",
+      "Dark blank: PBS 20 μL + SOD 반응혼합물 180 μL, 암조건",
+      "Sample dark blank: 선택 사항, 시료 상층액 20 μL + 반응혼합물 180 μL, 암조건",
+      "PPFD 50 μmol m⁻²s⁻¹의 LED 광에 15분간 노출시킨 후 빛을 차단",
+      "96-well에 200 μL 분주 후 560 nm에서 흡광도 측정"
+    ],
+    "reagents": [
+      "50 mM PBS (pH 7.0)",
+      "0.1 M Methionine",
+      "2.5 mM NBT",
+      "10 mM EDTA",
+      "0.5 mM Riboflavin",
+      "반응 혼합물"
+    ],
+    "storage_conditions": [
+      "효소 추출액: 얼음 위에서 유지하고 즉시 분석. 장기 보관 시 소분하여 −80℃ 보관, 반복 동결·해동 금지",
+      "Riboflavin: 냉장보관 (4℃), 갈색병 또는 호일 보관 권장, 광분해 민감, 즉시 사용 권장",
+      "NBT: 냉장보관 (4℃), 갈색병 또는 호일 보관 권장, 암조건 유지",
+      "Methionine: 냉장보관 (4℃), 갈색병 또는 호일 보관 권장",
+      "EDTA, PBS 완충액(pH 7.0): 냉장보관 (4℃) - 오염 주의"
+    ],
+    "formulas": [
+      "Controlcorr = Light control − Dark blank",
+      "Samplecorr = Sample − Sample dark blank 또는 Dark blank",
+      "SOD inhibition (%) = ((Controlcorr − Samplecorr) / Controlcorr) × 100",
+      "SOD activity (unit/mg DW) = inhibition × 0.02 × DF"
+    ],
+    "unit": "unit/mg DW",
+    "references": [
+      {
+        "citation": "Gupta, A.S. et al. (1993).",
+        "doi": "10.1104/pp.103.4.1067"
+      }
+    ],
+    "optionalFiltration": "선택 사항 · 원심분리 후 상층액에 입자가 남으면 추출 완충액에 적합한 저단백질결합 0.45 µm 필터로 여과할 수 있습니다.",
+    "preparationNote": "원문의 인산염 질량을 합산한 농도는 표기된 50 mM와 일치하지 않습니다. 실제 시약의 수화 상태와 최종 부피, pH를 배치 조제 기록에서 확인하세요. EDTA의 염·수화 형태와 반응 혼합물에 사용한 인산나트륨도 확인하세요.",
+    "interpretation": "시료 암조건 블랭크를 측정했다면 그 값을 시료에서 빼고, 없으면 공통 암조건 블랭크를 사용합니다. 최종 식에는 억제율의 백분율 수치와 희석배수(DF)를 넣습니다.",
+    "recipes": [
+      {
+        "name": "50 mM PBS (pH 7.0)",
+        "prep": "100 mL 증류수에 0.68 g KH₂PO₄ + 0.87 g K₂HPO₄ 용해"
+      },
+      {
+        "name": "0.1 M Methionine",
+        "prep": "100 mL 증류수에 1.49 g methionine 용해"
+      },
+      {
+        "name": "2.5 mM NBT",
+        "prep": "100 mL 증류수에 205 mg nitro blue tetrazolium 용해"
+      },
+      {
+        "name": "10 mM EDTA",
+        "prep": "100 mL 증류수에 372 mg EDTA 용해"
+      },
+      {
+        "name": "0.5 mM Riboflavin",
+        "prep": "100 mL 증류수에 18.8 mg riboflavin 용해"
+      },
+      {
+        "name": "반응 혼합물",
+        "prep": "50mM pH 7.0 Sodium phosphate (93.5 μL) + 0.1M methionine (52 μL), 2.5 mM NBT (24.5 μL) + 10mM EDTA (2μL), 0.5mM riboflavin (8μL)"
+      }
+    ]
   },
   "h2o2": {
     "title": "과산화수소 함량",
@@ -124,7 +207,6 @@ const korean = {
       "액체질소 5분 → sonication 10분 (3회 반복) 후 vortex",
       "15,000 RPM, 4℃, 10 min centrifuge",
       "상층액 1~1.5 mL를 회수하고 차광·냉장(4℃) 상태에서 가능한 한 당일 반응. 장기 보관 시 −20℃ 소분 보관",
-      "상층액에 입자가 남으면 KI를 넣기 전에 0.1% TCA와 호환되는 0.45 µm 필터로 여과할 수 있습니다.",
       "96-well에 시료 50 μL 또는 H₂O₂ 표준곡선 50 μL + 10 mM Potassium phosphate buffer 50 μL + 1 M KI 100 μL 혼합",
       "암실에서 1시간 반응 후 390 nm에서 측정"
     ],
@@ -169,6 +251,14 @@ const korean = {
       {
         "citation": "Alexieva, V. et al. (2001).",
         "doi": "10.1046/j.1365-3040.2001.00778.x"
+      },
+      {
+        "citation": "Velikova, V. et al. (2000).",
+        "doi": "10.1016/S0168-9452(99)00197-1"
+      },
+      {
+        "citation": "Junglee, S. et al. (2014).",
+        "doi": "10.4236/ajac.2014.511081"
       }
     ],
     "writing_guide": {
@@ -185,6 +275,9 @@ const korean = {
         }
       ]
     },
+    "optionalFiltration": "선택 사항 · 원심분리 후 상층액에 입자가 남으면 KI를 넣기 전에 0.1% TCA에 적합한 0.45 µm 필터로 여과할 수 있습니다.",
+    "preparationNote": "원문의 인산염 질량을 합산한 농도는 표기된 10 mM와 일치하지 않습니다. 실제 시약의 수화 상태와 최종 부피, pH를 배치 조제 기록에서 확인하세요. 1 mM H₂O₂ 원액은 35% 원액의 실제 몰농도에 따라 달라지므로 시약 라벨과 조제 기록을 대조하세요.",
+    "interpretation": "생체중 기준 결과에는 같은 시료의 실측 생체중(g)을 사용합니다.",
     "recipes": [
       {
         "name": "0.1% TCA",
@@ -207,151 +300,233 @@ const korean = {
 };
 
 const english = {
-  "pod": {
-    "title": "Peroxidase activity",
-    "wavelengths": [
-      "470"
-    ],
-    "protocol": [
-      "Prepare three 20 mg portions of each sample.",
-      "Vortex 20 mg sample with 2 mL of 50 mM PBS (pH 7.0) in a 2 mL tube.",
-      "Treat with liquid nitrogen for 5 min, then sonicate at medium intensity for 10 min at 20 °C. Repeat the cycle three times.",
-      "Centrifuge at 15,000 rpm for 10 min at 4 °C.",
-      "Collect 1.5 mL of supernatant and store in a deep freezer.",
-      "Optional preparation · If particles remain after centrifugation, a buffer-compatible, low-protein-binding 0.45 µm filter may be used.",
-      "Mix 66.6 µL of 40 mM sodium phosphate buffer (pH 6.1), 80 µL of 20 mM guaiacol and 33.3 µL of 3% H₂O₂.",
-      "Add 20 µL enzyme extract and read A470 every 10 s.",
-      "Read a reaction mixture without enzyme extract as a blank to check thermal equilibration."
-    ],
-    "reagents": [
-      "50 mM PBS (pH 7.0)",
-      "40 mM sodium phosphate buffer (pH 6.1)",
-      "20 mM guaiacol",
-      "3% H₂O₂"
-    ],
-    "storage_conditions": [],
-    "recipes": [],
-    "formulas": [
-      "R (µmol min⁻¹ mL⁻¹) = (A470/min) × Vtotal × 1,000 / (26.6 × Venzyme)",
-      "POD (µmol min⁻¹ mg⁻¹ DW) = R / E"
-    ],
-    "unit": "µmol min⁻¹ mg⁻¹ DW",
-    "sourceReadout": "Laboratory protocol · 흡광도 분석, pp. 3–4",
-    "references": [
-      {
-        "citation": "Laboratory protocol supplied by GEH Lab, 흡광도 분석, pp. 3–4."
-      }
-    ],
-    "interpretation": "E is the dry-mass equivalent concentration of the enzyme extract used for normalisation (mg DW/mL)."
-  },
-  "sod": {
-    "title": "Superoxide dismutase activity",
-    "wavelengths": [
-      "560"
-    ],
-    "protocol": [
-      "Prepare three 20 mg portions of each sample.",
-      "Vortex 20 mg sample with 2 mL of 50 mM PBS (pH 7.0) in a 2 mL tube.",
-      "Treat with liquid nitrogen for 5 min, then sonicate at medium intensity for 10 min at 20 °C. Repeat the cycle three times.",
-      "Centrifuge at 15,000 rpm for 10 min at 4 °C.",
-      "Collect 1.5 mL of supernatant and store in a deep freezer.",
-      "Optional preparation · If particles remain after centrifugation, a buffer-compatible, low-protein-binding 0.45 µm filter may be used.",
-      "Mix 93.5 µL 50 mM sodium phosphate (pH 7.0), 52 µL 0.1 M methionine, 24.5 µL 2.5 mM NBT, 2 µL 10 mM EDTA and 8 µL 0.5 mM riboflavin in that order.",
-      "Expose samples and an extract-free light control to LED light at 50 µmol m⁻² s⁻¹ PPFD for 15 min, then exclude light.",
-      "Use an extract-free dark blank to check thermal equilibration. The measurement step specifies 560 nm, while equation (2) labels the readings 517 nm."
-    ],
-    "reagents": [
-      "50 mM PBS (pH 7.0)",
-      "50 mM sodium phosphate (pH 7.0)",
-      "0.1 M methionine",
-      "2.5 mM NBT",
-      "10 mM EDTA",
-      "0.5 mM riboflavin"
-    ],
-    "storage_conditions": [],
-    "recipes": [],
-    "formulas": [
-      "Inhibition (%) = (Acontrol − Aenzyme) / Acontrol × 100",
-      "U/mL = inhibition (%) × Vtotal / (50 × Venzyme)",
-      "SOD (unit/mg DW) = (U/mL) / E"
-    ],
-    "unit": "unit/mg DW",
-    "sourceReadout": "Laboratory protocol · 흡광도 분석, pp. 3–5",
-    "references": [
-      {
-        "citation": "Laboratory protocol supplied by GEH Lab, 흡광도 분석, pp. 3–5."
-      }
-    ],
-    "interpretation": "One unit is the amount of enzyme that inhibits NBT reduction by 50%. Use the recorded wavelength and actual enzyme aliquot volume."
-  },
   "cat": {
-    "title": "Catalase activity",
+    "title": "Catalase Activity",
+    "subtitle": "Catalase (CAT) Activity",
     "wavelengths": [
       "240"
     ],
     "protocol": [
-      "Prepare three 20 mg portions of each sample.",
-      "Vortex 20 mg sample with 2 mL of 50 mM PBS (pH 7.0) in a 2 mL tube.",
-      "Treat with liquid nitrogen for 5 min, then sonicate at medium intensity for 10 min at 20 °C. Repeat the cycle three times.",
-      "Centrifuge at 15,000 rpm for 10 min at 4 °C.",
-      "Collect 1.5 mL of supernatant and store in a deep freezer.",
-      "Optional preparation · If particles remain after centrifugation, a buffer-compatible, low-protein-binding 0.45 µm filter may be used.",
-      "Mix 3.4 µL of 3% H₂O₂ and 193.6 µL of 50 mM sodium phosphate buffer (pH 7.0).",
-      "Add 3 µL enzyme extract. Read A240 every 10 s for 10 min.",
-      "Read a reaction mixture without enzyme extract as a blank to check thermal equilibration."
+      "Place 20 mg of sample in a 2 mL tube, add 2 mL of 50 mM PBS (pH 7.0) and vortex.",
+      "Repeat 5 min in liquid nitrogen followed by 10 min of sonication three times, then vortex.",
+      "Centrifuge at 15,000 rpm and 4 °C for 10 min.",
+      "Collect 1–1.5 mL supernatant, keep on ice, and analyze immediately when possible. For storage, aliquot at −80℃ and avoid repeated freeze-thaw cycles",
+      "Sample: mix 197 μL reaction mixture + 3 μL enzyme extract",
+      "H₂O₂ control: use 3 μL PBS instead of enzyme extract and record its slope under the same condition",
+      "Dispense 200 µL per well of a 96-well plate and read at 240 nm every 10 s for 10 min."
     ],
     "reagents": [
       "50 mM PBS (pH 7.0)",
       "3% H₂O₂",
-      "50 mM sodium phosphate buffer (pH 7.0)"
+      "Reaction mixture"
     ],
-    "storage_conditions": [],
-    "recipes": [],
     "formulas": [
-      "R (µmol min⁻¹ mL⁻¹) = (A240/min) × Vtotal × 1,000 / (43.6 × Venzyme)",
-      "CAT (µmol min⁻¹ mg⁻¹ DW) = R / E"
+      "ΔA (corr)/min = slope (H₂O₂ control) − slope (sample)",
+      "CAT activity (μmol/min/mg DW) = ΔA (corr)/min × 152.9 / l × DF"
     ],
-    "unit": "µmol min⁻¹ mg⁻¹ DW",
-    "sourceReadout": "Laboratory protocol · 흡광도 분석, pp. 3, 5",
+    "storage_conditions": [
+      "Enzyme extract: Keep on ice and assay promptly. Aliquot at −80 °C for longer storage and avoid repeated freeze–thaw cycles.",
+      "H₂O₂: Refrigerate at 4 °C in an amber or foil-wrapped bottle and minimize exposure to air.",
+      "PBS (pH 7.0): Refrigerate at 4 °C and prevent contamination."
+    ],
+    "unit": "μmol/min/mg DW",
     "references": [
       {
-        "citation": "Laboratory protocol supplied by GEH Lab, 흡광도 분석, pp. 3, 5."
+        "citation": "Aebi H. Catalase in vitro. Meth Enzymol. 1984;105:121–6.",
+        "doi": "10.1016/S0076-6879(84)05016-3"
       }
     ],
-    "interpretation": "E is the dry-mass equivalent concentration of the enzyme extract used for normalisation (mg DW/mL). The source does not specify the sign convention for A240/min."
+    "optionalFiltration": "Optional · If particles remain after centrifugation, the supernatant may be filtered through a low-protein-binding 0.45 µm filter compatible with the extraction buffer.",
+    "preparationNote": "The two phosphate salt amounts together do not give the stated 50 mM concentration. Check the salt hydration states, final volume and pH in the batch record.",
+    "interpretation": "Use signed slopes (AU/min) from the same time interval. l is the actual optical path length (cm) and DF is the dilution factor.",
+    "recipes": [
+      {
+        "name": "50 mM PBS (pH 7.0)",
+        "prep": "Dissolve 0.68 g KH₂PO₄ + 0.87 g K₂HPO₄ in 100 mL distilled water"
+      },
+      {
+        "name": "3% H₂O₂",
+        "prep": "1 mL 30% H₂O₂ + 9 mL distilled water"
+      },
+      {
+        "name": "Reaction mixture",
+        "prep": "3.4 μL 3% H₂O₂ + 193.6 μL 50 mM PBS"
+      }
+    ]
+  },
+  "pod": {
+    "title": "Peroxidase Activity",
+    "subtitle": "Peroxidase (POD) Activity",
+    "wavelengths": [
+      "470"
+    ],
+    "protocol": [
+      "Place 20 mg of sample in a 2 mL tube, add 2 mL of 50 mM PBS (pH 7.0) and vortex.",
+      "Repeat 5 min in liquid nitrogen followed by 10 min of sonication three times, then vortex.",
+      "Centrifuge at 15,000 rpm and 4 °C for 10 min.",
+      "Collect 1–1.5 mL supernatant, keep on ice, and analyze immediately when possible. For storage, aliquot at −80℃ and avoid repeated freeze-thaw cycles",
+      "Prepare reaction mixture and add 20 μL sample extract",
+      "Prepare blank by adding PBS instead of sample extract",
+      "Dispense 200 µL per well of a 96-well plate. Read at 470 nm every 10 s and subtract the blank slope from the sample slope."
+    ],
+    "reagents": [
+      "50 mM PBS (pH 7.0)",
+      "40 mM Phosphate buffer",
+      "20 mM Guaiacol",
+      "3% H₂O₂",
+      "Reaction mixture"
+    ],
+    "formulas": [
+      "ΔA (corr)/min = slope (sample) − slope (blank)",
+      "POD activity (μmol/min/mg DW) = ΔA (corr)/min × 0.0376 / l × DF",
+      "Because ε = 26.6 mM⁻¹ cm⁻¹, do not multiply by 1000"
+    ],
+    "storage_conditions": [
+      "Enzyme extract: Keep on ice and assay promptly. Aliquot at −80 °C for longer storage and avoid repeated freeze–thaw cycles.",
+      "H₂O₂: Refrigerate at 4 °C in an amber or foil-wrapped bottle and minimize exposure to air.",
+      "Guaiacol: Can be stored at room temp (refrigerate for long-term), highly volatile, so keep sealed.",
+      "PBS (pH 7.0): Refrigerate at 4 °C and prevent contamination."
+    ],
+    "unit": "μmol/min/mg DW",
+    "references": [
+      {
+        "citation": "Rao, M.V.; Paliyath, G.; Ormrod, D.P. Ultraviolet-B-and ozone-induced biochemical changes in antioxidant enzymes of Arabidopsis thaliana. Plant Physiol. 1996, 110, 125–136.",
+        "doi": "10.1104/pp.110.1.125"
+      }
+    ],
+    "optionalFiltration": "Optional · If particles remain after centrifugation, the supernatant may be filtered through a low-protein-binding 0.45 µm filter compatible with the extraction buffer.",
+    "preparationNote": "The two phosphate salt amounts together do not give the stated 50 mM, 40 mM concentration. Check the salt hydration states, final volume and pH in the batch record.",
+    "interpretation": "Use signed slopes (AU/min) from the same time interval. l is the actual optical path length (cm) and DF is the dilution factor.",
+    "recipes": [
+      {
+        "name": "50 mM PBS (pH 7.0)",
+        "prep": "Dissolve 0.68 g KH₂PO₄ + 0.87 g K₂HPO₄ in 100 mL distilled water"
+      },
+      {
+        "name": "40 mM Phosphate buffer",
+        "prep": "Dissolve 0.54 g KH₂PO₄ + 0.70 g K₂HPO₄ in 100 mL distilled water"
+      },
+      {
+        "name": "20 mM Guaiacol",
+        "prep": "Dissolve 248 mg guaiacol in 100 mL distilled water"
+      },
+      {
+        "name": "3% H₂O₂",
+        "prep": "1 mL 30% H₂O₂ + 9 mL distilled water"
+      },
+      {
+        "name": "Reaction mixture",
+        "prep": "66.6 μL 40 mM phosphate buffer + 80 μL 20 mM guaiacol + 33.3 μL 3% H₂O₂"
+      }
+    ]
+  },
+  "sod": {
+    "title": "Superoxide Dismutase Activity",
+    "subtitle": "Superoxide Dismutase (SOD) Activity",
+    "wavelengths": [
+      "560"
+    ],
+    "protocol": [
+      "Place 20 mg of sample in a 2 mL tube, add 2 mL of 50 mM PBS (pH 7.0) and vortex.",
+      "Repeat 5 min in liquid nitrogen followed by 10 min of sonication three times, then vortex.",
+      "Centrifuge at 15,000 rpm and 4 °C for 10 min.",
+      "Collect 1–1.5 mL supernatant, keep on ice, and analyze immediately when possible. For storage, aliquot at −80℃ and avoid repeated freeze-thaw cycles",
+      "Sample: 20 μL enzyme extract + 180 μL SOD reaction mixture",
+      "Light control: 20 μL PBS + 180 μL SOD reaction mixture, LED exposure",
+      "Dark blank: 20 μL PBS + 180 μL SOD reaction mixture, dark condition",
+      "Sample dark blank: optional, 20 μL enzyme extract + 180 μL reaction mixture, dark condition",
+      "Expose to LED light at PPFD 50 μmol m⁻²s⁻¹ for 15 min, then block light",
+      "Dispense 200 µL per well of a 96-well plate and read at 560 nm."
+    ],
+    "reagents": [
+      "50 mM PBS (pH 7.0)",
+      "0.1 M Methionine",
+      "2.5 mM NBT",
+      "10 mM EDTA",
+      "0.5 mM Riboflavin",
+      "Reaction mixture"
+    ],
+    "formulas": [
+      "Controlcorr = light control − dark blank",
+      "Samplecorr = sample − sample dark blank or dark blank",
+      "SOD inhibition (%) = ((Controlcorr − Samplecorr) / Controlcorr) × 100",
+      "SOD activity (unit/mg DW) = inhibition × 0.02 × DF"
+    ],
+    "storage_conditions": [
+      "Enzyme extract: Keep on ice and assay promptly. Aliquot at −80 °C for longer storage and avoid repeated freeze–thaw cycles.",
+      "Riboflavin: Store refrigerated (4℃), must be wrapped in foil, light-sensitive, use immediately.",
+      "NBT: Store refrigerated (4℃), foil wrapping recommended, use immediately after preparation, keep in dark.",
+      "Methionine: Refrigerate at 4 °C in an amber or foil-wrapped bottle.",
+      "EDTA and PBS (pH 7.0): Refrigerate at 4 °C and prevent contamination."
+    ],
+    "unit": "unit/mg DW",
+    "references": [
+      {
+        "citation": "Gupta, A.S.; Webb, R.P.; Holaday, A.S.; Allen, R.D. Overexpression of superoxide dismutase protects plants from oxidative stress (induction of ascorbate peroxidase in superoxide dismutase-overexpressing plants). Plant Physiol. 1993, 103, 1067–1073.",
+        "doi": "10.1104/pp.103.4.1067"
+      }
+    ],
+    "optionalFiltration": "Optional · If particles remain after centrifugation, the supernatant may be filtered through a low-protein-binding 0.45 µm filter compatible with the extraction buffer.",
+    "preparationNote": "The two phosphate salt amounts together do not give the stated 50 mM concentration. Check the salt hydration states, final volume and pH in the batch record. Also verify the EDTA salt and hydration state and the sodium phosphate specified for the reaction mixture.",
+    "interpretation": "Subtract the sample dark blank when measured, or use the common dark blank. Use inhibition in percentage points and the dilution factor DF in the activity equation.",
+    "recipes": [
+      {
+        "name": "50 mM PBS (pH 7.0)",
+        "prep": "Dissolve 0.68 g KH₂PO₄ + 0.87 g K₂HPO₄ in 100 mL distilled water"
+      },
+      {
+        "name": "0.1 M Methionine",
+        "prep": "Dissolve 1.49 g methionine in 100 mL distilled water"
+      },
+      {
+        "name": "2.5 mM NBT",
+        "prep": "Dissolve 205 mg nitro blue tetrazolium in 100 mL distilled water"
+      },
+      {
+        "name": "10 mM EDTA",
+        "prep": "Dissolve 372 mg EDTA in 100 mL distilled water"
+      },
+      {
+        "name": "0.5 mM Riboflavin",
+        "prep": "Dissolve 18.8 mg riboflavin in 100 mL distilled water"
+      },
+      {
+        "name": "Reaction mixture",
+        "prep": "93.5 µL of 50 mM sodium phosphate (pH 7.0), 52 µL of 0.1 M methionine, 24.5 µL of 2.5 mM NBT, 2 µL of 10 mM EDTA and 8 µL of 0.5 mM riboflavin."
+      }
+    ]
   },
   "h2o2": {
     "title": "Hydrogen Peroxide Content",
-    "subtitle": "Hydrogen Peroxide (H₂O₂) Content",
+    "subtitle": "Hydrogen Peroxide Content",
     "wavelengths": [
       "390"
     ],
     "protocol": [
-      "Mix 20 mg sample + 2 mL 0.1% TCA and vortex",
-      "Liquid nitrogen 5 min + sonication 10 min (3 times repeat)",
-      "Centrifuge at 15,000 RPM, 4℃, 10 min",
-      "Collect 1–1.5 mL supernatant and keep protected from light at 4℃; react on the same day when possible",
-      "If particles remain in the supernatant, a 0.45 µm filter compatible with 0.1% TCA may be used before adding KI.",
-      "Mix 50 μL sample or H₂O₂ standard with 50 μL 10 mM potassium phosphate buffer and 100 μL 1 M KI. React for 1 h in the dark.",
-      "Measure at 390 nm"
+      "Place 20 mg of sample in a 2 mL tube, add 2 mL of 0.1% TCA and vortex.",
+      "Repeat 5 min in liquid nitrogen followed by 10 min of sonication three times, then vortex.",
+      "Centrifuge at 15,000 rpm and 4 °C for 10 min.",
+      "Collect 1–1.5 mL of supernatant and refrigerate protected from light at 4 °C. React the same day when possible. Aliquot at −20 °C for longer storage.",
+      "In a 96-well plate, combine 50 µL of sample or H₂O₂ standard with 50 µL of 10 mM potassium phosphate buffer and 100 µL of 1 M KI.",
+      "React in the dark for 1 h, then read at 390 nm."
     ],
     "reagents": [
       "0.1% TCA",
-      "10 mM Potassium phosphate buffer (pH 7.0)",
+      "10 mM potassium phosphate buffer (pH 7.0)",
       "1 M KI",
-      "1 mM H₂O₂ Stock"
+      "1 mM H₂O₂ stock"
     ],
     "storage_conditions": [
-      "TCA extract: keep protected from light at 4℃ and react on the same day when possible; aliquot at −20℃ for longer storage.",
-      "H₂O₂: Refrigerated storage (4℃), sealed, brown bottle - Use immediately after dilution, minimize air exposure",
-      "KI: Refrigerated storage - Prevent contamination, filter-sterilize for long-term storage",
-      "TCA, PBS buffers: Refrigerated storage (after preparation) - Prevent contamination, filter-sterilize for long-term storage"
+      "TCA extract: Refrigerate protected from light at 4 °C and react the same day when possible. Aliquot at −20 °C for longer storage.",
+      "H₂O₂: Keep in an amber or foil-wrapped bottle and minimize air exposure.",
+      "KI: Refrigerate at 4 °C.",
+      "TCA and phosphate buffer: Refrigerate at 4 °C after preparation and prevent contamination."
     ],
     "formulas": [
-      "Calculate content using H₂O₂ standard curve",
-      "Concentration (mM) = (Absorbance - b) / a",
-      "μmol/g DW = concentration (mM) × extraction volume (mL) / dry weight (g)",
-      "μmol/g FW = μmol/g DW × dry weight (g) / measured fresh weight (g)"
+      "Use the H₂O₂ standard curve to calculate content.",
+      "Concentration (mM) = (A − b) / a",
+      "μmol/g DW = concentration (mM) × 2 mL / 0.02 g",
+      "μmol/g FW = μmol/g DW × (0.02 g / measured fresh weight in g)"
     ],
     "unit": "μmol/g DW",
     "references": [
@@ -368,6 +543,9 @@ const english = {
         "doi": "10.4236/ajac.2014.511081"
       }
     ],
+    "optionalFiltration": "Optional · If particles remain after centrifugation, the supernatant may be filtered through a 0.45 µm filter compatible with 0.1% TCA before adding KI.",
+    "preparationNote": "The two phosphate salt amounts together do not give the stated 10 mM concentration. Check the salt hydration states, final volume and pH in the batch record. The 1 mM peroxide stock also depends on the actual molarity of the 35% starting solution. Check the reagent label and batch record.",
+    "interpretation": "For a fresh-weight result, use the measured fresh mass (g) of the same sample.",
     "standard_curve_config": {
       "title": "H₂O₂ standard dilution planner",
       "stock_name": "1 mM Stock",
@@ -389,21 +567,34 @@ const english = {
     "recipes": [
       {
         "name": "0.1% TCA",
-        "prep": "Dissolve 100 mg trichloroacetic acid in 100 mL distilled water, store refrigerated (after preparation)"
+        "prep": "Dissolve 100 mg of trichloroacetic acid in 100 mL of distilled water."
       },
       {
-        "name": "10 mM Potassium phosphate buffer (pH 7.0)",
-        "prep": "Dissolve 136 mg KH₂PO₄ + 174 mg K₂HPO₄ in 100 mL distilled water, store refrigerated (after preparation)"
+        "name": "10 mM potassium phosphate buffer (pH 7.0)",
+        "prep": "Dissolve 136 mg of KH₂PO₄ and 174 mg of K₂HPO₄ in 100 mL of distilled water."
       },
       {
         "name": "1 M KI",
-        "prep": "Dissolve 16.6 g potassium iodide in 100 mL distilled water, store refrigerated"
+        "prep": "Dissolve 16.6 g of potassium iodide in 100 mL of distilled water."
       },
       {
-        "name": "1 mM H₂O₂ Stock",
-        "prep": "35% H₂O₂ stock solution 5.1 μL + 0.1% TCA 49.995 mL (35% H₂O₂ is approximately 9.89 M), store refrigerated (4℃), brown bottle, use immediately"
+        "name": "1 mM H₂O₂ stock",
+        "prep": "5.1 µL of 35% H₂O₂ and 49.995 mL (49,995 µL) of 0.1% TCA."
       }
-    ]
+    ],
+    "writing_guide": {
+      "title": "Writing the Methods section",
+      "content": [
+        {
+          "type": "intro",
+          "text": "Example for a study that followed the cited method and microplate adaptation:"
+        },
+        {
+          "type": "option",
+          "text": "\"Hydrogen peroxide (H₂O₂) content was determined according to the method of Velikova et al. (2000), with minor modifications for microplate analysis as described by Junglee et al. (2014).\""
+        }
+      ]
+    }
   }
 };
 

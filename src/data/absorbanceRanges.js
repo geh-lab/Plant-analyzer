@@ -57,15 +57,15 @@ const scopes = {
   },
   cat: {
     label: ["CAT · 시간별 A240", "CAT · A240 over time"],
-    note: ["각 시간점의 A240과 초기 감소 구간을 확인하세요. 원문은 추출액 없는 블랭크로 열평형을 확인합니다.", "Inspect the initial decrease in A240. The extract-free blank checks thermal equilibration."],
+    note: ["A240의 초기 감소 구간을 확인하세요. 같은 구간에서 H₂O₂ 대조구 기울기 − 시료 기울기로 보정합니다.", "Inspect the initial decrease in A240. Over the same time window, subtract the sample slope from the H₂O₂ control slope."],
   },
   pod: {
     label: ["POD · 시간별 A470", "POD · A470 over time"],
-    note: ["각 시간점의 A470과 초기 증가 구간을 확인하세요. 원문은 추출액 없는 블랭크로 열평형을 확인합니다.", "Inspect the initial rise in A470. The extract-free blank checks thermal equilibration."],
+    note: ["A470의 초기 증가 구간을 확인하세요. 같은 구간에서 시료 기울기 − PBS 블랭크 기울기로 보정합니다.", "Inspect the initial rise in A470. Over the same time window, subtract the PBS blank slope from the sample slope."],
   },
   sod: {
     label: ["SOD · 광 대조구와 시료", "SOD · light control and sample"],
-    note: ["광 대조구와 시료가 같은 파장에서 측정되었는지 확인하세요. 원문 본문은 560 nm, 식 (2)는 517 nm를 표기합니다.", "Compare the light control and sample at the same wavelength. The text specifies 560 nm and equation (2) labels the readings 517 nm."],
+    note: ["560 nm에서 광 대조구와 시료를 판독하세요. 광 대조구에서는 암조건 블랭크를 빼고, 시료에는 시료 암조건 블랭크 또는 공통 암조건 블랭크를 적용합니다.", "Read the light control and sample at 560 nm. Subtract the dark blank from the control and the sample dark blank (or common dark blank) from the sample."],
   },
   dpph_scavenging: {
     label: ["DPPH · 시료·대조구 A517", "DPPH · sample and control A517"],

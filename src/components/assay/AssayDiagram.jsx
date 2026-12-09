@@ -88,7 +88,7 @@ function SlopeInset({ en, rising }) {
     <Label x={236} y={21} small>{rising ? 'A470' : 'A240'}</Label>
     <path className="diagram-trace" pathLength="1" d={rising ? 'M244 85 305 42':'M244 39 305 83'} stroke={ink} strokeWidth="2.7" fill="none"/>
     <path d={rising ? 'M244 85 305 78':'M244 39 305 46'} stroke="#c4cdc8" strokeWidth="1.6" strokeDasharray="4 3" fill="none"/>
-    <Label x={311} y={upper+3} small align="start" colour={rising?ink:outline}>{rising?at(en,'시료','Sample'):at(en,'블랭크','Blank')}</Label>
+    <Label x={311} y={upper+3} small align="start" colour={rising?ink:outline}>{rising?at(en,'시료','Sample'):at(en,'대조구','Control')}</Label>
     <Label x={311} y={rising?82:87} small align="start" colour={rising?outline:ink}>{rising?at(en,'블랭크','Blank'):at(en,'시료','Sample')}</Label>
     <Label x={334} y={115} small>{at(en,'시간','Time')}</Label>
   </g>;
@@ -139,7 +139,7 @@ function Sod({en}) {
     <g transform="translate(259 38) scale(.56)"><Well x={0} y={0} colour="#8b8fc4"/></g>
     <Label x={278} y={42} align="start" small>{at(en,'포마잔','Formazan')}</Label>
     <Label x={249} y={104} align="start" colour="#d7c9f1">H₂O₂ + O₂</Label>
-    <Label x={190} y={137} small>{at(en,'SOD가 초과산화물을 제거하면 NBT 발색 감소','SOD diverts superoxide from NBT · less colour')}</Label>
+    <Label x={190} y={137} small>{at(en,'NBT 발색 감소 · 560 nm','Less NBT colour · read at 560 nm')}</Label>
   </>;
 }
 function Dpph({en}) {
@@ -196,8 +196,8 @@ function Glucosinolates({en}) {
 }
 function Anthocyanins({en}) {
   return <>
-    <rect x="36" y="33" width="44" height="68" fill={light} stroke={outline} strokeWidth="2"/>
-    <rect x="39" y="55" width="38" height="43" fill="#b5688d"/>
+    <Well x={55} y={65} colour="#b5688d"/>
+    <Label x={55} y={34} small>{at(en,'200 μL/웰','200 µL/well')}</Label>
     <path d="M90 66h25m0 0 16-21h15m-31 21 16 22h15" fill="none" stroke={outline} strokeWidth="1.5"/>
     <Label x={173} y={50}>A530</Label><Label x={173} y={93}>A600</Label><Label x={173} y={71} small>−</Label>
     <Arrow x1={208} y={67} x2={241}/>

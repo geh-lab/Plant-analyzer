@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Check } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { curveUnit, standardUnits } from "@/utils/labPdfAbsorbance";
+import { curveUnit } from "@/utils/labPdfAbsorbance";
+import { referenceMassUnits } from "@/utils/referenceAbsorbance";
 import StudioSelect from "@/components/StudioSelect";
 import { originalAnthocyaninDefaults } from "@/utils/originalAbsorbance";
 import { DEFAULT_MDA_PATHLENGTH } from "@/utils/mda";
@@ -14,16 +15,9 @@ const slope = field("std_a", "검량선 기울기 (a)", "Calibration slope (a)",
 const intercept = field("std_b", "검량선 절편 (b)", "Calibration intercept (b)", 0);
 const pigmentParams = { fields: [] };
 const options = (key, ko, en, choices, initial = "") => ({ ...field(key,ko,en,initial), choices });
-const unitField = options("std_unit","표준곡선 농도 단위","Standard concentration unit",standardUnits);
+const unitField = options("std_unit","표준곡선 농도 단위","Standard concentration unit",referenceMassUnits);
 const calibrationParams = { fields: [slope, intercept, unitField] };
-const tissue = { ...field("tissueMgPerMl","추출액의 건조 조직 상당량 (mg DW/mL)","Dry tissue equivalent of extract (mg DW/mL)","",true), optional:true };
-const volume = (key,ko,en,value) => ({...field(key,ko,en,value,true), optional:value === ""});
-const reaction = x => volume("reactionUl","총 반응 부피 (µL)","Total reaction volume (µL)",x);
-const aliquot = x => volume("aliquotUl","효소 추출액 분주량 (µL)","Enzyme extract aliquot (µL)",x);
-const sign = options("slopeConvention","A240/min 입력 방식","A240/min convention",[
-  {value:"signed-decrease",ko:"시간 기울기 (감소할 때 음수)",en:"Signed slope (negative when falling)"},
-  {value:"as-entered",ko:"입력값 그대로 (감소량을 양수로 입력)",en:"As entered (positive loss rate)"}
-],"signed-decrease");
+const dilution = field("dilutionFactor","희석배수 (DF)","Dilution factor (DF)",1,true);
 const antho = originalAnthocyaninDefaults;
 const configs = {
   mda: { nested: true, fields: [{ ...pathlength, initial: DEFAULT_MDA_PATHLENGTH }] },
@@ -41,10 +35,10 @@ const configs = {
     field("m", "시료 무게 m (g)", "Sample mass m (g)", antho.m, true)
   ] },
   glucosinolate: { fields: [] },
-  cat: { nested: true, fields: [sign, reaction(200), aliquot(3), tissue] },
-  pod: { nested: true, fields: [reaction(199.9), aliquot(20), tissue] },
-  sod: { nested: true, fields: [options("wavelength","기록된 판독 파장","Recorded wavelength",["517","560"]),
-    field("light_control_abs","선택한 파장의 광조건 대조구 흡광도","Light-control absorbance at the selected wavelength","",true),aliquot(""), reaction(""),tissue] }
+  cat: { nested: true, fields: [field("h2o2_control_slope","H₂O₂ 대조구 기울기 (ΔA240/min)","H₂O₂ control slope (ΔA240/min)",""),pathlength,dilution] },
+  pod: { nested: true, fields: [field("blank_slope","블랭크 기울기 (ΔA470/min)","Blank slope (ΔA470/min)",""),pathlength,dilution] },
+  sod: { nested: true, fields: [field("light_control_abs","광조건 대조구 A560","Light-control A560","",true),
+    field("dark_blank_abs","암조건 블랭크 A560","Dark-blank A560",""),dilution] }
 };
 
 function fieldsFromParams(type, config, params) {
@@ -106,8 +100,8 @@ export default function CalculationParams({ analysisType, onParamsChange, initia
       setStatus(en ? "Enter a nonzero calibration slope." : "검량선 기울기는 0이 될 수 없습니다.");
       return;
     }
-    if (parsed.aliquotUl && parsed.reactionUl && parsed.aliquotUl > parsed.reactionUl) {
-      setStatus(en ? "The aliquot cannot exceed the total reaction volume." : "분주량이 총 반응 부피보다 클 수 없습니다.");
+    if (analysisType === "sod" && parsed.light_control_abs <= parsed.dark_blank_abs) {
+      setStatus(en ? "Light-control absorbance must exceed the dark blank." : "광조건 대조구 흡광도가 암조건 블랭크보다 커야 합니다.");
       return;
     }
     const coefficientsChanged = !curve && curveKeys.some(key => Number(defaults[key]) !== parsed[key]);
@@ -138,13 +132,12 @@ export default function CalculationParams({ analysisType, onParamsChange, initia
     <form className="assay-form" onSubmit={apply}>
       {analysisType === "glucosinolate" && <p>{en ? "Glucosinolate (μmol/g) = 1.40 + 118.86 × A425." : "글루코시놀레이트 (μmol/g) = 1.40 + 118.86 × A425."}</p>}
       {analysisType === "anthocyanin" && <p>{en ? "Anthocyanin (mg/g)" : "안토시아닌 (mg/g)"} = (A530 − A600) × V × n × Mw / (ε × m)</p>}
-      {config === calibrationParams && <p>{en ? "C = (A − b) / a. Select the concentration unit used for the standards on your curve." : "C = (A − b) / a. 표준곡선의 농도축에 사용한 단위를 선택하세요."}</p>}
-      {config === pigmentParams && <p>{en ? "The 90% methanol equations give extract concentrations directly in μg/mL." : "90% 메탄올용 식으로 추출액 농도(μg/mL)를 계산합니다."}</p>}
+      {config === calibrationParams && <p>{en ? "Use the concentration unit fitted on the standard curve. Express (A − b) / a in μg/mL, then divide by 10 to report mg/g." : "표준곡선을 구할 때 사용한 농도 단위를 선택하세요. (A − b) / a를 μg/mL로 환산한 뒤 10으로 나누면 함량(mg/g)입니다."}</p>}
+      {config === pigmentParams && <p>{en ? "Chlorophyll a and b are expressed in mg/g. These same values enter (1000 × A470 − 1.91 × Chl a − 95.15 × Chl b) / 2250 for carotenoids." : "엽록소 a와 b를 mg/g 단위로 구합니다. 이 값을 (1000 × A470 − 1.91 × Chl a − 95.15 × Chl b) / 2250에 대입해 카로티노이드 함량을 계산합니다."}</p>}
       {analysisType === "mda" && <p>{en ? "The default is a 1 cm cuvette. For plate readings, use the effective path length or enter 1 cm for instrument-normalized readings. Results are μM in the measured reaction mixture." : "기본값은 1 cm 큐벳입니다. 플레이트 측정값에는 실제 광경로 길이를, 장비가 1 cm로 보정한 값에는 1 cm를 입력하세요. 결과는 측정한 반응액의 농도(μM)입니다."}</p>}
-      {["cat","pod"].includes(analysisType) && <p>{en ? "The lab equation gives activity per mL of extract. Enter its dry tissue equivalent to also report activity per mg DW." : "실험실 식으로 추출액 mL당 활성을 구합니다. mg DW당 활성도 표시하려면 추출액의 건조 조직 상당량을 입력하세요."} {analysisType === "cat" ? "(A240/min) × V × 1000 / (43.6 × v)" : "(A470/min) × V × 1000 / (26.6 × v)"}</p>}
-      {analysisType === "cat" && <p>{en ? "For signed instrument slopes, a decrease is converted to its rate of loss (−slope). Excel time series always use this convention." : "시간 기울기는 감소 속도(−기울기)로 변환합니다. Excel 시간별 측정값에는 이 방식을 적용합니다."}</p>}
-      {analysisType === "h2o2" && <p>{en ? "Use a calibration curve in mM. Dry-weight concentration is max(0, (A390 − b) / a) × V / DW." : "mM 단위의 표준곡선을 사용합니다. 건물중 기준 농도는 max(0, (A390 − b) / a) × V / DW입니다."}</p>}
-      {analysisType === "sod" && <p>{en ? "The procedure states 560 nm and the printed equation says 517 nm. Select the wavelength used for both sample and control. For this recipe, a blank total volume uses 180 µL of reagents plus the entered extract aliquot." : "측정 절차에는 560 nm, 인쇄된 식에는 517 nm로 표기되어 있습니다. 시료와 대조구를 실제로 판독한 파장을 선택하세요. 총 반응 부피를 비우면 시약 180 µL에 입력한 추출액 분주량을 더합니다."}</p>}
+      {["cat","pod"].includes(analysisType) && <p>{analysisType === "cat" ? "(H₂O₂ control slope − sample slope) × 152.9 × DF / ℓ" : "(Sample slope − blank slope) × 0.0376 × DF / ℓ"}</p>}
+      {analysisType === "h2o2" && <p>{en ? "Use a calibration curve in mM. (A390 − b) / a × V / DW gives μmol/g DW. Enter a measured fresh weight per sample for μmol/g FW." : "mM 단위의 검량선을 사용합니다. (A390 − b) / a × V / DW로 μmol/g DW를 구합니다. μmol/g FW를 계산하려면 시료별로 측정한 생체중을 입력하세요."}</p>}
+      {analysisType === "sod" && <p>{en ? "Subtract the dark blank from the light control. Correct the sample using its own dark blank when available, otherwise use the common dark blank. Activity = inhibition (%) × 0.02 × DF." : "광조건 대조구에서 암조건 블랭크를 뺍니다. 시료는 자체 암 블랭크로 보정하며, 없으면 공통 암 블랭크를 사용합니다. 활성 = 억제율(%) × 0.02 × DF."}</p>}
       {preview ? <p role="status" className="plate-note">{curve
         ? <><strong>{en ? "Filled from Excel" : "Excel 검량선 자동 입력"}</strong>{" · "}{platePreview.fileName} / {platePreview.sheetName}{". "}{en
           ? "Adding samples saves these coefficients. To enter your own, turn off the file curve in the preview."

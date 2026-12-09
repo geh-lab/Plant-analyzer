@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronDown, Download, FileSpreadsheet } 
 import StudioSelect from '@/components/StudioSelect';
 import ResultActions from '@/components/results/ResultActions';
 import { getProtocols } from '@/data/absorbanceProtocols';
-import { buildPlatePreview, buildPlateSamples, identifyPlateAssays, standardUnitChoices } from '@/utils/plateImport';
+import { buildPlatePreview, buildPlateSamples, identifyPlateAssays, standardUnitChoices, peroxideUnitChoices } from '@/utils/plateImport';
 import { analyzeSample, absorbanceMetrics, resultIssue } from '@/utils/resultCalculations';
 import { displayNumber as fmt, downloadCsv } from '@/utils/resultData';
 
@@ -53,6 +53,8 @@ function SheetPreview({ sheet, fileName, analysisType, lang, params = {}, onSamp
   const [names,setNames] = useState({});
   const [groups,setGroups] = useState({});
   const [choices,setChoices] = useState({});
+  const [freshWeights,setFreshWeights] = useState({});
+  const [sampleDarkBlanks,setSampleDarkBlanks] = useState({});
   const [defaultGroup,setDefaultGroup] = useState(t('미지정','Unassigned'));
   const [useCalibration,setUseCalibration] = useState(false);
   const [useFileCurve,setUseFileCurve] = useState(true);
@@ -69,7 +71,7 @@ function SheetPreview({ sheet, fileName, analysisType, lang, params = {}, onSamp
   const [actionMessage,setActionMessage] = useState(null);
   const committing = useRef(false);
 
-  const preview = useMemo(() => buildPlatePreview(sheet,analysisType,{...settings,roles,sodWavelength:params.sod?.wavelength}),[sheet,analysisType,settings,roles,params.sod?.wavelength]);
+  const preview = useMemo(() => buildPlatePreview(sheet,analysisType,{...settings,roles}),[sheet,analysisType,settings,roles]);
   const curve = preview.calibration?.curve;
   const fileCurveSelected = Boolean(curve && useFileCurve);
   const staged = useMemo(() => {
@@ -86,7 +88,7 @@ function SheetPreview({ sheet, fileName, analysisType, lang, params = {}, onSamp
   const fallbackGroup = defaultGroup.trim() || t('미지정','Unassigned');
   const cleanGroups = Object.fromEntries(Object.entries(groups).map(([well,group])=>[well,group.trim()]));
   const groupFor = well => cleanGroups[well] || fallbackGroup;
-  const opts = {names,groups:cleanGroups,defaultGroup:fallbackGroup,fileName,sheetName:sheet.name,useCalibration:curve ? fileCurveSelected : !!preview.calibration && useCalibration};
+  const opts = {names,freshWeights,sampleDarkBlanks,groups:cleanGroups,defaultGroup:fallbackGroup,fileName,sheetName:sheet.name,useCalibration:curve ? fileCurveSelected : !!preview.calibration && useCalibration};
   const records = buildPlateSamples(preview,{...opts,selectedWells:eligible});
   const computed = new Map(records.map(r => [r.plate_import.well,analyzeSample(r,params)]));
   const outsideRange = [...selected].filter(well => computed.get(well)?.issue === 'outside_plate_curve').length;
@@ -101,8 +103,17 @@ function SheetPreview({ sheet, fileName, analysisType, lang, params = {}, onSamp
   const invalidWindow = preview.kinetic && sizes.length===2 && (startSeconds === '' || endSeconds === '' || Number(startSeconds) < sizes[0] ||
     Number(endSeconds) > sizes[1] || Number(startSeconds) >= Number(endSeconds));
   const invalidNames = rows.some(row => selected.has(row.well) && names[row.well] !== undefined && !names[row.well].trim());
+  const perWellMeasurement = analysisType==='h2o2' ? t('실측 생체중 (g, 선택)','Measured fresh weight (g, optional)') :
+    analysisType==='sod' ? t('시료 암 A560 (선택)','Sample dark A560 (optional)') : null;
+  const extraReadings = analysisType==='h2o2' ? freshWeights : sampleDarkBlanks;
+  const setExtraReadings = analysisType==='h2o2' ? setFreshWeights : setSampleDarkBlanks;
+  const invalidExtra = perWellMeasurement && [...selected].some(well=>{
+    const value=extraReadings[well];
+    return value != null && value!=='' && (!Number.isFinite(Number(value)) || (analysisType==='h2o2' && Number(value)<=0));
+  });
   const compatible = preview.compatible !== false && fields.length > 0;
-  const mayCommit = compatible && selected.size > 0 && !invalidWindow && !invalidNames && (!preview.needsWavelengthConsent || wavelengthConsent);
+  const needsPeroxideUnit = analysisType === 'h2o2' && fileCurveSelected && !curve.unit;
+  const mayCommit = compatible && selected.size > 0 && !invalidWindow && !invalidNames && !invalidExtra && !needsPeroxideUnit && (!preview.needsWavelengthConsent || wavelengthConsent);
   const term = query.trim().toLowerCase();
   const visible = rows.filter(r => (scope === 'all' || (scope === 'included' ? selected.has(r.well) : !selected.has(r.well))) &&
     (!term || [r.well,r.label,names[r.well],groupFor(r.well),roleLabel(r.role)].some(v => String(v ?? '').toLowerCase().includes(term))));
@@ -153,11 +164,11 @@ function SheetPreview({ sheet, fileName, analysisType, lang, params = {}, onSamp
   function exportPreview() {
     try {
       downloadCsv(fileName.replace(/\.xlsx$/i,'')+'-'+sheet.name.replace(/[/\\:*?"<>|]/g,'-')+'-preview',[
-        ['Sheet','Well','Layout label','Role','Include','Treatment','Sample',...fields.map(f=>f.source||f.key),...metrics.map(([,label,unit])=>label+' ('+unit+')'),'Note'],
+        ['Sheet','Well','Layout label','Role','Include','Treatment','Sample',...fields.map(f=>f.source||f.key),...(perWellMeasurement?[perWellMeasurement]:[]),...metrics.map(([,label,unit])=>label+' ('+unit+')'),'Note'],
         ...rows.map(r=>{
           const result=computed.get(r.well);
           return [sheet.name,r.well,r.label,roleLabel(r.role),selected.has(r.well)?1:0,canAdd(r)?groupFor(r.well):'',canAdd(r)?names[r.well]??(r.label||r.well):'',
-            ...fields.map(f=>r.values?.[f.key]),...metrics.map(([key])=>result?.[key]),local(r.issue)|| (result?.issue?resultIssue(result.issue,lang):'')];
+            ...fields.map(f=>r.values?.[f.key]),...(perWellMeasurement?[extraReadings[r.well]??'']:[]),...metrics.map(([key])=>result?.[key]),local(r.issue)|| (result?.issue?resultIssue(result.issue,lang):'')];
         })
       ]);
       setActionMessage({text:t('웰 미리보기 CSV를 내보냈습니다.','Exported the well preview CSV.')});
@@ -186,15 +197,23 @@ function SheetPreview({ sheet, fileName, analysisType, lang, params = {}, onSamp
     {preview.needsWavelengthConsent && <label className="plate-choice plate-notice"><input type="checkbox" checked={wavelengthConsent} onChange={e=>setWavelengthConsent(e.target.checked)}/>
       <span>{t('장비의 652·665 nm와 계산식의 652.4·665.2 nm 차이를 확인했고, 이 대응을 적용합니다.','I have checked the reader’s 652/665 nm against the equation’s 652.4/665.2 nm and accept this mapping.')}</span></label>}
     {analysisType==='sod' && compatible && <p className="plate-notice">{t(
-      '실험법 본문은 560 nm, 인쇄된 식은 517 nm입니다. 계산 조건에서 실제 판독 파장을 확인하세요. 광 대조와 시료의 파장이 일치해야 합니다.',
-      'The written protocol specifies 560 nm and its printed equation specifies 517 nm. Confirm the measured wavelength in Calculation parameters. Use a light control measured at that wavelength.'
+      'A560 광 대조와 시약 암 블랭크를 계산 조건에 입력하거나 해당 웰의 역할을 지정하세요. 시료별 암 흡광도는 웰 편집에서 입력할 수 있습니다.',
+      'Enter the A560 light control and reagent dark blank in Calculation parameters, or assign their well roles. A sample-specific dark reading can be entered in the well editor.'
     )} <a href="#assay-calculation-params">{t('계산 조건','Calculation parameters')}</a></p>}
+    {analysisType==='h2o2' && compatible && <p className="plate-notice">{t(
+      '생체중 기준값이 필요하면 웰 편집에서 시료별 실측 생체중(g)을 입력하세요.',
+      'For fresh-weight results, enter each sample’s measured fresh mass in grams in the well editor.'
+    )}</p>}
     {preview.calibration && <div className="plate-calibration"><label className="plate-choice"><input type="checkbox" checked={curve ? useFileCurve : useCalibration} onChange={e=>curve ? setUseFileCurve(e.target.checked) : setUseCalibration(e.target.checked)}/><span><strong>{local(preview.calibration.label)}</strong></span></label>
       {curve && <p>A = {fmt(curve.a)} × C {curve.b < 0 ? '−' : '+'} {fmt(Math.abs(curve.b))}{curve.unit ? ' · C ('+curve.unit+')' : ''}</p>}
-      {fileCurveSelected && curve?.unitAssumed && ['total_phenol','total_flavonoid'].includes(analysisType) && <Selector
+      {fileCurveSelected && curve?.unitAssumed && <Selector
         label={t('이 파일의 표준액 농도 단위','Standard concentration unit for this file')} value={settings.standardUnit || ''}
-        options={[{value:'',label:t('실험 기록 확인 필요','Confirm from laboratory records')},...standardUnitChoices.map(v=>({value:v,label:v}))]}
+        options={[{value:'',label:t('실험 기록 확인 필요','Confirm from laboratory records')},...(analysisType==='h2o2'?peroxideUnitChoices:standardUnitChoices).map(v=>({value:v,label:v}))]}
         change={value=>updateSettings('standardUnit',value)}/>}
+      {needsPeroxideUnit && <p className="plate-notice" role="status">{t(
+        '파일에 H₂O₂ 표준액 농도 단위가 없습니다. 이 검량선을 사용하려면 실험 기록의 단위를 선택하세요.',
+        'The file does not specify the H₂O₂ standard concentration unit. Select the unit from your lab record to apply this curve.'
+      )}</p>}
       {curve ? <details className="plate-details"><summary>{t('검량선 근거와 표준 웰','Curve source and standard wells')}</summary>
         <p>{local(preview.calibration.basis)}</p>
         {preview.calibration.wells?.length>0&&<p>{t('표준 웰','Standard wells')} · {preview.calibration.wells.join(', ')}</p>}
@@ -215,6 +234,7 @@ function SheetPreview({ sheet, fileName, analysisType, lang, params = {}, onSamp
         return <button type="button" className="plate-btn" key={type} onClick={()=>switchWithFile(type)}>{t(`이 파일로 ${title} 열기`,`Open ${title} with this file`)} <ArrowRight size={15}/></button>;
       })}
     </div>}
+    {invalidExtra && <p className="plate-error" role="alert">{t('선택한 웰의 실측값을 확인하세요. 생체중은 양수여야 합니다.','Check the measured value in the selected wells. Fresh mass must be positive.')}</p>}
     {invalidNames&&<p className="plate-error" role="alert">{t('선택한 웰의 시료명을 입력하세요.','Enter sample names for the included wells.')}</p>}
     {!compatible && !preview.notices?.length && <p className="plate-error" role="status">{t('이 시트에는 현재 분석에 필요한 측정 파장 또는 시간별 원자료가 없습니다. 시트나 분석 항목을 확인하세요.','This sheet is missing wavelengths or time-series readings required for this assay. Check the sheet and assay selection.')}</p>}
     <div className="plate-quick-import">
@@ -264,10 +284,10 @@ function SheetPreview({ sheet, fileName, analysisType, lang, params = {}, onSamp
       <div className="plate-overflow" role="region" tabIndex={0} aria-label={t('웰별 측정값과 시료 미리보기','Well readings and sample preview')}>
         <table className="plate-grid"><thead><tr>
           {[t('포함','Include'),t('웰','Well'),...(editing
-            ? [t('장비 표기','Layout label'),t('역할','Role'),t('시료명','Sample name'),t('처리구','Treatment')]
+            ? [t('장비 표기','Layout label'),t('역할','Role'),t('시료명','Sample name'),t('처리구','Treatment'),...(perWellMeasurement ? [perWellMeasurement] : [])]
             : [t('시료 / 처리구','Sample / treatment'),...(hasStandards?[t('표준 농도 (장비 표기)','Standard (as recorded)')]:[]),
               ...fields.map(f=>f.key==='sample_slope'?'ΔA/min':f.key==='sample_blank'?t('시료 블랭크 A517','Sample blank A517'):f.key+' nm'),
-              ...(preview.kinetic?['n','R²']:[]),...metrics.map(([,label,unit])=>label+' ('+unit+')'),t('확인 사항','Review')])].map((h,i)=><th scope="col" key={i}>{h}</th>)}
+              ...(perWellMeasurement?[perWellMeasurement]:[]),...(preview.kinetic?['n','R²']:[]),...metrics.map(([,label,unit])=>label+' ('+unit+')'),t('확인 사항','Review')])].map((h,i)=><th scope="col" key={i}>{h}</th>)}
         </tr></thead><tbody>{shown.map(r=>{
           const result=computed.get(r.well), can=canAdd(r);
           const review=local(r.issue) || (result?.issue?resultIssue(result.issue,lang):'');
@@ -278,10 +298,13 @@ function SheetPreview({ sheet, fileName, analysisType, lang, params = {}, onSamp
             <td><StudioSelect aria-label={r.well+' '+t('역할','role')} value={r.role} onValueChange={v=>updateRole(r.well,v)} options={roleOptions.some(o=>o.value===r.role)?roleOptions:[...roleOptions,{value:r.role,label:roleLabel(r.role)}]}/></td>
             <td>{can?<input aria-label={r.well+' '+t('시료명','sample name')} value={names[r.well]??(r.label||r.well)} onChange={e=>setNames(prev=>({...prev,[r.well]:e.target.value}))}/>: '—'}</td>
             <td>{can?<input aria-label={r.well+' '+t('처리구','treatment')} value={groups[r.well]??''} placeholder={fallbackGroup} onChange={e=>setGroups(prev=>({...prev,[r.well]:e.target.value}))}/>: '—'}</td>
+            {perWellMeasurement && <td>{can ? <input type="number" step="any" aria-label={r.well+' '+perWellMeasurement}
+              value={extraReadings[r.well]??''} onChange={e=>setExtraReadings(prev=>({...prev,[r.well]:e.target.value}))}/> : '—'}</td>}
             </>:<>
             <td className="plate-cell-id"><strong>{names[r.well]??(r.label||r.well)}</strong><small>{can?groupFor(r.well):roleLabel(r.role)}</small></td>
             {hasStandards && <td>{r.role==='standard'?fmt(sheet.layout[r.well]?.concentration):'—'}</td>}
             {fields.map(f=><td className="plate-number" key={f.key}>{fmt(r.values?.[f.key])}</td>)}
+            {perWellMeasurement && <td>{fmt(extraReadings[r.well])}</td>}
             {preview.kinetic&&<><td>{r.fit?.n ?? '—'}</td><td>{fmt(r.fit?.rSquared)}</td></>}
             {metrics.map(([key])=><td className="plate-number" key={key}>{fmt(result?.[key])}</td>)}
             <td className="plate-review">{review||(can?(selected.has(r.well)?'—':t('제외','Excluded')):t('참고 웰','Reference well'))}</td></>}
