@@ -13,7 +13,7 @@ const korean = {
       "Centrifuge 후 상층액 1~1.5 mL를 회수하고 얼음 위에서 보관하며 가능한 한 즉시 분석. 장기 보관이 필요하면 소분하여 −80℃ 보관하고 반복 동결·해동 금지",
       "Sample: 반응 혼합물 197 μL + 상층액 3 μL 혼합",
       "H₂O₂ control: 상층액 대신 PBS 3 μL를 넣어 같은 조건에서 slope 측정",
-      "96-well에 200 μL 분주 후 240 nm에서 10초마다 10분간 흡광도 측정"
+      "시료 반응액과 H₂O₂ 대조구 반응액을 각각 96웰 플레이트에 웰당 200 µL로 준비하고 240 nm에서 10초마다 10분간 측정합니다."
     ],
     "reagents": [
       "50 mM PBS (pH 7.0)",
@@ -67,7 +67,7 @@ const korean = {
       "Centrifuge 후 상층액 1~1.5 mL를 회수하고 얼음 위에서 보관하며 가능한 한 즉시 분석. 장기 보관이 필요하면 소분하여 −80℃ 보관하고 반복 동결·해동 금지",
       "반응 혼합물 + 상층액 20 μL 혼합",
       "Blank는 상층액 대신 PBS를 넣은 반응 혼합물로 준비",
-      "96-well에 200 μL 분주 후 470 nm에서 10초마다 흡광도 측정하고 sample slope − blank slope로 보정"
+      "시료와 PBS 블랭크 반응액을 각각 96웰 플레이트에서 웰당 200 µL 기준으로 측정합니다. 470 nm에서 10초마다 판독한 뒤 시료 기울기에서 블랭크 기울기를 뺍니다."
     ],
     "reagents": [
       "50 mM PBS (pH 7.0)",
@@ -136,7 +136,7 @@ const korean = {
       "Dark blank: PBS 20 μL + SOD 반응혼합물 180 μL, 암조건",
       "Sample dark blank: 선택 사항, 시료 상층액 20 μL + 반응혼합물 180 μL, 암조건",
       "PPFD 50 μmol m⁻²s⁻¹의 LED 광에 15분간 노출시킨 후 빛을 차단",
-      "96-well에 200 μL 분주 후 560 nm에서 흡광도 측정"
+      "시료·광 대조구·암조건 블랭크의 반응액을 각각 96웰 플레이트에서 웰당 200 µL로 560 nm에서 판독합니다. 시료 암조건 블랭크를 준비했다면 같은 부피로 판독합니다."
     ],
     "reagents": [
       "50 mM PBS (pH 7.0)",
@@ -144,7 +144,7 @@ const korean = {
       "2.5 mM NBT",
       "10 mM EDTA",
       "0.5 mM Riboflavin",
-      "반응 혼합물"
+      "반응 혼합물용 50 mM 인산나트륨 완충액 (pH 7.0)"
     ],
     "storage_conditions": [
       "효소 추출액: 얼음 위에서 유지하고 즉시 분석. 장기 보관 시 소분하여 −80℃ 보관, 반복 동결·해동 금지",
@@ -207,7 +207,7 @@ const korean = {
       "액체질소 5분 → sonication 10분 (3회 반복) 후 vortex",
       "15,000 RPM, 4℃, 10 min centrifuge",
       "상층액 1~1.5 mL를 회수하고 차광·냉장(4℃) 상태에서 가능한 한 당일 반응. 장기 보관 시 −20℃ 소분 보관",
-      "96-well에 시료 50 μL 또는 H₂O₂ 표준곡선 50 μL + 10 mM Potassium phosphate buffer 50 μL + 1 M KI 100 μL 혼합",
+      "96웰 플레이트에서 시료 상층액 또는 H₂O₂ 표준액 50 µL, 10 mM 인산칼륨 완충액 50 µL, 1 M KI 100 µL를 섞습니다. 반응액의 최종 부피는 웰당 200 µL입니다.",
       "암실에서 1시간 반응 후 390 nm에서 측정"
     ],
     "reagents": [
@@ -313,7 +313,7 @@ const english = {
       "Collect 1–1.5 mL supernatant, keep on ice, and analyze immediately when possible. For storage, aliquot at −80℃ and avoid repeated freeze-thaw cycles",
       "Sample: mix 197 μL reaction mixture + 3 μL enzyme extract",
       "H₂O₂ control: use 3 μL PBS instead of enzyme extract and record its slope under the same condition",
-      "Dispense 200 µL per well of a 96-well plate and read at 240 nm every 10 s for 10 min."
+      "Prepare sample and H₂O₂ control reactions in separate wells of a 96-well plate, 200 µL per well. Read at 240 nm every 10 s for 10 min."
     ],
     "reagents": [
       "50 mM PBS (pH 7.0)",
@@ -326,7 +326,7 @@ const english = {
     ],
     "storage_conditions": [
       "Enzyme extract: Keep on ice and assay promptly. Aliquot at −80 °C for longer storage and avoid repeated freeze–thaw cycles.",
-      "H₂O₂: Refrigerate at 4 °C in an amber or foil-wrapped bottle and minimize exposure to air.",
+      "H₂O₂: Refrigerate at 4 °C and minimize exposure to air. An amber or foil-wrapped bottle is recommended.",
       "PBS (pH 7.0): Refrigerate at 4 °C and prevent contamination."
     ],
     "unit": "μmol/min/mg DW",
@@ -367,7 +367,7 @@ const english = {
       "Collect 1–1.5 mL supernatant, keep on ice, and analyze immediately when possible. For storage, aliquot at −80℃ and avoid repeated freeze-thaw cycles",
       "Prepare reaction mixture and add 20 μL sample extract",
       "Prepare blank by adding PBS instead of sample extract",
-      "Dispense 200 µL per well of a 96-well plate. Read at 470 nm every 10 s and subtract the blank slope from the sample slope."
+      "Read the sample and PBS blank reactions in separate wells of a 96-well plate, using a nominal 200 µL per well. Read at 470 nm every 10 s and subtract the blank slope from the sample slope."
     ],
     "reagents": [
       "50 mM PBS (pH 7.0)",
@@ -383,7 +383,7 @@ const english = {
     ],
     "storage_conditions": [
       "Enzyme extract: Keep on ice and assay promptly. Aliquot at −80 °C for longer storage and avoid repeated freeze–thaw cycles.",
-      "H₂O₂: Refrigerate at 4 °C in an amber or foil-wrapped bottle and minimize exposure to air.",
+      "H₂O₂: Refrigerate at 4 °C and minimize exposure to air. An amber or foil-wrapped bottle is recommended.",
       "Guaiacol: Can be stored at room temp (refrigerate for long-term), highly volatile, so keep sealed.",
       "PBS (pH 7.0): Refrigerate at 4 °C and prevent contamination."
     ],
@@ -436,7 +436,7 @@ const english = {
       "Dark blank: 20 μL PBS + 180 μL SOD reaction mixture, dark condition",
       "Sample dark blank: optional, 20 μL enzyme extract + 180 μL reaction mixture, dark condition",
       "Expose to LED light at PPFD 50 μmol m⁻²s⁻¹ for 15 min, then block light",
-      "Dispense 200 µL per well of a 96-well plate and read at 560 nm."
+      "Read the sample, light control and dark blank reactions at 560 nm in a 96-well plate, 200 µL per well. Use the same volume for the optional sample dark blank."
     ],
     "reagents": [
       "50 mM PBS (pH 7.0)",
@@ -444,7 +444,7 @@ const english = {
       "2.5 mM NBT",
       "10 mM EDTA",
       "0.5 mM Riboflavin",
-      "Reaction mixture"
+      "50 mM sodium phosphate buffer (pH 7.0) for the reaction mixture"
     ],
     "formulas": [
       "Controlcorr = light control − dark blank",
@@ -454,9 +454,9 @@ const english = {
     ],
     "storage_conditions": [
       "Enzyme extract: Keep on ice and assay promptly. Aliquot at −80 °C for longer storage and avoid repeated freeze–thaw cycles.",
-      "Riboflavin: Store refrigerated (4℃), must be wrapped in foil, light-sensitive, use immediately.",
-      "NBT: Store refrigerated (4℃), foil wrapping recommended, use immediately after preparation, keep in dark.",
-      "Methionine: Refrigerate at 4 °C in an amber or foil-wrapped bottle.",
+      "Riboflavin: Refrigerate at 4 °C. It is light-sensitive. An amber or foil-wrapped bottle and prompt use are recommended.",
+      "NBT: Refrigerate at 4 °C and keep in the dark. An amber or foil-wrapped bottle is recommended.",
+      "Methionine: Refrigerate at 4 °C. An amber or foil-wrapped bottle is recommended.",
       "EDTA and PBS (pH 7.0): Refrigerate at 4 °C and prevent contamination."
     ],
     "unit": "unit/mg DW",
@@ -507,7 +507,7 @@ const english = {
       "Repeat 5 min in liquid nitrogen followed by 10 min of sonication three times, then vortex.",
       "Centrifuge at 15,000 rpm and 4 °C for 10 min.",
       "Collect 1–1.5 mL of supernatant and refrigerate protected from light at 4 °C. React the same day when possible. Aliquot at −20 °C for longer storage.",
-      "In a 96-well plate, combine 50 µL of sample or H₂O₂ standard with 50 µL of 10 mM potassium phosphate buffer and 100 µL of 1 M KI.",
+      "Combine 50 µL of sample supernatant or H₂O₂ standard, 50 µL of 10 mM potassium phosphate buffer and 100 µL of 1 M KI in a 96-well plate for a final reaction volume of 200 µL per well.",
       "React in the dark for 1 h, then read at 390 nm."
     ],
     "reagents": [
@@ -518,7 +518,7 @@ const english = {
     ],
     "storage_conditions": [
       "TCA extract: Refrigerate protected from light at 4 °C and react the same day when possible. Aliquot at −20 °C for longer storage.",
-      "H₂O₂: Keep in an amber or foil-wrapped bottle and minimize air exposure.",
+      "H₂O₂: Minimize exposure to air. An amber or foil-wrapped bottle is recommended.",
       "KI: Refrigerate at 4 °C.",
       "TCA and phosphate buffer: Refrigerate at 4 °C after preparation and prevent contamination."
     ],

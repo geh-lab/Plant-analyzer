@@ -196,8 +196,8 @@ function Glucosinolates({en}) {
 }
 function Anthocyanins({en}) {
   return <>
-    <Well x={55} y={65} colour="#b5688d"/>
-    <Label x={55} y={34} small>{at(en,'200 μL/웰','200 µL/well')}</Label>
+    <rect x="36" y="33" width="44" height="68" fill={light} stroke={outline} strokeWidth="2"/>
+    <rect x="39" y="55" width="38" height="43" fill="#b5688d"/>
     <path d="M90 66h25m0 0 16-21h15m-31 21 16 22h15" fill="none" stroke={outline} strokeWidth="1.5"/>
     <Label x={173} y={50}>A530</Label><Label x={173} y={93}>A600</Label><Label x={173} y={71} small>−</Label>
     <Arrow x1={208} y={67} x2={241}/>

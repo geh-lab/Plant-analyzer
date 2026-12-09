@@ -13,7 +13,7 @@ const korean = {
       "20℃에서 중간 강도로 sonication 20분간 추출 후 vortex",
       "15,000 RPM, 4℃, 10 min 조건으로 centrifuge",
       "상층액 1~1.5 mL를 회수하고 색소 분해를 줄이기 위해 차광·냉장 상태로 보관",
-      "96-well에 200 μL 분주하여 652.4, 665.2, 470 nm에서 흡광도 측정"
+      "색소 추출 상층액을 96웰 플레이트에 웰당 200 µL씩 분주한 뒤 652.4, 665.2, 470 nm에서 흡광도를 측정합니다."
     ],
     "reagents": [
       "90% MeOH"
@@ -55,13 +55,15 @@ const korean = {
       "상층액 & gallic acid stock 100 μL + Folin-Ciocalteu reagent 100 μL + 증류수 1500 μL 순서대로 넣은 후 5분 방치",
       "7.5% Na₂CO₃ 용액 300 μL 넣기",
       "40분간 상온에서 반응",
-      "96-well에 200 μL 분주",
+      "발색이 끝난 시료 반응액과 갈산 표준 반응액을 96웰 플레이트의 서로 다른 웰에 웰당 200 µL씩 분주합니다.",
       "표준곡선과 동시에 765 nm에서 흡광도 측정"
     ],
     "reagents": [
       "7.5% Na₂CO₃",
       "Folin-Ciocalteu reagent",
-      "갈산 표준원액"
+      "갈산 표준원액",
+      "90% MeOH",
+      "증류수"
     ],
     "standard_curve_config": {
       "title": "Gallic Acid 표준곡선 계산기",
@@ -124,16 +126,19 @@ const korean = {
       "상층액 1~1.5 mL를 회수하고 차광·냉장 상태에서 가능한 한 당일 반응",
       "상층액 & Quercetin stock 100 μL + 95% EtOH 300 μL + 10% AlCl₃ 20 μL + 1 M potassium acetate 20 μL + 증류수 600 μL 순서대로 넣기",
       "상온에서 40분간 반응",
-      "96-well에 200 μL 분주 후 표준곡선과 동시에 415 nm에서 흡광도 측정"
+      "발색이 끝난 시료 반응액과 퀘르세틴 표준 반응액을 96웰 플레이트의 서로 다른 웰에 웰당 200 µL씩 분주한 뒤 415 nm에서 판독합니다."
     ],
     "reagents": [
       "95% EtOH",
       "10% AlCl₃",
       "1 M Potassium acetate",
-      "퀘르세틴 표준원액"
+      "퀘르세틴 표준원액",
+      "90% MeOH",
+      "증류수"
     ],
     "standard_curve_config": {
       "title": "Quercetin 표준곡선 계산기",
+      "volumeHint": "2 mL 튜브 사용 시 총 부피에 2.0 mL 입력을 권장합니다.",
       "stock_name": "1 mg/mL Stock",
       "solvent_name": "90% MeOH",
       "stock_conc": 1000,
@@ -198,10 +203,12 @@ const korean = {
       "상층액 1~1.5 mL를 회수하고 차광·냉장 상태에서 가능한 한 당일 반응",
       "2 mL 튜브에 상층액 50 μL + 2 mM sodium tetrachloropalladate 1.5 mL + 증류수 150 μL 순서대로 넣기",
       "1시간 동안 상온에서 반응",
-      "96-well에 200 μL 분주 후 425 nm에서 흡광도 측정"
+      "발색이 끝난 팔라듐 반응액을 96웰 플레이트에 웰당 200 µL씩 분주한 뒤 425 nm에서 흡광도를 측정합니다."
     ],
     "reagents": [
-      "2 mM Sodium tetrachloropalladate"
+      "2 mM Sodium tetrachloropalladate",
+      "90% MeOH",
+      "증류수"
     ],
     "storage_conditions": [
       "시료 분말: 건조 후 방습 상태로 −20℃ 보관, myrosinase에 의한 분해를 줄이기 위해 장시간 실온 방치 금지",
@@ -240,7 +247,7 @@ const korean = {
       "96-well plate에 90% MeOH 170 μL + DPPH 용액 10 μL + 상층액 20 μL 순서대로 넣기",
       "Control(Blank)의 경우 90% MeOH 20uL를 사용",
       "Parafilm으로 밀봉 후 암조건에서 1시간 동안 반응",
-      "96-well에 200 μL 분주 후 517 nm에서 흡광도 측정"
+      "96웰 플레이트에서 반응시킨 시료와 대조구를 그대로 517 nm에서 판독합니다. 반응액의 최종 부피는 웰당 200 µL입니다."
     ],
     "reagents": [
       "90% MeOH",
@@ -283,7 +290,7 @@ const korean = {
       "40℃에서 중간 강도로 sonication 1시간 추출 후 vortex",
       "15,000 RPM, 4℃, 10 min 조건으로 centrifuge",
       "상층액 1~1.5 mL를 회수하고 산성 MeOH 추출액은 차광·냉장 상태로 보관",
-      "96-well에 200 μL 분주 후 530, 600 nm에서 흡광도 측정"
+      "1% HCl-MeOH로 추출한 상층액을 96웰 플레이트에 웰당 200 µL씩 분주한 뒤 530 nm와 600 nm에서 측정합니다."
     ],
     "reagents": [
       "1% HCl-MeOH",
@@ -333,7 +340,7 @@ const english = {
       "Sonicate at medium intensity for 20 min at 20 °C, then vortex.",
       "Centrifuge at 15,000 rpm and 4 °C for 10 min.",
       "Collect 1–1.5 mL of supernatant and refrigerate protected from light to limit pigment degradation.",
-      "Dispense 200 μL extract in a 96-well plate and measure at 652.4, 665.2, and 470 nm"
+      "Dispense the clarified pigment extract into a 96-well plate, 200 µL per well, and read at 652.4, 665.2 and 470 nm."
     ],
     "reagents": [
       "90% MeOH"
@@ -375,13 +382,15 @@ const english = {
       "In separate tubes for supernatant and each gallic acid standard, add 100 µL of sample or standard, 100 µL of Folin–Ciocalteu reagent and 1,500 µL of distilled water, in that order. Leave for 5 min.",
       "Add 300 µL of 7.5% Na₂CO₃.",
       "React at room temperature for 40 min.",
-      "Dispense 200 µL per well of a 96-well plate.",
+      "After colour development, dispense the sample and gallic acid standard reaction mixtures into separate wells of a 96-well plate, 200 µL per well.",
       "Read samples and standards together at 765 nm."
     ],
     "reagents": [
       "7.5% Na₂CO₃",
       "Folin-Ciocalteu reagent",
-      "Gallic acid stock"
+      "Gallic acid stock",
+      "90% MeOH",
+      "Distilled water"
     ],
     "storage_conditions": [
       "Sample powder: freeze-dry or low-temperature dry, then store sealed, protected from light and moisture at −20℃.",
@@ -444,18 +453,20 @@ const english = {
       "Collect 1–1.5 mL of supernatant. Refrigerate protected from light and run the reaction the same day when possible.",
       "Treat supernatant and each quercetin standard separately. Combine 100 µL of sample or standard with 300 µL of 95% EtOH, 20 µL of 10% AlCl₃, 20 µL of 1 M potassium acetate and 600 µL of distilled water, in that order.",
       "React at room temperature for 40 min.",
-      "Dispense 200 µL per well of a 96-well plate and read samples and standards together at 415 nm."
+      "After colour development, dispense the sample and quercetin standard reaction mixtures into separate wells of a 96-well plate, 200 µL per well, and read at 415 nm."
     ],
     "reagents": [
       "95% EtOH",
       "10% AlCl₃",
       "1 M Potassium acetate",
-      "Quercetin stock"
+      "Quercetin stock",
+      "90% MeOH",
+      "Distilled water"
     ],
     "storage_conditions": [
       "Sample powder: freeze-dry or low-temperature dry, then store sealed, protected from light and moisture at −20℃.",
       "90% MeOH extract: store protected from light at 4℃ and measure within 24–48 h when possible.",
-      "Quercetin standards: aliquot in amber containers and store at −20℃.",
+      "Store aliquots of quercetin standards in amber containers at −20 °C, protected from light.",
       "AlCl₃ and potassium acetate solutions: store refrigerated after preparation."
     ],
     "formulas": [
@@ -471,6 +482,7 @@ const english = {
     "interpretation": "A is the sample absorbance. Use the slope a and intercept b of the quercetin standard curve.",
     "standard_curve_config": {
       "title": "Quercetin standard dilution planner",
+      "volumeHint": "For a 2 mL tube, the recommended final volume is 2.0 mL.",
       "stock_name": "1 mg/mL Stock",
       "solvent_name": "90% MeOH",
       "stock_conc": 1000,
@@ -518,14 +530,16 @@ const english = {
       "Collect 1–1.5 mL of supernatant. Refrigerate protected from light and run the reaction the same day when possible.",
       "In a 2 mL tube, mix 50 μL of supernatant + 1.5 mL of 2 mM sodium tetrachloropalladate + 150 μL of distilled water.",
       "React at room temperature for 1 hour.",
-      "Dispense 200 µL per well of a 96-well plate and read at 425 nm."
+      "After colour development, dispense the palladate reaction mixture into a 96-well plate, 200 µL per well, and read at 425 nm."
     ],
     "reagents": [
-      "2 mM Sodium tetrachloropalladate"
+      "2 mM Sodium tetrachloropalladate",
+      "90% MeOH",
+      "Distilled water"
     ],
     "storage_conditions": [
       "Dry powder: store moisture-proof at −20℃ and avoid long room-temperature exposure to reduce myrosinase-related degradation.",
-      "MeOH extract: keep protected from light at 4℃ and measure within 24–48 h when possible.",
+      "Keep the MeOH extract at 4 °C, protected from light. Avoid long-term storage and measure within 24–48 h when possible.",
       "Sodium tetrachloropalladate solution: store protected from light at 4℃; prepare fresh if precipitation or color change appears."
     ],
     "formulas": [
@@ -560,15 +574,15 @@ const english = {
       "In a 96-well plate, add 170 μL of 90% MeOH + 10 μL of DPPH solution + 20 μL of supernatant in order.",
       "For the Control (Blank), use 20 μL of 90% MeOH instead of the supernatant.",
       "Seal with Parafilm and react in the dark for 1 hour.",
-      "Read 200 µL per well at 517 nm in the 96-well plate."
+      "Read the sample and control reactions in the same 96-well plate at 517 nm. The final reaction volume is 200 µL per well."
     ],
     "reagents": [
       "90% MeOH",
       "DPPH solution"
     ],
     "storage_conditions": [
-      "DPPH: Store refrigerated (4℃), wrapped in foil, keep in dark until use.",
-      "Sample extract: keep protected from light at 4℃ and measure on the same day when possible."
+      "Refrigerate DPPH at 4 °C. An amber bottle or foil wrapping is recommended for light protection.",
+      "Keep the sample extract at 4 °C, protected from light. Measure on the same day when possible to limit changes in antioxidant activity."
     ],
     "formulas": [
       "DPPH Inhibition (%) = ((Control - Sample) / Control) × 100%"
@@ -587,7 +601,7 @@ const english = {
       },
       {
         "name": "DPPH solution",
-        "prep": "Dissolve 200 mg DPPH in 50 mL 90% MeOH, wrap with foil and store refrigerated"
+        "prep": "Dissolve 200 mg of DPPH in 50 mL of 90% MeOH (4 mg/mL) and wrap the container in foil."
       }
     ]
   },
@@ -603,7 +617,7 @@ const english = {
       "Sonicate at medium intensity for 1 h at 40 °C, then vortex.",
       "Centrifuge at 15,000 rpm and 4 °C for 10 min.",
       "Collect 1–1.5 mL of supernatant and refrigerate the acidified methanol extract protected from light.",
-      "Dispense 200 µL per well of a 96-well plate and read at 530 and 600 nm."
+      "Dispense the clarified 1% HCl-MeOH extract into a 96-well plate, 200 µL per well, and read at 530 and 600 nm."
     ],
     "reagents": [
       "1% HCl-MeOH",

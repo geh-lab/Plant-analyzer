@@ -23,8 +23,8 @@ export function absorbanceBand(raw) {
 
 const pigmentMethod = {
   label: ["엽록소·카로티노이드 · 3개 파장", "Pigments · three wavelengths"],
-  note: ["665.2·652.4·470 nm를 각각 확인하세요. 잎 색소 큐벳법의 문헌 권장값은 0.3–0.85 AU이며 낮은 적색부 신호에 특히 주의합니다. 플레이트에서는 용매와 실제 광경로를 확인하세요.",
-    "Inspect 665.2, 652.4 and 470 nm separately. The leaf-pigment cuvette method recommends 0.3–0.85 AU and flags low red-band readings. For plates, check the solvent and actual optical path."],
+  note: ["96웰 플레이트에서 웰당 200 µL로 측정한 665.2·652.4·470 nm 신호를 각각 확인하세요. 문헌의 0.3–0.85 AU는 큐벳법의 참고 범위입니다. 플레이트 신호는 사용한 용매와 광경로에서 검증한 범위와 비교하세요.",
+    "Inspect each wavelength (665.2, 652.4 and 470 nm) at 200 µL per well in the 96-well plate. The published 0.3–0.85 AU range refers to a cuvette method. Compare plate readings with the range verified for your solvent and optical path."],
   source: ["잎 색소 원법", "Leaf pigment method", "https://doi.org/10.1002/0471142913.faf0403s01"],
 };
 
@@ -42,7 +42,7 @@ const scopes = {
   total_flavonoid: standardCurve(["플라보노이드", "Flavonoids"], "415", ["퀘르세틴", "quercetin"]),
   glucosinolate: {
     label: ["글루코시놀레이트 · A425", "Glucosinolates · A425"],
-    note: ["425 nm 판독값을 확인하세요. 원본의 계산식은 1.40 + 118.86 × A425입니다.", "Inspect the 425 nm reading used in the original equation, 1.40 + 118.86 × A425."],
+    note: ["425 nm 판독값으로 1.40 + 118.86 × A425를 계산합니다.", "Use the 425 nm reading in 1.40 + 118.86 × A425."],
   },
   h2o2: standardCurve(["과산화수소", "Peroxide"], "390", ["같은 KI 조건의 H₂O₂", "matched H₂O₂/KI"]),
   mda: {
@@ -53,7 +53,7 @@ const scopes = {
   },
   anthocyanin: {
     label: ["안토시아닌 · A530과 A600 각각", "Anthocyanins · individual A530 and A600"],
-    note: ["1% HCl-MeOH 추출액의 A530과 A600을 각각 확인하세요. 원본 계산에는 두 값의 차이를 사용합니다.", "Inspect A530 and A600 of the 1% HCl-MeOH extract separately. The original formula uses A530 − A600."],
+    note: ["1% HCl-MeOH 추출액의 A530과 A600을 각각 확인하세요. 함량 계산에는 A530 − A600을 사용합니다.", "Inspect A530 and A600 of the 1% HCl-MeOH extract separately. Use A530 − A600 to calculate the content."],
   },
   cat: {
     label: ["CAT · 시간별 A240", "CAT · A240 over time"],
@@ -69,7 +69,7 @@ const scopes = {
   },
   dpph_scavenging: {
     label: ["DPPH · 시료·대조구 A517", "DPPH · sample and control A517"],
-    note: ["동일한 반응 시간에 시료·대조구의 A517을 확인하세요. 원본 계산은 시료와 DPPH 대조구를 비교합니다. 소거율(%)은 이 비율로 평가합니다.",
+    note: ["동일한 반응 시간에 시료·대조구의 A517을 확인하세요. 두 흡광도의 비율로 DPPH 소거율(%)을 계산합니다.",
       "Inspect sample and control A517 at the same endpoint. Compare the sample absorbance with the DPPH control. This ratio determines scavenging (%)."],
   },
 };
@@ -93,7 +93,7 @@ export function readingFeedback(analysisType, fieldKey, raw, en = false) {
     return { tone: "low", text: en ? "Background wavelength · compare with the blank" : "배경 파장 · 블랭크와 비교" };
   }
   if (["chlorophyll_a_b", "carotenoid"].includes(analysisType) && ["665.2", "652.4"].includes(fieldKey)) {
-    return { tone: "low", text: en ? "Red band · cuvette guide 0.3–0.85 AU. Check plate path length." : "적색부 · 큐벳법 참고 0.3–0.85 AU, 플레이트 광경로 확인" };
+    return { tone: band.tone, text: en ? "Red band · check the verified plate range. The 0.3–0.85 AU reference is for cuvettes." : "적색부 신호를 검증된 플레이트 범위와 비교하세요. 0.3–0.85 AU는 큐벳법 참고값입니다." };
   }
   return { tone: band.tone, text: (en ? "Lab guide · " : "실험실 참고 · ") + band.label[Number(en)] + " · " + band.range + " AU" };
 }

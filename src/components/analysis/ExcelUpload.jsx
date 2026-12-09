@@ -108,6 +108,10 @@ export default function ExcelUpload({ analysisType, onSamplesUploaded, onCalibra
       </div>
       <details className="plate-csv-help"><summary>{t("CSV 양식의 열", "CSV template columns")}</summary>
         <p>{t("필수 열", "Required columns")} · treatment_name, sample_name, {getMeasurementFields(analysisType, lang).filter(f => !f.optional).map(f => f.key).join(", ")}</p>
+        {["cat","pod"].includes(analysisType) && <p>{t(
+          "sample_slope에는 반응의 선형 구간에서 구한 부호 있는 분당 흡광도 변화(ΔA/min)를 입력하세요.",
+          "Enter the signed change in absorbance per minute (ΔA/min) over the linear part of the reaction in sample_slope."
+        )}</p>}
         {analysisType === "h2o2" && <p>{t('선택 열 Weight에는 실측한 생체중(g)을 입력하세요. 빈칸이면 생체중 기준 결과를 비워 둡니다.', 'Enter measured fresh mass in grams in the optional Weight column. Leave it blank to omit the fresh-weight result.')}</p>}
         {analysisType === "mda" && <p>{t("흡광도는 현재 설정한 광경로 길이로 다시 계산합니다.", "Readings are recalculated with the current optical path length.")}</p>}
       </details>

@@ -176,8 +176,12 @@ function SheetPreview({ sheet, fileName, analysisType, lang, params = {}, onSamp
   }
 
   const roleOptions=Object.entries(roleNames).filter(([key])=>key!=='sample_blank'||analysisType==='dpph_scavenging').map(([value,label])=>({value,label:local(label)}));
-  const readerCurveSummary = preview.reportedCurve && <p>{[preview.reportedCurve.name,preview.reportedCurve.formula].filter(Boolean).join(' · ')}{" · "}
-    {t('장비 보고 기울기','Reader slope')} {fmt(preview.reportedCurve.slope)} · {t('절편','Intercept')} {fmt(preview.reportedCurve.intercept)} · R² {fmt(preview.reportedCurve.r2)}</p>;
+  const readerCurveSummary = sheet.curves?.length > 0 && sheet.curves.map((reported,index) => <p key={index}>
+    <strong>{fileCurveSelected && preview.calibration?.reader === reported
+      ? t('선택한 장비 검량식','Selected reader equation') : t('장비 기록 · 계산에 미사용','Reader record · unused in this calculation')}</strong>
+    {' · '}{[reported.name,reported.signal,reported.formula,reported.unit].filter(Boolean).join(' · ')}{' · '}
+    {t('원본 기울기','Original slope')} {fmt(reported.slope)} · {t('절편','Intercept')} {fmt(reported.intercept)} · R² {fmt(reported.r2)}
+  </p>);
   return <>
     {(preview.signals?.length > 1 || (preview.signals?.length === 1 && !preview.signals.includes(settings.signal)) || preview.repeats > 1 || preview.kinetic) && <details className="plate-details plate-read-settings">
       <summary>{t('판독 설정', 'Reading settings')} · {local(signalNames[settings.signal])}{preview.repeats > 1 && (' · ' + (settings.repeat === 'mean' ? t('평균','Mean') : t(`${settings.repeat}회차`,`Read ${settings.repeat}`)))}</summary>

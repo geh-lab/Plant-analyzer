@@ -33,6 +33,8 @@ function SampleEditor({ sample, fields, en, onSave, onClose }) {
       delete source.overrides;
       delete source.curve;
       delete source.controlWells;
+      delete source.lightWells;
+      delete source.darkWells;
     }
     onSave({ ...(source && {plate_import:source}), ...(useCurrentCurve && {calibration_snapshot:null}), id: sample.id, sample_name: draft.sample_name.trim(), treatment_name: draft.treatment_name.trim(),
       replicate: draft.replicate, description: draft.description, weight: draft.weight, absorbance_values: values }, true);
@@ -86,7 +88,7 @@ export default function SampleResults({ samples, selectedIds, onSelectionChange,
     const metricId = m => JSON.stringify(m);
     const metrics = [...new Map(groups.flatMap(g => g.metrics).map(m => [metricId(m),m])).values()];
     const groupMetrics = new Map(groups.flatMap(g => g.samples.map(s => [s,new Set(g.metrics.map(metricId))])));
-    const headers = ['Sample Name','Description','Treatment Name','Replicate', ...fields.map(f => f.key)];
+    const headers = ['Sample Name','Description','Treatment Name','Replicate','Analysis type', ...fields.map(f => f.key)];
     if (analysisType === 'h2o2') headers.push('Weight','Fresh weight basis');
     if (analysisType === 'mda') headers.push('Path length (cm)');
     headers.push('Calculation method','Result unit','Recorded result',...metrics.map(m => m[1]+' ('+m[2]+')'),'QC','Calculation parameters');
@@ -94,7 +96,7 @@ export default function SampleResults({ samples, selectedIds, onSelectionChange,
     if (hasSource) headers.push('Source file','Worksheet','Well','Source measurements');
     const rows = chosen.map(s => {
       const settings = reportedSampleParams(s,params);
-      const row = [s.sample_name,s.description,s.treatment_name,s.replicate,...fields.map(f => numeric(reading(s,f)))];
+      const row = [s.sample_name,s.description,s.treatment_name,s.replicate,analysisType,...fields.map(f => numeric(reading(s,f)))];
       if (analysisType === 'h2o2') row.push(numeric(s.weight),s.freshWeightFallback ? 'Dry mass fallback' : numeric(s.weight) > 0 ? 'Measured fresh mass' : 'Not recorded');
       if (analysisType === 'mda') row.push(numeric(settings.mda?.pathlength,1));
       row.push(sampleCalculationMethod(s),s.unit,s.result,
