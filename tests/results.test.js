@@ -23,7 +23,7 @@ test('absorbance requires measured inputs and a valid calibration', () => {
   assert.equal(analyzeSample(sample, { std_a: .2, std_b: .1 }).result, .2);
   assert.equal(analyzeSample({ ...sample, absorbance_values: {} }, { std_a: .2 }).result, null);
   assert.ok(Math.abs(analyzeSample({ calculation_method:ORIGINAL_METHOD, analysis_type: 'cat', absorbance_values: { 240: -.05 } }, { cat: { h2o2_control_slope: -.01 } }).result - .04 * 152.9) < 1e-10);
-  assert.equal(analyzeSample({ analysis_type: 'h2o2', absorbance_values: { 390: .5 } }, { h2o2: { a: .5 } }).result_fw, 100);
+  assert.equal(analyzeSample({ calculation_method:ORIGINAL_METHOD, analysis_type: 'h2o2', absorbance_values: { 390: .5 } }, { h2o2: { a: .5 } }).result_fw, 100);
 });
 
 test('workbook calibration merges only the supplied coefficients into flat or nested settings', () => {

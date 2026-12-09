@@ -62,7 +62,7 @@ test('both guides use the original methods and their references', () => {
       assert.ok(method.protocol.length > 0);
       assert.ok(method.references.length > 0 && method.references.every(ref => ref.citation));
     }
-    assert.deepEqual(methods.anthocyanin.reagents, ['1% HCl-MeOH']);
+    assert.deepEqual(methods.anthocyanin.reagents, ['1% HCl-MeOH','1 M HCl']);
     assert.equal(methods.anthocyanin.unit, 'mg/g');
     assert.match(methods.anthocyanin.formulas.join(' '), /449.2.+26900/);
     assert.match(methods.glucosinolate.formulas.join(' '), /1.40.+118.86/);

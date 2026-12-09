@@ -16,11 +16,11 @@ test("plate curve uses the selected channel, original standards and sample-only 
   const samples=buildPlateSamples(preview,config);
   assert.equal(samples.length,2);
   const workspace={std_a:2,std_b:0,std_unit:"μg/mL",extractVolume:2,dryMass:.02};
-  assert.ok(Math.abs(analyzeSample(samples[0],workspace).result-1.5)<1e-10);
+  assert.ok(Math.abs(analyzeSample(samples[0],workspace).result-.15)<1e-10);
   assert.equal(analyzeSample(samples[1],workspace).issue,"outside_plate_curve");
   assert.equal(effectiveSampleParams(samples[0],workspace).extractVolume,2);
   assert.equal(workspace.std_a,2);
-  assert.equal(analyzeSample({...samples[1],plate_import:null},workspace).result,.6);
+  assert.equal(analyzeSample({...samples[1],plate_import:null},workspace).result,.06);
 });
 
 test("DPPH imports the original A517 and uses control wells; matched SPLC stays a separate raw well",()=>{
@@ -145,43 +145,56 @@ test('a phenol or flavonoid file has its own confirmed concentration unit, witho
   assert.equal(base.calibration.curve.unit,null);
   assert.equal(base.calibration.overrides.std_unit,null);
   const [row]=buildPlateSamples(base,config);
-  assert.equal(analyzeSample(row,{std_unit:'mg/mL'}).issue,'confirm_standard_unit');
-  const confirmed=buildPlatePreview(file,'total_phenol',{standardUnit:'μM'});
+  assert.equal(analyzeSample(row,{std_unit:'mg/mL'}).issue,'confirm_mass_curve_unit');
+  const confirmed=buildPlatePreview(file,'total_phenol',{standardUnit:'mg/L'});
   near(confirmed.calibration.curve.a,.01);
   assert.equal(confirmed.calibration.curve.unitConfirmed,true);
   const [confirmedRow]=buildPlateSamples(confirmed,config);
-  near(analyzeSample(confirmedRow,{std_unit:'mg/mL'}).result,10);
-  assert.equal(analyzeSample(confirmedRow).unit,'μM');
+  near(analyzeSample(confirmedRow,{std_unit:'mg/mL'}).result,1);
+  assert.equal(analyzeSample(confirmedRow).unit,'mg/g');
   file.metadata.concentrationUnit='µM';
+  assert.equal(buildPlatePreview(file,'total_phenol').calibration,null);
+  file.metadata.concentrationUnit='mg/mL';
   const declared=buildPlatePreview(file,'total_phenol');
   assert.equal(declared.calibration.curve.unitAssumed,false);
-  near(declared.calibration.curve.a,10);assert.equal(declared.calibration.overrides.std_unit,'mM');
+  near(declared.calibration.curve.a,.00001);assert.equal(declared.calibration.overrides.std_unit,'μg/mL');
 });
 
-test('SOD uses a recorded optical channel and matching light control; dark wells remain separate records',()=>{
+test('SOD imports only A560 and applies the chosen light and dark wells, including a measured zero',()=>{
   const sheet={layout:{A1:{label:'SPL1'},B1:{label:'Light'},C1:{label:'Dark'}},blocks:[
-    channel('560',560,{A1:.3,B1:.8,C1:.1}),channel('517',517,{A1:.19,B1:.5,C1:.1})
+    channel('560',560,{A1:.3,B1:.8,C1:0}),channel('517',517,{A1:.19,B1:.5,C1:.1})
   ]};
-  const unconfirmed=buildPlatePreview(sheet,'sod');
-  assert.equal(unconfirmed.calibration,null);
-  const [raw]=buildPlateSamples(unconfirmed,config);assert.deepEqual(raw.absorbance_values,{'560':.3,'517':.19});
-  assert.equal(analyzeSample(raw).issue,'confirm_sod_wavelength');
-  const p=buildPlatePreview(sheet,'sod',{sodWavelength:'517'});
-  assert.deepEqual(p.calibration.overrides.sod,{wavelength:'517',light_control_abs:.5});
-  assert.deepEqual(p.calibration.wells,['B1']);
-  const [sample]=buildPlateSamples(p,config);near(analyzeSample(sample).inhibition,62);
-  sheet.blocks.pop();
-  assert.equal(buildPlatePreview(sheet,'sod',{sodWavelength:'517'}).calibration,null);
+  const p=buildPlatePreview(sheet,'sod'),[raw]=buildPlateSamples(p,{...config,useCalibration:false});
+  assert.deepEqual(raw.absorbance_values,{'560':.3});assert.equal(analyzeSample(raw).issue,'invalid_control');
+  assert.deepEqual(p.calibration.overrides.sod,{light_control_abs:.8,dark_blank_abs:0});
+  const [sample]=buildPlateSamples(p,{...config,sampleDarkBlanks:{A1:.1}});
+  near(analyzeSample(sample).inhibition,75);near(analyzeSample(sample).result,1.5);
+  assert.deepEqual(sample.plate_import.lightWells,['B1']);assert.deepEqual(sample.plate_import.darkWells,['C1']);
+  sheet.blocks.shift();assert.equal(buildPlatePreview(sheet,'sod').compatible,false);
 });
 
-test('enzyme plate slopes retain sign; quality-control blanks never replace a PDF sample rate',()=>{
-  for (const [type,lambda,readings] of [['cat',240,[.7,.6,.5]],['pod',470,[.2,.3,.4]]]) {
+test('CAT/POD keep signed slopes and explicitly selected controls fitted to the same time window',()=>{
+  for (const [type,lambda,readings,reference,key] of [['cat',240,[.7,.6,.5],-.05,'h2o2_control_slope'],['pod',470,[.2,.3,.4],.02,'blank_slope']]) {
     const sheet={layout:{A1:{label:'SPL1'},B1:{label:'BLK1'},C1:{label:'CTL1'}},kinetics:[{
       wavelength:lambda,kind:'raw',times:[0,30,60],values:{A1:readings,B1:[.1,.11,.12],C1:[.6,.57,.55]}
     }]};
     const p=buildPlatePreview(sheet,type),[record]=buildPlateSamples(p,config);
-    assert.equal(p.calibration,null);near(record.absorbance_values.sample_slope,type==='cat'?-.2:.2);
+    near(record.absorbance_values.sample_slope,type==='cat'?-.2:.2);
+    const overrides=record.plate_import.overrides[type];near(overrides[key],reference);
+    near(analyzeSample(record).result,type==='cat'?.15*152.9:.18*.0376);
     assert.equal(record.plate_import.fit.wavelength,lambda);assert.equal(record.plate_import.fit.unit,'ΔA/min');
-    assert.equal(record.plate_import.overrides,undefined);
+    const [raw]=buildPlateSamples(p,{...config,useCalibration:false});
+    assert.equal(analyzeSample(raw).issue,'invalid_control');
   }
+});
+
+test('H₂O₂ import attaches measured per-well fresh mass and the confirmed standard unit',()=>{
+  const sheet=standardPlate(390,[0,100,200],[.1,.2,.3]);
+  const p=buildPlatePreview(sheet,'h2o2');
+  assert.equal(p.calibration.curve.unit,null);
+  const known=buildPlatePreview(sheet,'h2o2',{standardUnit:'μM'});
+  assert.equal(known.calibration.curve.confirmedInputUnit,'μM');assert.equal(known.calibration.curve.unit,'mM');
+  const [row]=buildPlateSamples(known,{...config,freshWeights:{A1:.25}});
+  near(analyzeSample(row).result_fw,.8);near(analyzeSample(row).result,10);
+  assert.equal(analyzeSample(buildPlateSamples(known,config)[0]).result_fw,null);
 });

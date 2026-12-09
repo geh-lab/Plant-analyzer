@@ -3,13 +3,13 @@ import test from 'node:test';
 import { assayTemplate, readAssayCsv } from '../src/utils/assayCsv.js';
 import { analyzeSample } from '../src/utils/resultCalculations.js';
 import { makeCsv } from '../src/utils/resultData.js';
-import { defaultAbsorbanceMethod, LAB_PDF_METHOD, ORIGINAL_METHOD, PREVIOUS_METHOD, UNKNOWN_METHOD } from '../src/utils/absorbanceMethods.js';
+import { defaultAbsorbanceMethod, LAB_PDF_METHOD, SCREENSHOT_METHOD, ORIGINAL_METHOD, PREVIOUS_METHOD, UNKNOWN_METHOD } from '../src/utils/absorbanceMethods.js';
 import { plottedResult, resultCohorts } from '../src/utils/absorbanceResultView.js';
 import { exampleAbsorbance } from '../src/components/results/exampleReadings.js';
 
 test('anthocyanin template uses actual paired wavelengths and CSV archives retain their original per-sample equation', () => {
   const [sample] = readAssayCsv(assayTemplate('anthocyanin'),'anthocyanin','en');
-  assert.equal(sample.calculation_method,LAB_PDF_METHOD);
+  assert.equal(sample.calculation_method,SCREENSHOT_METHOD);
   const current = analyzeSample(sample,{std_a:200,std_b:10});
   assert.equal(current.unit,'mg/g');
   assert.ok(Math.abs(current.result-(.283-.063)*2*449.2/(26900*.02))<1e-12);
@@ -47,4 +47,16 @@ test('each absorbance example is for its selected assay and uses the real calcul
       assert.ok(!s.issue,assay+' unexpected issue '+s.issue);
     }
   }
+});
+
+
+test('previous PDF-era SOD readings retain their recorded 517 nm channel on CSV reimport',()=>{
+  const text=makeCsv([['Sample Name','Treatment Name','560','517','Calculation method','QC','Calculation parameters'],
+    ['Sample','G',null,.25,LAB_PDF_METHOD,'OK',JSON.stringify({sod:{wavelength:'517',light_control_abs:.5,aliquotUl:20,reactionUl:200,tissueMgPerMl:10}})]]);
+  const [archive]=readAssayCsv(text,'sod','en');
+  assert.deepEqual(archive.absorbance_values,{'517':.25}); assert.equal(analyzeSample(archive).inhibition,50);
+  assert.throws(()=>readAssayCsv('treatment_name,sample_name,517\nG,Sample,0.25','sod'));
+  const [actual]=readAssayCsv('treatment_name,sample_name,560,sample_dark_blank\nG,Sample,0.4,0.1','sod');
+  assert.equal(actual.calculation_method,SCREENSHOT_METHOD);
+  assert.equal(analyzeSample(actual,{sod:{light_control_abs:.8,dark_blank_abs:.2}}).inhibition,50);
 });

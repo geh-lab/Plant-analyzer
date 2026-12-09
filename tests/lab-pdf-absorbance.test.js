@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { analyzeSample, confirmSavedCurveUnit, preserveSavedMethod, reportedSampleParams } from '../src/utils/resultCalculations.js';
-import { LAB_PDF_METHOD, ORIGINAL_METHOD, MDA_METHOD, PREVIOUS_METHOD, defaultAbsorbanceMethod } from '../src/utils/absorbanceMethods.js';
+import { LAB_PDF_METHOD, ORIGINAL_METHOD, MDA_METHOD, PREVIOUS_METHOD, SCREENSHOT_METHOD, defaultAbsorbanceMethod } from '../src/utils/absorbanceMethods.js';
 import { readAbsorbanceParameters,readCurrentAbsorbanceParameters,currentAbsorbanceParameterKey } from '../src/utils/calibrationStorage.js';
 
-const sample=(analysis_type,absorbance_values,extra={})=>({analysis_type,absorbance_values,...extra});
+const sample=(analysis_type,absorbance_values,extra={})=>({analysis_type,absorbance_values,calculation_method:LAB_PDF_METHOD,...extra});
 const calc=(type,readings,settings={},extra)=>analyzeSample(sample(type,readings,extra),settings);
 const near=(v,expected)=>assert.ok(Number.isFinite(v) && Math.abs(v-expected)<1e-10*Math.max(1,Math.abs(expected)),v+' vs '+expected);
 
@@ -25,7 +25,7 @@ test('lab PDF pp. 1–3 uses extract concentration, confirmed standard-axis unit
   near(calc('dpph_scavenging',{517:.5,sample_blank:.1},{dpph_control:.8}).result,37.5);
   const antho=calc('anthocyanin',{530:.52,600:.12});
   near(antho.result,.4*2*449.2/(26900*.02)); assert.equal(antho.unit,'mg/g');
-  assert.equal(defaultAbsorbanceMethod('h2o2'),ORIGINAL_METHOD);
+  assert.equal(defaultAbsorbanceMethod('h2o2'),SCREENSHOT_METHOD);
   assert.equal(defaultAbsorbanceMethod('mda'),MDA_METHOD);
 });
 
