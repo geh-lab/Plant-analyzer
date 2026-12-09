@@ -19,7 +19,7 @@ export default function PDFUpload({
 }) {
   const en = lang === "en",
     t = (ko, english) => (en ? english : ko);
-  const [tolerance, setTolerance] = useState("0.10"),
+  const [tolerance, setTolerance] = useState(""),
     [drag, setDrag] = useState(false),
     [busy, setBusy] = useState(false);
   const [notices, setNotices] = useState([]),
@@ -32,7 +32,7 @@ export default function PDFUpload({
   const hasStandards = Object.keys(rtStandards || {}).length > 0;
   function stage(parsed, name) {
     const tol = measurementNumber(tolerance);
-    if (tol === null || tol < 0)
+    if (tolerance !== "" && (tol === null || tol < 0))
       throw new Error(
         t(
           "RT 허용 오차는 0 이상이어야 합니다.",
@@ -205,7 +205,7 @@ export default function PDFUpload({
         )}
       </p>
       <label className="inst-field" style={{ maxWidth: 250, margin: "12px 0" }}>
-        {t("RT 허용 오차 (± min)", "RT tolerance (± min)")}
+        {t("RT 허용 오차 (± min, 선택)", "RT tolerance (± min, optional)")}
         <input
           type="number"
           step="any"
@@ -216,8 +216,8 @@ export default function PDFUpload({
       </label>
       <p className="inst-muted">
         {t(
-          "새로 읽는 시료에 적용합니다. 범위 안에서 가장 가까운 피크를 찾고, 같은 거리이거나 여러 화합물이 공유하는 피크는 미확정으로 남깁니다.",
-          "Applies to incoming samples. The closest peak within range is matched. Equidistant peaks or peaks shared by multiple compounds remain unassigned.",
+          "기본값은 원본 RT 규칙입니다. 예를 들어 기준 RT 4.90은 4.00분 이상 5.00분 미만에서 가장 가까운 피크를 찾습니다. 허용 오차를 입력하면 기준 RT ± 입력값으로 매칭하고 같은 거리나 공유 피크는 미확정으로 남깁니다.",
+          "By default, the original rule matches the nearest peak in the same integer minute. For RT 4.90, the window is 4.00 up to but excluding 5.00 min. An optional tolerance uses a symmetric window and leaves ties and shared peaks unresolved.",
         )}
       </p>
       {!hasStandards && (
@@ -349,7 +349,7 @@ export default function PDFUpload({
               () => setPending(current => current.filter(p => p.name !== f.name)), t('미리보기에서 제외', 'Discard from preview'))}>{menu =>
             <details className="inst-details" open>
               <summary>
-                {f.name} · {f.peaks} {t("피크", "peaks")} · ±{f.tolerance} min
+                {f.name} · {f.peaks} {t("피크", "peaks")} · {f.tolerance == null ? t("원본 RT 구간", "Original RT window") : '±' + f.tolerance + ' min'}
               </summary>
               {f.source === "base44" && (
                 <p className="inst-note">

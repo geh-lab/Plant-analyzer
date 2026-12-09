@@ -100,14 +100,14 @@ export default function ExcelUpload({ analysisType, onSamplesUploaded, onCalibra
     {!workbookFile && <div className="assay-form assay-form-drop plate-file-drop" data-dragging={dragging}>
       <div className="plate-file-intro"><FileSpreadsheet size={24} aria-hidden="true"/><div>
         <strong>{t("플레이트 리더 Excel 또는 시료 CSV", "Plate reader Excel or sample CSV")}</strong>
-        <p>{t("파일을 놓으면 Excel의 검량선과 시료를 확인할 수 있습니다.", "Drop a workbook to review its calibration and samples.")}</p>
+        <p>{["total_phenol","total_flavonoid","h2o2"].includes(analysisType) ? t("파일을 놓으면 Excel의 검량선과 시료를 확인할 수 있습니다.", "Drop a workbook to review its calibration and samples.") : t("가져오기 전에 측정 파장과 시료 웰을 확인할 수 있습니다.", "Review the measured wavelengths and sample wells before importing.")}</p>
       </div></div>
       <div className="assay-form-tools">
         <Button ref={chooseButton} type="button" className="assay-form-submit" onClick={() => input.current?.click()} disabled={loading}><Upload aria-hidden="true"/>{loading ? t("파일 읽는 중…", "Reading file…") : t("Excel / CSV 선택", "Choose Excel / CSV")}</Button>
         <Button type="button" variant="outline" onClick={downloadTemplate}><Download aria-hidden="true"/>{t("CSV 양식 다운로드", "Download CSV template")}</Button>
       </div>
       <details className="plate-csv-help"><summary>{t("CSV 양식의 열", "CSV template columns")}</summary>
-        <p>{t("필수 열", "Required columns")} · treatment_name, sample_name, {getMeasurementFields(analysisType, lang).filter(f => !f.optional).map(f => f.key).join(", ")}</p>
+        <p>{t("필수 열", "Required columns")} · treatment_name, sample_name, {analysisType === 'sod' ? t('560 또는 517 (실측 파장)','560 or 517 (measured wavelength)') : getMeasurementFields(analysisType, lang).filter(f => !f.optional).map(f => f.key).join(", ")}</p>
         {analysisType === "mda" && <p>{t("흡광도는 현재 설정한 광경로 길이로 다시 계산합니다.", "Readings are recalculated with the current optical path length.")}</p>}
       </details>
     </div>}

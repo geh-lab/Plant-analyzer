@@ -18,7 +18,8 @@
       "configurations": [
         "설정 온도 1: 270℃ (초기 탄화, 5분)",
         "설정 온도 2: 400℃ (본 분해, 15~30분)",
-        "건조 시료 0.1 g, 촉매 2 g. 황산 부피는 해당 실험실의 검증된 방법을 따릅니다."
+        "건조 시료 0.1 g, 촉매 2 g. 황산 부피는 해당 실험실의 검증된 방법을 따릅니다.",
+        "원본 장비 기록에는 목표 온도 270°C·400°C에 도달하기 위한 블록 설정 예시로 각각 300°C 이상·430°C가 나옵니다. 시료 분해의 목표 온도는 270°C와 400°C입니다."
       ],
       "notes": [
         "가열 블록의 실제 온도가 지정 온도에 도달했는지 확인합니다.",
@@ -125,7 +126,7 @@
       "configurations": [
         "표준 용액: 0.05N H₂SO₄",
         "교반 속도: 5~6 (튀지 않을 정도)",
-        "공시험 부피를 뺀 적정량으로 계산합니다."
+        "건조 시료 0.1 g, 0.05 N 황산: 질소 함량(%) = 종말점 황산 주입량(mL) × 0.7."
       ],
       "notes": [
         "Fill 작업 시 호스에 공기가 차면 정량 주입이 안 되므로 용액을 버리면서 공기 빼기",
@@ -161,7 +162,7 @@
         {
           "title": "결과 계산",
           "image": "Step_3-6.png",
-          "text": "공시험을 보정한 적정량, 시료 무게, 산의 노르말 농도로 질소 함량을 계산합니다."
+          "text": "종말점의 황산 주입량(mL)에 0.7을 곱해 건조 시료 0.1 g의 질소 함량(%)을 계산합니다."
         }
       ],
       "videoId": "aRHpBCz7R18"
@@ -187,7 +188,8 @@
         "Sample: 0.1 g dry powder",
         "Catalyst: about 2 g",
         "Initial carbonization: 270℃, 5 min",
-        "The validated method defines the post-clearing hold time."
+        "Main digestion at 400°C until clear; the Korean lab worksheet records 15–30 min.",
+        "For its own heat block, the Korean record listed setpoints of at least 300°C and 430°C to reach the 270°C and 400°C stages. These were block-specific settings."
       ],
       "notes": [
         "Concentrated sulfuric acid fumes are highly hazardous; perform the step only in a working fume hood.",
@@ -245,17 +247,17 @@
         "Fill the device with standardized 0.05 N H₂SO₄.",
         "Add a magnetic bar to the receiver flask and stir at a moderate speed.",
         "Titrate slowly until the indicator changes from blue/green to pale pink-orange endpoint.",
-        "Record the acid volume and the batch blank for Kjeldahl nitrogen."
+        "Record the endpoint acid volume and calculate Kjeldahl nitrogen."
       ],
       "settings": [
         "Titrant: 0.05 N H₂SO₄",
         "Stirring: moderate, no splashing",
-        "Subtract the blank volume before calculating nitrogen."
+        "For 0.1 g dry sample and 0.05 N H₂SO₄: nitrogen (%) = endpoint acid volume (mL) × 0.7."
       ],
       "notes": [
         "Air bubbles in the burette line cause systematic volume errors.",
         "Use a reference endpoint flask when possible.",
-        "Record the blank titration volume for the same batch."
+        "Record the batch blank and subtract it when your laboratory procedure requires blank correction."
       ],
       "visual": [
         "Step_3-1.png",

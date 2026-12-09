@@ -28,20 +28,23 @@ const pigmentMethod = {
   source: ["잎 색소 원법", "Leaf pigment method", "https://doi.org/10.1002/0471142913.faf0403s01"],
 };
 
-function standardCurve(label, wavelength, standard, blank) {
+function standardCurve(label, wavelength, standard) {
   return {
     label: [label[0] + " · A" + wavelength, label[1] + " · A" + wavelength],
-    note: ["A" + wavelength + " 판독을 확인한 뒤 " + blank[0] + "로 표준액과 시료를 같은 방식으로 보정하세요. 보정 신호가 " + standard[0] + " 검량선의 검증 범위 안에 있을 때 정량합니다.",
-      "Inspect each A" + wavelength + " reading. Apply the same " + blank[1] + " correction to standards and samples, then quantify within the verified " + standard[1] + " calibration range."],
+    note: [standard[0] + " 표준액과 시료의 A" + wavelength + "를 확인하고 검량 범위 안에서 정량하세요.",
+      "Compare sample and " + standard[1] + " standard readings at " + wavelength + " nm within the measured calibration range."],
   };
 }
 const scopes = {
   chlorophyll_a_b: pigmentMethod,
   carotenoid: pigmentMethod,
-  total_phenol: standardCurve(["총 페놀", "Phenolics"], "765", ["갈산", "gallic acid"], ["시약 블랭크", "reagent blank"]),
-  total_flavonoid: standardCurve(["플라보노이드", "Flavonoids"], "415", ["퀘르세틴", "quercetin"], ["발색 시약을 뺀 색 블랭크", "matched colour blank"]),
-  glucosinolate: standardCurve(["글루코시놀레이트", "Glucosinolates"], "425", ["시니그린", "sinigrin"], ["시약 블랭크", "reagent blank"]),
-  h2o2: standardCurve(["과산화수소", "Peroxide"], "390", ["같은 KI 조건의 H₂O₂", "matched H₂O₂/KI"], ["시약 블랭크", "reagent blank"]),
+  total_phenol: standardCurve(["총 페놀", "Phenolics"], "765", ["갈산", "gallic acid"]),
+  total_flavonoid: standardCurve(["플라보노이드", "Flavonoids"], "415", ["퀘르세틴", "quercetin"]),
+  glucosinolate: {
+    label: ["글루코시놀레이트 · A425", "Glucosinolates · A425"],
+    note: ["425 nm 판독값을 확인하세요. 원본의 계산식은 1.40 + 118.86 × A425입니다.", "Inspect the 425 nm reading used in the original equation, 1.40 + 118.86 × A425."],
+  },
+  h2o2: standardCurve(["과산화수소", "Peroxide"], "390", ["같은 KI 조건의 H₂O₂", "matched H₂O₂/KI"]),
   mda: {
     label: ["MDA · A532와 A600 각각", "MDA · individual A532 and A600"],
     note: ["각 파장을 따로 확인하세요. 배경 파장인 A600은 낮을 수 있습니다. A532 − A600은 광경로를 반영해 MDA 당량으로 환산하고, 유색 시료는 532 nm에서 색소 간섭도 확인합니다.",
@@ -50,28 +53,24 @@ const scopes = {
   },
   anthocyanin: {
     label: ["안토시아닌 · A530과 A600 각각", "Anthocyanins · individual A530 and A600"],
-    note: ["두 판독을 각 파장의 용매 블랭크로 보정하세요. 이 실험실 방법은 A530 − A600을 같은 산성 용매의 C3G 검량선에 대입합니다. A600은 배경 판독입니다.",
-      "Blank both wavelengths against the solvent. This local method calibrates A530 − A600 against C3G standards in the same acidified solvent. A600 measures background."],
+    note: ["1% HCl-MeOH 추출액의 A530과 A600을 각각 확인하세요. 원본 계산에는 두 값의 차이를 사용합니다.", "Inspect A530 and A600 of the 1% HCl-MeOH extract separately. The original formula uses A530 − A600."],
   },
   cat: {
     label: ["CAT · 시간별 A240", "CAT · A240 over time"],
-    note: ["각 시간점의 A240과 초기 감소 구간의 직선성을 확인하세요. 같은 시간 구간에서 대조구 기울기 − 시료 기울기(ΔA/min)로 H₂O₂ 분해 속도를 구합니다.",
-      "Inspect A240 at each time and check that the initial decrease is linear. Use the control slope minus the sample slope (ΔA/min) over the same time window."],
+    note: ["각 시간점의 A240과 초기 감소 구간을 확인하세요. 원문은 추출액 없는 블랭크로 열평형을 확인합니다.", "Inspect the initial decrease in A240. The extract-free blank checks thermal equilibration."],
   },
   pod: {
     label: ["POD · 시간별 A470", "POD · A470 over time"],
-    note: ["각 시간점의 A470과 초기 증가 구간의 직선성을 확인하세요. 같은 시간 구간에서 시료 기울기 − 블랭크 기울기(ΔA/min)로 생성 속도를 구합니다.",
-      "Inspect A470 at each time and check that the initial rise is linear. Use the sample slope minus the blank slope (ΔA/min) over the same time window."],
+    note: ["각 시간점의 A470과 초기 증가 구간을 확인하세요. 원문은 추출액 없는 블랭크로 열평형을 확인합니다.", "Inspect the initial rise in A470. The extract-free blank checks thermal equilibration."],
   },
   sod: {
-    label: ["SOD · 광·암조건 A560", "SOD · light and dark A560"],
-    note: ["시료·광 대조구·암 블랭크의 A560을 확인하세요. 암 배경을 뺀 광 대조구가 충분히 커야 억제율(%)을 해석할 수 있습니다. 50% 억제점은 희석계열에서 확인합니다.",
-      "Inspect sample, illuminated control and dark-blank A560. The dark-corrected light control must be distinguishable from background to interpret inhibition (%). Locate the 50% endpoint with a dilution series."],
+    label: ["SOD · 광 대조구와 시료", "SOD · light control and sample"],
+    note: ["광 대조구와 시료가 같은 파장에서 측정되었는지 확인하세요. 원문 본문은 560 nm, 식 (2)는 517 nm를 표기합니다.", "Compare the light control and sample at the same wavelength. The text specifies 560 nm and equation (2) labels the readings 517 nm."],
   },
   dpph_scavenging: {
     label: ["DPPH · 시료·대조구 A517", "DPPH · sample and control A517"],
-    note: ["동일한 반응 시간에 시료·대조구의 A517을 확인하세요. 시료 색 블랭크를 보정하고 용매 블랭크를 뺀 DPPH 대조구와 비교합니다. 소거율(%)은 이 비율로 평가합니다.",
-      "Inspect sample and control A517 at the same endpoint. Correct for sample colour and compare with the solvent-blanked DPPH control. This ratio determines scavenging (%)."],
+    note: ["동일한 반응 시간에 시료·대조구의 A517을 확인하세요. 원본 계산은 시료와 DPPH 대조구를 비교합니다. 소거율(%)은 이 비율로 평가합니다.",
+      "Inspect sample and control A517 at the same endpoint. Compare the sample absorbance with the DPPH control. This ratio determines scavenging (%)."],
   },
 };
 const genericScope = {

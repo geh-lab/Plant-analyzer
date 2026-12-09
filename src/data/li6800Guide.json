@@ -7,7 +7,10 @@
         "참조·시료 분석기의 CO₂ 및 수증기 농도차로 가스 교환을 계산합니다."
       ],
       "url": "https://www.licor.com/support/LI-6800/topics/assembly.html",
-      "videoId": "5sZ6T5nwIko"
+      "videoId": "5sZ6T5nwIko",
+      "settings": [
+        "콘솔·헤드·챔버 구성. 두 IRGA의 참조 공기와 시료 공기에서 CO₂·H₂O 차이를 측정합니다."
+      ]
     },
     "chemicals": {
       "title": "약품과 가스 공급",
@@ -16,7 +19,11 @@
         "장착 전 칼럼과 실링을 확인하고 충전량과 취급 절차를 지키세요."
       ],
       "url": "https://www.licor.com/support/LI-6800/topics/assembly.html",
-      "videoId": "0cBmQYEbLaw"
+      "videoId": "0cBmQYEbLaw",
+      "settings": [
+        "원본 소다라임 칼럼 예시는 약 90% 충전, 표시색이 보라색일 때 교체입니다. 원본 표시형 Drierite는 분홍색일 때 교체했습니다.",
+        "제품별 표시색과 충전 기준은 실제 장착한 흡수제 지침을 따르세요."
+      ]
     },
     "startup": {
       "title": "예열과 시스템 검사",
@@ -25,7 +32,10 @@
         "결과 요약에서 경고 원인을 확인하고 유량, 챔버 밀폐와 환경 제어가 안정된 뒤 측정을 시작합니다."
       ],
       "url": "https://www.licor.com/support/LI-6800/topics/making-leaf-level-measurements.html",
-      "videoId": "xUOHknO_tBA"
+      "videoId": "xUOHknO_tBA",
+      "settings": [
+        "전원과 유량을 켠 뒤 IRGA가 약 50°C에 도달할 때까지 10–20분 예열했습니다. 원본 점검표의 기준은 약 20분입니다."
+      ]
     },
     "zeroing": {
       "title": "영점 및 스팬 교정",
@@ -34,7 +44,11 @@
         "가스나 흡수제의 상태와 안정도 조건을 제조사 교정 지침에서 확인한 뒤 필요한 교정을 진행하세요."
       ],
       "url": "https://www.licor.com/support/LI-6800/topics/calibration.html",
-      "videoId": "5Zo2NzJTGaY"
+      "videoId": "5Zo2NzJTGaY",
+      "settings": [
+        "원본 영점 확인 순서는 H₂O scrub 15–20분 안정화, CO₂ scrub 5–10분 안정화입니다.",
+        "환경 제어 예시는 유량 500–700 µmol s⁻¹, 팬 10,000 rpm, 기온(Tair) 제어입니다."
+      ]
     },
     "spot": {
       "title": "일반 광합성 측정",
@@ -45,7 +59,8 @@
       "url": "https://www.licor.com/support/LI-6800/topics/making-leaf-level-measurements.html",
       "videoId": "0tN7VzwNprs",
       "settings": [
-        "기존 실험실 예시는 유량 500 µmol/s와 팬 10,000 rpm을 사용했습니다. 챔버와 시료의 요구 조건에 따라 조정하세요."
+        "제어 항목 7/7 확인 → 빈 챔버 ΔCO₂ 확인·첫 매칭 → 잎 고정 → 안정화 → 두 번째 매칭 → 재안정화 후 기록.",
+        "원본 챔버 기본 면적은 9 cm²입니다. 실제로 챔버에 들어간 잎 면적을 입력합니다. 유량 500 µmol s⁻¹, 팬 10,000 rpm, 수동 매칭을 사용했습니다."
       ]
     },
     "light": {
@@ -57,7 +72,8 @@
       "url": "https://www.licor.com/support/LI-6800/topics/light-response-curves.html",
       "videoId": "uE7qvL1k99g",
       "settings": [
-        "기존 실험실 예시의 높은 광량 → 암조건 순서는 여러 가능한 시퀀스 중 하나입니다."
+        "적색:청색 90:10, 시료 CO₂(CO₂_S) 400 µmol mol⁻¹, 잎 온도(Tleaf) 고정, 각 광량 단계에서 매칭.",
+        "원본 광량 예시(µmol m⁻² s⁻¹)는 1500 → 1000 → 500 → 250 → 100 → 50 → 0입니다."
       ]
     },
     "aci": {
@@ -69,7 +85,8 @@
       "url": "https://www.licor.com/support/LI-6800/topics/co2-response-curves.html",
       "videoId": "v12OdvKQEUg",
       "settings": [
-        "400 → 50 → 400 → 1200 µmol/mol은 기존 실험실 설정 예시입니다. 안정화 시간과 농도 범위는 시료에 맞춰 결정합니다."
+        "CO₂ 400 µmol mol⁻¹, 포화광 1200–1500 µmol m⁻² s⁻¹에서 약 20분 유도합니다.",
+        "CO₂ 설정 순서는 400 → 50 → 400 → 1200 µmol mol⁻¹, 단계당 대기 60–120초, 각 측정에서 매칭입니다. 그래프의 Ci는 장비가 계산한 세포 간극 농도입니다."
       ]
     },
     "matching": {
@@ -79,7 +96,10 @@
         "농도가 넓게 바뀌는 시퀀스는 제조사의 범위 매칭 조건과 적용 범위를 확인하세요."
       ],
       "url": "https://www.licor.com/support/LI-6800/topics/matching-the-analyzers.html",
-      "videoId": "7fwDaFZEwLE"
+      "videoId": "7fwDaFZEwLE",
+      "settings": [
+        "원본 고속 A/Ci 예시는 안정화 → point match → H₂O range match(약 5분) → CO₂ 0–2000 µmol mol⁻¹ range match(약 5–10분) 순서입니다. 원본 장비의 BP 프로그램에서는 월 1회 점검을 제시했습니다."
+      ]
     },
     "export": {
       "title": "기록과 품질 확인",
@@ -106,7 +126,10 @@
         "Gas exchange is computed from the sample and reference CO₂ and water-vapour measurements."
       ],
       "url": "https://www.licor.com/support/LI-6800/topics/assembly.html",
-      "videoId": "5sZ6T5nwIko"
+      "videoId": "5sZ6T5nwIko",
+      "settings": [
+        "Console, head and chamber. The two IRGAs compare CO₂ and H₂O in reference and sample air."
+      ]
     },
     "chemicals": {
       "title": "Chemicals and gas supply",
@@ -115,7 +138,11 @@
         "Inspect the columns and seals before installation. Follow the specified fill and handling instructions."
       ],
       "url": "https://www.licor.com/support/LI-6800/topics/assembly.html",
-      "videoId": "0cBmQYEbLaw"
+      "videoId": "0cBmQYEbLaw",
+      "settings": [
+        "The original soda lime column was filled to about 90% and its indicator turned purple when spent. The indicating Drierite used in the lab turned pink.",
+        "Use the indicator colour and filling instructions for the actual sorbent installed."
+      ]
     },
     "startup": {
       "title": "Startup and warm-up",
@@ -124,7 +151,10 @@
         "Review warnings in the test summary and confirm flow, chamber sealing and environmental control before measuring."
       ],
       "url": "https://www.licor.com/support/LI-6800/topics/making-leaf-level-measurements.html",
-      "videoId": "xUOHknO_tBA"
+      "videoId": "xUOHknO_tBA",
+      "settings": [
+        "With power and flow on, the original guide allowed 10–20 min for the IRGA to reach about 50°C. The checklist used about 20 min."
+      ]
     },
     "zeroing": {
       "title": "Zero and span calibration",
@@ -133,7 +163,11 @@
         "Use the specified reference gas or fresh scrubbers and meet the manufacturer’s stability criteria before an indicated calibration."
       ],
       "url": "https://www.licor.com/support/LI-6800/topics/calibration.html",
-      "videoId": "5Zo2NzJTGaY"
+      "videoId": "5Zo2NzJTGaY",
+      "settings": [
+        "The original zero routine allowed 15–20 min for the H₂O scrub to stabilize, then 5–10 min for CO₂.",
+        "Example controls: flow 500–700 µmol s⁻¹, fan 10,000 rpm, air temperature control."
+      ]
     },
     "spot": {
       "title": "Spot photosynthesis",
@@ -144,7 +178,8 @@
       "url": "https://www.licor.com/support/LI-6800/topics/making-leaf-level-measurements.html",
       "videoId": "0tN7VzwNprs",
       "settings": [
-        "The archived lab example used flow of 500 µmol/s and a 10,000 rpm fan. Confirm settings for the chamber and sample in use."
+        "Check the seven controls, check empty-chamber ΔCO₂ and match, enclose the leaf, stabilize, match again, then allow readings to settle before logging.",
+        "The original chamber default was 9 cm². Enter the enclosed leaf area. Flow 500 µmol s⁻¹, fan 10,000 rpm, manual matching."
       ]
     },
     "light": {
@@ -156,7 +191,8 @@
       "url": "https://www.licor.com/support/LI-6800/topics/light-response-curves.html",
       "videoId": "uE7qvL1k99g",
       "settings": [
-        "The archived lab sequence starts at high light and descends to darkness. Other sequences address different questions."
+        "Red:blue 90:10, sample CO₂ (CO₂_S) 400 µmol mol⁻¹, fixed leaf temperature and a match at every light step.",
+        "Original PPFD example (µmol m⁻² s⁻¹): 1500 → 1000 → 500 → 250 → 100 → 50 → 0."
       ]
     },
     "aci": {
@@ -168,7 +204,8 @@
       "url": "https://www.licor.com/support/LI-6800/topics/co2-response-curves.html",
       "videoId": "v12OdvKQEUg",
       "settings": [
-        "400 → 50 → 400 → 1200 µmol/mol was the archived lab example. Choose stabilization criteria and setpoints for your leaf."
+        "Induce at CO₂ 400 µmol mol⁻¹ under saturating light of 1200–1500 µmol m⁻² s⁻¹ for about 20 min.",
+        "CO₂ setpoints: 400 → 50 → 400 → 1200 µmol mol⁻¹. Wait 60–120 s per step and match at each log. The plotted Ci is the instrument’s calculated intercellular concentration."
       ]
     },
     "matching": {
@@ -178,7 +215,10 @@
         "For sequences spanning a wide concentration range, check range-matching coverage and use conditions in the manufacturer’s instructions."
       ],
       "url": "https://www.licor.com/support/LI-6800/topics/matching-the-analyzers.html",
-      "videoId": "7fwDaFZEwLE"
+      "videoId": "7fwDaFZEwLE",
+      "settings": [
+        "For rapid A/Ci the original BP program used stabilization, a point match, an H₂O range match (about 5 min) and a CO₂ range match over 0–2000 µmol mol⁻¹ (about 5–10 min). The lab listed a monthly check."
+      ]
     },
     "export": {
       "title": "Logging and data quality",

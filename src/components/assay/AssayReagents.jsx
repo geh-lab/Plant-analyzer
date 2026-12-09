@@ -16,6 +16,7 @@ export function ReagentPreparation({ guide, en }) {
     <dl className="method-recipes">
       {guide.recipes.map(({ name, prep }) => <div key={name}><dt>{name}</dt><dd>{prep}</dd></div>)}
     </dl>
+    {guide.note && <p>{guide.note}</p>}
     {guide.sources?.length > 0 && <div className="method-reagent-sources" aria-label={en ? "Preparation sources" : "시약 조제 출처"}>
       {guide.sources.map(({ name, url }) => <a key={url} href={url} target="_blank" rel="noreferrer">{name}<ExternalLink size={12} aria-hidden="true"/></a>)}
     </div>}

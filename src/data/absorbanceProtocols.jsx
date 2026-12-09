@@ -1,6 +1,6 @@
 import { pigmentProtocols } from "./pigmentProtocols.js";
 import { TestTube } from "lucide-react";
-import { oxidativeProtocols } from "./oxidativeProtocols";
+import { oxidativeProtocols } from "./oxidativeProtocols.js";
 
 const korean = {
   ...pigmentProtocols("ko"),
@@ -35,9 +35,9 @@ korean.mda = {
   protocol: [
     "처리구와 대조구의 식물 조직 약 200 mg을 각각 0.1% TCA 4 mL에 넣고 균질화합니다.",
     "10,000 × g에서 15분간 원심분리한 후 상층액을 회수합니다.",
-    "상층액 1 mL, 20% TCA 2 mL, 0.5% TBA 2 mL를 섞어 총 5 mL로 반응시킵니다. 실험실 시약 블랭크에는 상층액 대신 0.1% TCA 1 mL를 넣습니다.",
+    "상층액 1 mL, 20% TCA 2 mL, 0.5% TBA 2 mL를 섞어 총 5 mL로 반응시킵니다.",
     "흄 후드에서 95 °C로 30분간 가열한 뒤 얼음 위에서 식힙니다.",
-    "반응 상층액의 흡광도를 532 nm와 600 nm에서 시료마다 같은 냉각 후 시간 간격으로 측정합니다."
+    "반응 상층액의 흡광도를 532 nm와 600 nm에서 측정합니다."
   ],
   reagents: ["추출용 0.1% (w/v) TCA", "반응용 20% (w/v) TCA", "반응용 0.5% TBA"],
   interpretation: "600 nm의 비특이적 흡광을 뺀 뒤 몰 흡광계수 155 mM⁻¹ cm⁻¹와 광경로 길이 l (cm)로 나눕니다. 결과는 최종 반응액의 MDA 환산 농도입니다. 큐벳이나 플레이트에서 측정한 실제 광경로 길이를 사용하세요. A600 보정 후에도 색소 등 다른 TBA 반응성 물질의 간섭이 남을 수 있습니다."
@@ -50,9 +50,9 @@ english.mda = {
   protocol: [
     "Homogenize about 200 mg of tissue from each treatment or control in 4 mL of 0.1% TCA.",
     "Centrifuge at 10,000 × g for 15 minutes and collect the supernatant.",
-    "Combine 1 mL supernatant, 2 mL of 20% TCA and 2 mL of 0.5% TBA for a 5 mL reaction. For the laboratory reagent blank, substitute 1 mL of 0.1% TCA for supernatant.",
+    "Combine 1 mL supernatant, 2 mL of 20% TCA and 2 mL of 0.5% TBA for a 5 mL reaction.",
     "Heat at 95 °C for 30 minutes in a fume hood, then cool on ice.",
-    "Read the reaction supernatant at 532 and 600 nm at the same interval after cooling for each sample."
+    "Read the reaction supernatant at 532 and 600 nm."
   ],
   reagents: ["0.1% (w/v) TCA extraction solution", "20% (w/v) TCA reaction solution", "0.5% TBA reaction solution"],
   interpretation: "Subtract nonspecific absorbance at 600 nm, then divide by the extinction coefficient of 155 mM⁻¹ cm⁻¹ and optical path length l (cm). The result is the MDA-equivalent concentration of the final reaction mixture. Use the actual path length for your cuvette or plate. Pigments and other TBA-reactive substances may still contribute after A600 correction."

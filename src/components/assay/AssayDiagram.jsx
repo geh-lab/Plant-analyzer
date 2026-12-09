@@ -88,7 +88,7 @@ function SlopeInset({ en, rising }) {
     <Label x={236} y={21} small>{rising ? 'A470' : 'A240'}</Label>
     <path className="diagram-trace" pathLength="1" d={rising ? 'M244 85 305 42':'M244 39 305 83'} stroke={ink} strokeWidth="2.7" fill="none"/>
     <path d={rising ? 'M244 85 305 78':'M244 39 305 46'} stroke="#c4cdc8" strokeWidth="1.6" strokeDasharray="4 3" fill="none"/>
-    <Label x={311} y={upper+3} small align="start" colour={rising?ink:outline}>{rising?at(en,'시료','Sample'):at(en,'대조구','Control')}</Label>
+    <Label x={311} y={upper+3} small align="start" colour={rising?ink:outline}>{rising?at(en,'시료','Sample'):at(en,'블랭크','Blank')}</Label>
     <Label x={311} y={rising?82:87} small align="start" colour={rising?outline:ink}>{rising?at(en,'블랭크','Blank'):at(en,'시료','Sample')}</Label>
     <Label x={334} y={115} small>{at(en,'시간','Time')}</Label>
   </g>;
@@ -139,7 +139,7 @@ function Sod({en}) {
     <g transform="translate(259 38) scale(.56)"><Well x={0} y={0} colour="#8b8fc4"/></g>
     <Label x={278} y={42} align="start" small>{at(en,'포마잔','Formazan')}</Label>
     <Label x={249} y={104} align="start" colour="#d7c9f1">H₂O₂ + O₂</Label>
-    <Label x={190} y={137} small>{at(en,'SOD가 초과산화물을 제거하면 NBT 발색 감소 · A560','SOD diverts superoxide from NBT · less colour at A560')}</Label>
+    <Label x={190} y={137} small>{at(en,'SOD가 초과산화물을 제거하면 NBT 발색 감소','SOD diverts superoxide from NBT · less colour')}</Label>
   </>;
 }
 function Dpph({en}) {
@@ -151,7 +151,7 @@ function Dpph({en}) {
     <Label x={168} y={77} small>{at(en,'암조건 1시간','1 h in darkness')}</Label>
     <Vial x={265} y={21} width={46} height={68} colour="#dbcb8d"/>
     <Label x={289} y={107} colour="#eedaa1">DPPH–H</Label>
-    <Label x={190} y={136} small>{at(en,'보라색 라디칼 감소 → 시료 블랭크 보정 A517 감소','Loss of purple radical → lower blank-corrected A517')}</Label>
+    <Label x={190} y={136} small>{at(en,'시료와 대조구의 A517 비교','Compare A517 of the sample and control')}</Label>
   </>;
 }
 function Chlorophyll({en, gradient}) {
@@ -190,23 +190,20 @@ function Glucosinolates({en}) {
     <Label x={99} y={68}>+</Label>
     <Label x={155} y={68} colour="#e1cf9b">Na₂PdCl₄</Label>
     <Arrow x1={200} y={64} x2={225}/>
-    <path d="M251 34v58h92" fill="none" stroke={outline} strokeWidth="1.5"/>
-    <Label x={251} y={23} small>A425</Label>
-    <path className="diagram-trace" pathLength="1" d="M258 85 335 40" fill="none" stroke="#b9d9a6" strokeWidth="2"/>
-    {[[268,79],[290,67],[312,53],[332,42]].map(([x,y])=><circle key={x} cx={x} cy={y} r="3" fill="#c8e1b2" stroke="#3a5342"/>)}
-    <Label x={298} y={116} small>{at(en,'시니그린 표준 농도','Sinigrin concentration')}</Label>
-    <Label x={298} y={133} small weight={400}>{at(en,'검량선 모식도','Calibration schematic')}</Label>
+    <Well x={271} y={47} colour="#b9d9a6"/>
+    <Label x={296} y={116} small>A425</Label>
   </>;
 }
 function Anthocyanins({en}) {
   return <>
-    <Vial x={36} y={33} width={44} height={68} colour="#b5688d"/>
+    <rect x="36" y="33" width="44" height="68" fill={light} stroke={outline} strokeWidth="2"/>
+    <rect x="39" y="55" width="38" height="43" fill="#b5688d"/>
     <path d="M90 66h25m0 0 16-21h15m-31 21 16 22h15" fill="none" stroke={outline} strokeWidth="1.5"/>
     <Label x={173} y={50}>A530</Label><Label x={173} y={93}>A600</Label><Label x={173} y={71} small>−</Label>
     <Arrow x1={208} y={67} x2={241}/>
-    <g transform="translate(259 44)">{['#e2bdcf','#c98da9','#ac607f'].map((c,i)=><g className="diagram-marker" key={c} style={{ "--delay": `${i*55}ms` }}><path d={`M${i*24} 0h16v40q-8 12 -16 0z`} fill={light} stroke="#846576" strokeWidth="1.6"/><path d={`M${i*24+2} 18h12v20q-6 10 -12 0z`} fill={c}/></g>)}</g>
-    <Label x={59} y={123} small>{at(en,'산성 추출액','Acid extract')}</Label>
-    <Label x={289} y={123} small>{at(en,'C3G 표준액','C3G standards')}</Label>
+    <Label x={298} y={65} colour="#e2bdcf">mg/g</Label>
+    <Label x={59} y={123} small>1% HCl-MeOH</Label>
+    <Label x={297} y={101} small>{at(en,'안토시아닌 함량','Anthocyanin content')}</Label>
   </>;
 }
 const drawings = {

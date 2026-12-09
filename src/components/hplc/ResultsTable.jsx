@@ -4,12 +4,13 @@ import { downloadCsv, numeric, displayNumber as fmt } from '@/utils/resultData';
 import { hplcUnit } from '@/utils/resultCalculations';
 
 function status(row, en, params) {
-  if(row.compound === '4-Hydroxy-3-benzoic acid') return en?'Confirm old compound identity':'기존 화합물명 확인';
+  if(row.compound === '4-Hydroxy-3-benzoic acid') return en?'Check original standard identity':'원본 표준품명 확인';
   if (row.matchStatus === 'ambiguous') return en ? 'Ambiguous peak match' : '피크 식별 불확실';
+  if (row.matchStatus === 'shared-original') return en ? 'Original window · shared peak' : '원본 RT 구간 · 공유 피크';
   if (numeric(row.area) === null || numeric(row.matchedRT) === null) return en ? 'No peak match' : '대응 피크 없음';
   if(params?.method==='desulfo-is' && row.compound===params.standardCompound) return en ? 'Internal-standard peak' : '내부표준 피크';
   const intercept=numeric(params?.[row.compound+'_b'],0);
-  if(numeric(params?.[row.compound+'_a'])>0 && numeric(row.area)<intercept) return en?'Below calibration intercept':'검량선 절편 미만';
+  if(numeric(params?.[row.compound+'_a'])>0 && numeric(row.area)<intercept) return en?'Below intercept · reported as 0':'절편 미만 · 원본식에 따라 0 표시';
   if (numeric(row.concentration) === null) return en ? 'Check parameters' : '계산 조건 확인';
   return en ? 'Calculated' : '계산됨';
 }
@@ -20,7 +21,8 @@ export default function ResultsTable({ results, analysisType, lang = 'ko', param
   function exportData() {
     const rows = results.map(r => [r.sampleName, r.factor, r.treatment, r.replicate, r.compound,
       numeric(r.standardRT), numeric(r.matchedRT), numeric(r.area), numeric(r.concentration), unit, status(r, en, params), JSON.stringify(params)]);
-    downloadCsv('hplc-' + analysisType, [['Sample', 'Factor', 'Treatment', 'Replicate', 'Compound', 'Standard RT (min)', 'Matched RT (min)', 'Peak area', 'Concentration', 'Unit', 'QC', 'Calculation parameters'], ...rows]);
+    const fileName = 'hplc-' + analysisType + (params.method === 'desulfo-is' ? '-desulfo-is' : '');
+    downloadCsv(fileName, [['Sample', 'Factor', 'Treatment', 'Replicate', 'Compound', 'Standard RT (min)', 'Matched RT (min)', 'Peak area', 'Concentration', 'Unit', 'QC', 'Calculation parameters'], ...rows]);
   }
   return <section className="ra-panel"><div className="ra-panel-head"><div>
     <h2>{en ? 'Peak results' : '피크별 결과'}</h2><p>{results.length}{en ? ' rows' : '개 행'} · {unit}</p></div>

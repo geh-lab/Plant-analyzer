@@ -2,238 +2,210 @@ export const HPLC_PROTOCOLS = {
   phenol: {
     group: "general",
     ko: {
+      sources: [
+        {
+          "name": "Gonçalves et al. (2019) · HPLC–DAD",
+          "url": "https://doi.org/10.1007/s42452-019-0680-4",
+          "scope": "체리에서 검증한 화합물별 검출 파장과 면적 검량선. 이 목록 전체를 검증한 문헌은 아닙니다."
+        }
+      ],
+      archiveNotes: [
+        "원본 표기 “4-Hydroxy-3-benzoic acid”의 3번 위치 치환기는 명시되지 않았습니다. 표준품 라벨을 확인한 후 해당 피크를 해석하세요."
+      ],
       title: "페놀 화합물",
       subtitle: "Phenolic compounds",
       badge: "DAD/UV",
-      overview:
-        "개별 페놀산·플라보노이드의 피크 면적을 물질별 표준곡선으로 환산합니다.",
-      matrix: "건조 식물 분말. 문헌 검증은 체리 과실 추출물 기준입니다.",
+      overview: "식물 추출물 내 주요 phenolic acids와 flavonoids를 HPLC 피크 면적과 표준곡선으로 정량합니다.",
+      matrix: "건조 분말 또는 동결건조 분말",
       compounds: [
-        "Arbutin",
-        "Gallic acid",
-        "Catechin hydrate",
-        "4-Hydroxybenzoic acid",
-        "Chlorogenic acid",
-        "Caffeic acid",
-        "(-)-Epicatechin",
-        "p-Coumaric acid",
-        "trans-Ferulic acid",
-        "Benzoic acid",
-        "Rutin",
-        "trans-Cinnamic acid",
-        "Quercetin",
-        "Kaempferol",
+        "Arbutin", "Gallic acid", "Catechin hydrate", "4-Hydroxybenzoic acid",
+        "Chlorogenic acid", "Caffeic acid", "(-)-Epicatechin", "4-Hydroxy-3-benzoic acid",
+        "p-Coumaric acid", "trans-Ferulic acid", "Benzoic acid", "Rutin",
+        "trans-Cinnamic acid", "Quercetin", "Kaempferol"
       ],
       samplePrep: [
-        "건조질량과 최종 추출액 부피를 기록하세요. 건조 분말로 옮겨 적용할 때는 용매 조성, 추출 회수율과 매트릭스 간섭을 확인해야 합니다.",
+        "시료는 동결건조 또는 저온 열풍건조 후 균질하게 분쇄하고, 흡습을 피해서 보관합니다.",
+        "분말 시료 0.1 g에 80% MeOH 또는 90% MeOH 10 mL를 넣고 vortex합니다.",
+        "초음파 추출 30~60분 후 15,000 rpm, 4℃, 10분 원심분리합니다.",
+        "상층액을 0.22 또는 0.45 μm PTFE/PVDF membrane filter로 여과 후 HPLC vial에 옮깁니다."
       ],
       chromatographic: [
-        "체리 분석법의 C18-DAD 검출 파장은 gallic acid·epicatechin 280 nm, chlorogenic acid·p-coumaric acid 320 nm, rutin·quercetin 360 nm입니다.",
-        "다른 표적은 자체 표준품의 흡수 스펙트럼과 분리도를 확인한 채널에서 분석하세요.",
+        "Column: C18 reverse-phase column, 4.6 × 250 mm, 5 μm 또는 동등품",
+        "Mobile phase: A = water + 0.1% formic acid, B = acetonitrile 또는 methanol",
+        "Flow rate: 0.8~1.0 mL/min, injection volume: 10~20 μL, column temperature: 30℃ 권장",
+        "Detection: 280 nm 중심, hydroxycinnamic acid류는 320~330 nm 보조 확인 가능"
       ],
       calculation: [
-        "화합물마다 해당 인증 표준품의 검량선 Area = a × C + b를 사용합니다. C의 단위는 µg/mL입니다.",
-        "측정 피크의 C = (Area − b)/a입니다. 원 추출액 부피 V(mL), 주입 용액까지의 총 희석 배수 DF, 건조질량 m(g)을 사용하면 함량(mg/g DW) = C × V × DF / (1000 × m)입니다.",
-        "검량 범위와 정량한계는 표준품 및 매트릭스 검증값으로 확인하세요. 절편보다 작은 면적은 정량값을 표시하지 않습니다.",
+        "각 표준품으로 Area = a × C + b 표준곡선을 작성합니다.",
+        "C(μg/mL) = (Area − b) / a",
+        "Content(mg/g DW) = C × 추출부피(mL) × DF / 시료무게(g) / 1000"
       ],
       storage: [
-        "표준품은 인증서의 온도·유효기간을 따르고, 분석용 추출액은 해당 매트릭스에서 확인한 안정 시간 안에 측정하세요.",
+        "건조 분말은 밀봉·차광·방습 조건에서 −20℃ 또는 4℃ 단기 보관합니다.",
+        "MeOH 추출액은 amber vial에서 4℃ 보관하고 가능하면 24~48시간 내 분석합니다.",
+        "표준용액은 갈색 vial에 소분하여 −20℃ 보관하고 반복 동결융해를 피합니다."
       ],
       notes: [
-        "머무름 시간만으로 동정하기 어려운 피크는 개별 표준품의 스펙트럼 또는 첨가 시험을 확인하세요.",
-      ],
-      sources: [
-        {
-          name: "Gonçalves et al. (2019) · HPLC–DAD",
-          url: "https://doi.org/10.1007/s42452-019-0680-4",
-          scope:
-            "체리에서 검증한 화합물별 검출 파장과 면적 검량선. 이 목록 전체를 검증한 문헌은 아닙니다.",
-        },
-      ],
-      archiveNotes: [
-        "기존 프로젝트는 건조 시료 0.1 g에 메탄올 수용액 10 mL를 사용하는 실험실 예시를 제시했습니다. 체리 문헌과 매트릭스·추출 조건이 다릅니다.",
-      ],
+        "피크 동정은 RT만으로 확정하지 말고 표준품 spiking 또는 PDA spectrum을 함께 확인하는 것이 안전합니다.",
+        "표준곡선 절편 b가 0이어도 계산 가능해야 하며, a는 반드시 양수여야 합니다."
+      ]
     },
     en: {
+      sources: [
+        {
+          "name": "Gonçalves et al. (2019) · HPLC–DAD",
+          "url": "https://doi.org/10.1007/s42452-019-0680-4",
+          "scope": "Compound-specific detection wavelengths and area calibration in sweet cherries. Its validation covers a subset of this list."
+        }
+      ],
+      archiveNotes: [
+        "The original label “4-Hydroxy-3-benzoic acid” does not specify a substituent at position 3. Check the reference standard identity when interpreting this peak."
+      ],
       title: "Phenolic Compounds",
       subtitle: "Phenolic compounds",
       badge: "DAD/UV",
-      overview:
-        "Quantify individual phenolic acids and flavonoids against compound-specific calibration curves.",
-      matrix:
-        "Dry plant powder. The cited validation used sweet cherry extracts.",
+      overview: "Quantifies major phenolic acids and flavonoids in plant extracts using HPLC peak areas and calibration curves.",
+      matrix: "Dry or freeze-dried plant powder",
       compounds: [
-        "Arbutin",
-        "Gallic acid",
-        "Catechin hydrate",
-        "4-Hydroxybenzoic acid",
-        "Chlorogenic acid",
-        "Caffeic acid",
-        "(-)-Epicatechin",
-        "p-Coumaric acid",
-        "trans-Ferulic acid",
-        "Benzoic acid",
-        "Rutin",
-        "trans-Cinnamic acid",
-        "Quercetin",
-        "Kaempferol",
+        "Arbutin", "Gallic acid", "Catechin hydrate", "4-Hydroxybenzoic acid",
+        "Chlorogenic acid", "Caffeic acid", "(-)-Epicatechin", "4-Hydroxy-3-benzoic acid",
+        "p-Coumaric acid", "trans-Ferulic acid", "Benzoic acid", "Rutin",
+        "trans-Cinnamic acid", "Quercetin", "Kaempferol"
       ],
       samplePrep: [
-        "Record dry mass and final extract volume. Verify solvent composition, recovery and matrix interference when transferring the cherry method to dry powder.",
+        "Dry or freeze-dry the plant material, grind it uniformly, and keep it protected from moisture.",
+        "Add 10 mL of 80% or 90% MeOH to 0.1 g of powder and vortex.",
+        "Sonicate for 30–60 min, then centrifuge at 15,000 rpm, 4℃, for 10 min.",
+        "Filter the supernatant through a 0.22 or 0.45 μm PTFE/PVDF membrane into an HPLC vial."
       ],
       chromatographic: [
-        "In the cherry C18-DAD method, gallic acid and epicatechin used 280 nm, chlorogenic and p-coumaric acids 320 nm, and rutin and quercetin 360 nm.",
-        "Choose the detector channel for each additional analyte from its own standard spectrum and verify separation.",
+        "Column: C18 reversed-phase column, 4.6 × 250 mm, 5 μm or equivalent",
+        "Mobile phase: A = water + 0.1% formic acid, B = acetonitrile or methanol",
+        "Flow rate: 0.8–1.0 mL/min; injection volume: 10–20 μL; column temperature: around 30℃",
+        "Detection: mainly 280 nm; hydroxycinnamic acids can also be checked at 320–330 nm"
       ],
       calculation: [
-        "Use a separate certified reference standard for each compound. Fit Area = a × C + b with C in µg/mL.",
-        "C = (Area − b)/a. Using the original extract volume V (mL), cumulative dilution to the injected vial DF and dry mass m (g), content (mg/g DW) = C × V × DF / (1000 × m).",
-        "Compare with the laboratory calibration range and LOQ. Areas below the intercept yield no reportable concentration.",
+        "Prepare a calibration curve for each standard: Area = a × C + b.",
+        "C(μg/mL) = (Area − b) / a",
+        "Content(mg/g DW) = C × extraction volume(mL) × DF / sample weight(g) / 1000"
       ],
       storage: [
-        "Follow certified standard storage conditions and expiry. Use the extract within its demonstrated stability period for the sample matrix.",
+        "Store dried powder sealed, protected from light and moisture, at −20℃ or short-term at 4℃.",
+        "Keep MeOH extracts in amber vials at 4℃ and analyze within 24–48 h when possible.",
+        "Aliquot standards in amber vials at −20℃ and avoid repeated freeze-thaw cycles."
       ],
       notes: [
-        "Confirm uncertain assignments with the individual standard spectrum or a spike experiment.",
-      ],
-      sources: [
-        {
-          name: "Gonçalves et al. (2019) · HPLC–DAD",
-          url: "https://doi.org/10.1007/s42452-019-0680-4",
-          scope:
-            "Compound-specific detection wavelengths and area calibration in sweet cherries. Its validation covers a subset of this list.",
-        },
-      ],
-      archiveNotes: [
-        "The earlier lab worksheet used 10 mL of aqueous methanol per 0.1 g of dry sample. Its matrix and extraction differ from the published cherry method.",
-      ],
-    },
+        "Do not identify peaks by RT alone; confirm using standard spiking or PDA spectra when possible.",
+        "The intercept b may be zero; the slope a must be positive."
+      ]
+    }
   },
   glucosinolate: {
     group: "general",
     ko: {
+      sources: [
+        {
+          "name": "ISO 9167:2019 · scope",
+          "url": "https://www.iso.org/standard/72207.html",
+          "scope": "공개 적용 범위. 유채·유채박 검증 및 다른 식물에서 기동정된 규격 수록 성분에 대한 제한."
+        },
+        {
+          "name": "Commission Regulation (EEC) 1864/90 · Annex VIII §§4.5, 7",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A31990R1864",
+          "scope": "유채 종자 내부표준법의 면적비, 첨가량, 건조질량 보정 원리."
+        },
+        {
+          "name": "Grosser & van Dam (2017) · Table 3",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5409297/",
+          "scope": "탈황 유도체의 229 nm 상대 보정계수. 이 논문의 정량 절차는 외부 sinigrin 표준곡선을 사용합니다."
+        }
+      ],
+      archiveNotes: [
+        "원본은 상수 0.5에 사용한 표준물질·단위를 명시하지 않습니다. 실험 기록에서 해당 조건을 확인하세요."
+      ],
       title: "글루코시놀레이트",
       subtitle: "Glucosinolates",
       badge: "HPLC-UV",
-      overview:
-        "탈황 유도체의 UV 피크를 내부표준과 비교해 원래 글루코시놀레이트의 몰 함량을 계산합니다.",
-      matrix: "건조질량을 확인한 십자화과 식물 시료",
+      overview: "십자화과 시료의 desulfo-glucosinolate 또는 총 glucosinolate 계열 피크를 정량합니다.",
+      matrix: "동결건조 또는 열풍건조 분말",
       compounds: [
-        "Progoitrin",
-        "Sinigrin",
-        "Glucoalyssin",
-        "Gluconapoleiferin",
-        "Gluconapin",
-        "4-Hydroxyglucobrassicin",
-        "Glucobrassicanapin",
-        "Glucoerucin",
-        "Glucobrassicin",
-        "4-Methoxyglucobrassicin",
-        "Gluconasturtiin",
-        "Neoglucobrassicin",
+        "Progoitrin", "Sinigrin", "Glucoalyssin", "Gluconapoleiferin",
+        "Gluconapin", "4-Hydroxyglucobrassicin", "Glucobrassicanapin", "Glucoerucin",
+        "Glucobrassicin", "4-Methoxyglucobrassicin", "Gluconasturtiin", "Neoglucobrassicin"
       ],
       samplePrep: [
-        "미로시나아제에 의한 분해를 억제하는 조건으로 시료를 추출합니다. 시료에 원래 없거나 공시험으로 보정한 내부표준을 정량 첨가하여 처음부터 시료와 함께 처리하세요.",
-        "음이온 교환 컬럼에서 포집한 글루코시놀레이트에 설파타아제를 적용합니다. 이 계산에는 탈황된 분석물과 탈황된 내부표준의 피크를 사용합니다.",
+        "시료는 건조 후 곱게 분쇄하고 myrosinase 활성을 줄이기 위해 추출 전까지 냉동·건조 상태로 보관합니다.",
+        "분말 시료를 70% MeOH로 고온 추출하여 내인성 myrosinase를 불활성화합니다.",
+        "원심분리 후 상층액을 정제 컬럼에 통과시키고 필요 시 sulfatase 처리 후 여과합니다."
       ],
       chromatographic: [
-        "탈황 유도체를 역상 C18에서 분리하고 229 nm에서 검출합니다. 머무름 시간, UV 스펙트럼과 표준품으로 피크를 확인하고 혼재 피크는 제외하세요.",
+        "Column: C18 reverse-phase column",
+        "Mobile phase: water/acetonitrile gradient",
+        "Detection: 229 nm 중심",
+        "각 glucosinolate는 표준품 또는 response factor로 보정합니다."
       ],
       calculation: [
-        "함량(µmol/g DW) = (분석물 면적 / 동일 크로마토그램의 내부표준 면적) × 첨가한 내부표준량(µmol) × (분석물 보정계수 / 내부표준 보정계수) / 추출한 건조질량(g).",
-        "완전 탈황을 전제로 원물질 1 mol과 탈황 유도체 1 mol이 대응합니다. 원물질과 유도체는 분자량이 다르므로 피크 면적 또는 질량을 서로 직접 대입하지 않습니다.",
+        "표준품 또는 response factor 기반 계산식을 사용합니다.",
+        "이 계산기의 원본 식: 함량(µmol/g) = (시료 피크 면적 / 표준 피크 면적) × 0.5 / 분자량 × 1000 / 건조 시료 질량(g) × 환산계수."
       ],
       storage: [
-        "표준품은 인증서의 온도·유효기간을 따르고, 분석용 추출액은 해당 매트릭스에서 확인한 안정 시간 안에 측정하세요.",
+        "건조 분말은 −20℃, 방습 조건에서 보관합니다.",
+        "추출액은 4℃ 차광 보관하고 장기 보관은 피합니다."
       ],
-      notes: [
-        "ISO 계열 내부표준 면적비와 외부 sinigrin 검량선은 서로 다른 계산법입니다. 이 화면은 내부표준법을 사용합니다. 시료별 첨가량과 표준 피크 면적이 필요합니다.",
-      ],
-      sources: [
-        {
-          name: "ISO 9167:2019 · scope",
-          url: "https://www.iso.org/standard/72207.html",
-          scope:
-            "공개 적용 범위. 유채·유채박 검증 및 다른 식물에서 기동정된 규격 수록 성분에 대한 제한.",
-        },
-        {
-          name: "Commission Regulation (EEC) 1864/90 · Annex VIII §§4.5, 7",
-          url: "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A31990R1864",
-          scope: "유채 종자 내부표준법의 면적비, 첨가량, 건조질량 보정 원리.",
-        },
-        {
-          name: "Grosser & van Dam (2017) · Table 3",
-          url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5409297/",
-          scope:
-            "탈황 유도체의 229 nm 상대 보정계수. 이 논문의 정량 절차는 외부 sinigrin 표준곡선을 사용합니다.",
-        },
-      ],
-      archiveNotes: [
-        "기존 계산기의 고정값 0.5와 공통 분자량·피크 면적만으로는 시료별 첨가량과 각 물질의 보정계수를 확인할 수 없습니다. 기존 피크를 유지하고 새 계산 조건을 입력할 수 있습니다.",
-      ],
+      notes: ["myrosinase 불활성화가 늦으면 glucosinolate가 분해될 수 있습니다."]
     },
     en: {
+      sources: [
+        {
+          "name": "ISO 9167:2019 · scope",
+          "url": "https://www.iso.org/standard/72207.html",
+          "scope": "Public scope. Tested on rapeseed and rapeseed meals. Other matrices require previously identified glucosinolates covered by the standard."
+        },
+        {
+          "name": "Commission Regulation (EEC) 1864/90 · Annex VIII §§4.5, 7",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A31990R1864",
+          "scope": "Historical rapeseed internal-standard procedure, spike amount, peak-area ratio and dry-mass correction."
+        },
+        {
+          "name": "Grosser & van Dam (2017) · Table 3",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5409297/",
+          "scope": "229 nm correction factors of desulfo forms. The paper itself uses an external sinigrin calibration."
+        }
+      ],
+      archiveNotes: [
+        "The original does not specify the identity or units of the standard underlying 0.5. Check the laboratory record."
+      ],
       title: "Glucosinolates",
       subtitle: "Glucosinolates",
       badge: "HPLC-UV",
-      overview:
-        "Compare desulfated analyte peaks with an internal standard to report the molar content of parent glucosinolates.",
-      matrix: "Brassicaceae sample of known dry mass",
+      overview: "Quantifies desulfo-glucosinolates or total glucosinolate peaks in Brassicaceae samples.",
+      matrix: "Freeze-dried or oven-dried powder",
       compounds: [
-        "Progoitrin",
-        "Sinigrin",
-        "Glucoalyssin",
-        "Gluconapoleiferin",
-        "Gluconapin",
-        "4-Hydroxyglucobrassicin",
-        "Glucobrassicanapin",
-        "Glucoerucin",
-        "Glucobrassicin",
-        "4-Methoxyglucobrassicin",
-        "Gluconasturtiin",
-        "Neoglucobrassicin",
+        "Progoitrin", "Sinigrin", "Glucoalyssin", "Gluconapoleiferin",
+        "Gluconapin", "4-Hydroxyglucobrassicin", "Glucobrassicanapin", "Glucoerucin",
+        "Glucobrassicin", "4-Methoxyglucobrassicin", "Gluconasturtiin", "Neoglucobrassicin"
       ],
       samplePrep: [
-        "Use extraction conditions that suppress myrosinase. Add a known amount of an internal standard absent from the sample or corrected for its native contribution, and carry it through preparation.",
-        "Capture glucosinolates by anion exchange and desulfate with sulfatase. This calculator uses the desulfated analyte and desulfated internal-standard peaks.",
+        "Dry and grind the sample; keep it frozen and dry until extraction to minimize myrosinase activity.",
+        "Extract powder with hot 70% MeOH to inactivate endogenous myrosinase.",
+        "Centrifuge, purify the supernatant on a column, apply sulfatase if required, and filter before HPLC."
       ],
       chromatographic: [
-        "Separate desulfated analytes on reversed-phase C18 and measure at 229 nm. Confirm assignments against standards, retention times and UV spectra, excluding unresolved peaks.",
+        "Column: C18 reversed-phase column",
+        "Mobile phase: water/acetonitrile gradient",
+        "Detection: mainly 229 nm",
+        "Correct individual glucosinolates using standards or response factors."
       ],
       calculation: [
-        "Content (µmol/g DW) = (analyte area / IS area in the same chromatogram) × IS added (µmol) × (analyte correction factor / IS correction factor) / extracted dry mass (g).",
-        "Complete desulfation yields one mole of derivative per mole of parent. Parent and derivative have different molecular masses. Use the amount of the actual standard added, including its certified salt or hydrate form.",
+        "Use standard-based or response-factor-based equations.",
+        "Original worksheet: content (µmol/g) = (sample peak area / standard peak area) × 0.5 / molecular weight × 1000 / dry sample mass (g) × conversion factor."
       ],
       storage: [
-        "Follow certified standard storage conditions and expiry. Use the extract within its demonstrated stability period for the sample matrix.",
+        "Store dry powder at −20℃ under moisture-proof conditions.",
+        "Keep extracts protected from light at 4℃ and avoid long storage."
       ],
-      notes: [
-        "This worksheet uses the internal-standard ratio approach. An external sinigrin calibration is a separate procedure. Supply the spike amount and measured standard peak for each sample.",
-      ],
-      sources: [
-        {
-          name: "ISO 9167:2019 · scope",
-          url: "https://www.iso.org/standard/72207.html",
-          scope:
-            "Public scope. Tested on rapeseed and rapeseed meals. Other matrices require previously identified glucosinolates covered by the standard.",
-        },
-        {
-          name: "Commission Regulation (EEC) 1864/90 · Annex VIII §§4.5, 7",
-          url: "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A31990R1864",
-          scope:
-            "Historical rapeseed internal-standard procedure, spike amount, peak-area ratio and dry-mass correction.",
-        },
-        {
-          name: "Grosser & van Dam (2017) · Table 3",
-          url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5409297/",
-          scope:
-            "229 nm correction factors of desulfo forms. The paper itself uses an external sinigrin calibration.",
-        },
-      ],
-      archiveNotes: [
-        "The old fixed 0.5 and shared molecular weight/area do not identify each sample’s added standard amount or each analyte’s factor. Saved peaks remain available for recalculation.",
-      ],
-    },
+      notes: ["Delayed myrosinase inactivation can degrade glucosinolates."]
+    }
   },
   lamiaceae_markers: {
     group: "new",
@@ -384,90 +356,100 @@ export const HPLC_PROTOCOLS = {
   cannabinoid: {
     group: "new",
     ko: {
+      sources: [
+        {
+          "name": "Václavík et al. (2019) · AOAC 2018.11",
+          "url": "https://doi.org/10.1093/jaoac/102.6.1822",
+          "scope": "LC–DAD 정량법의 매트릭스·성분별 검증 범위."
+        },
+        {
+          "name": "Václavík et al. (2020) · dry-weight modification",
+          "url": "https://cdnmedia.eurofins.com/eurofins-us/media/1713016/modification-of-aoac-official-methods-201811-for-quantification-of-cannabinoids-in-plant-materials-concentrates-and-oils.pdf",
+          "scope": "건조질량 환산에 사용한 별도 분취와 수분 측정."
+        }
+      ],
       title: "대마 성분",
       subtitle: "Cannabinoid profiling",
       badge: "HPLC-DAD/LC-MS",
-      overview:
-        "건조 식물 시료의 산성형과 중성형 칸나비노이드를 개별 피크로 정량합니다.",
+      overview: "허가된 시료에서 cannabinoids를 추출하여 CBD/CBDA/THC/THCA 등 주요 성분을 HPLC-DAD 또는 LC-MS 조건으로 정량합니다.",
       matrix: "허가된 Cannabis/Hemp 건조 분말",
       compounds: ["CBDA", "CBD", "THCA", "Δ9-THC", "CBN", "CBG", "CBC"],
       samplePrep: [
-        "분쇄한 대표 시료의 추출량과 희석 배수를 기록하고, 건조질량은 검증한 수분 측정 절차로 확인합니다. 산성형이 탈탄산되지 않도록 분석 시료와 건조질량 측정용 분취 시료를 구분하세요.",
+        "법적 취급 권한이 있는 시료만 사용하고, 건조 시료를 균일하게 분쇄합니다.",
+        "분말 시료 0.05~0.1 g에 MeOH 또는 MeOH:acetonitrile 혼합용매 10 mL를 넣고 vortex합니다.",
+        "초음파 추출 15~30분 후 원심분리하고 상층액을 필요 농도로 희석합니다.",
+        "0.22 또는 0.45 μm PTFE membrane filter로 여과하여 amber HPLC vial에 옮깁니다."
       ],
       chromatographic: [
-        "AOAC 2018.11 단일 실험실 검증은 건조 Cannabis 등에서 12종을 LC–DAD로 정량했으며, 질량분석 검출기를 동정 확인에 사용했습니다. 해당 장비·컬럼에 검증한 분리조건과 화합물별 검량 범위를 적용하세요.",
+        "Column: C18 column 또는 UHPLC C18, 예: 100 × 2.1 mm, 1.7~3 μm",
+        "Mobile phase: A = water + 0.1% formic acid, B = acetonitrile + 0.1% formic acid",
+        "Gradient: B를 약 60%에서 시작해 90~95%까지 증가시켜 중성/산성 cannabinoids를 분리합니다.",
+        "Flow rate: 0.3~0.5 mL/min(UHPLC) 또는 1.0 mL/min(HPLC), column temperature: 35~40℃",
+        "Detection: DAD 220 nm 중심, MS 사용 시 표준품 기반 ion transition/accurate mass 확인"
       ],
       calculation: [
-        "화합물마다 해당 인증 표준품의 검량선 Area = a × C + b를 사용합니다. C의 단위는 µg/mL입니다.",
-        "측정 피크의 C = (Area − b)/a입니다. 원 추출액 부피 V(mL), 주입 용액까지의 총 희석 배수 DF, 건조질량 m(g)을 사용하면 함량(mg/g DW) = C × V × DF / (1000 × m)입니다.",
-        "검량 범위와 정량한계는 표준품 및 매트릭스 검증값으로 확인하세요. 절편보다 작은 면적은 정량값을 표시하지 않습니다.",
+        "각 cannabinoid 표준품으로 Area = a × C + b 표준곡선을 작성합니다.",
+        "C(μg/mL) = (Area − b) / a",
+        "Content(mg/g DW) = C × 추출부피(mL) × DF / 시료무게(g) / 1000"
       ],
       storage: [
-        "표준품은 인증서의 온도·유효기간을 따르고, 분석용 추출액은 해당 매트릭스에서 확인한 안정 시간 안에 측정하세요.",
+        "시료와 추출액은 법적 보관 규정을 따르고, 차광·밀봉 상태로 4℃ 단기 또는 −20℃ 장기 보관합니다.",
+        "산성 cannabinoid(CBDA, THCA)는 열과 장시간 노출에서 decarboxylation될 수 있으므로 고온 건조/장시간 방치를 피합니다.",
+        "표준용액은 amber vial에 소분하여 −20℃ 보관하고 반복 동결융해를 피합니다."
       ],
       notes: [
-        "현재 결과표는 각 성분의 mg/g DW를 별도로 표시합니다. THCA와 Δ9-THC, CBDA와 CBD의 피크를 각각 확인하세요.",
-      ],
-      sources: [
-        {
-          name: "Václavík et al. (2019) · AOAC 2018.11",
-          url: "https://doi.org/10.1093/jaoac/102.6.1822",
-          scope: "LC–DAD 정량법의 매트릭스·성분별 검증 범위.",
-        },
-        {
-          name: "Václavík et al. (2020) · dry-weight modification",
-          url: "https://cdnmedia.eurofins.com/eurofins-us/media/1713016/modification-of-aoac-official-methods-201811-for-quantification-of-cannabinoids-in-plant-materials-concentrates-and-oils.pdf",
-          scope: "건조질량 환산에 사용한 별도 분취와 수분 측정.",
-        },
-      ],
-      archiveNotes: [
-        "기존 프로젝트의 C18·220 nm 설정은 장비별 실험실 예시입니다. 인용 논문이 이 프로젝트의 컬럼, 구배와 모든 보관 조건을 검증한 것은 아닙니다.",
-      ],
+        "이 항목은 허가된 연구·품질관리 목적의 정량 분석용입니다. 규제물질 취급과 폐기는 반드시 기관 및 지역 법규를 따르세요.",
+        "중성형과 산성형을 분리해서 보고하고, 총 THC/CBD 환산은 실험실 보고 기준에 맞춰 별도로 계산하세요."
+      ]
     },
     en: {
+      sources: [
+        {
+          "name": "Václavík et al. (2019) · AOAC 2018.11",
+          "url": "https://doi.org/10.1093/jaoac/102.6.1822",
+          "scope": "Single-laboratory LC–DAD validation and analyte/matrix scope."
+        },
+        {
+          "name": "Václavík et al. (2020) · dry-weight modification",
+          "url": "https://cdnmedia.eurofins.com/eurofins-us/media/1713016/modification-of-aoac-official-methods-201811-for-quantification-of-cannabinoids-in-plant-materials-concentrates-and-oils.pdf",
+          "scope": "Modification for moisture determination and dry-weight reporting."
+        }
+      ],
       title: "Cannabinoid Profiling",
       subtitle: "Cannabinoid profiling",
       badge: "HPLC-DAD/LC-MS",
-      overview:
-        "Quantify acidic and neutral cannabinoids individually in dry plant material.",
+      overview: "Quantifies major cannabinoids such as CBD, CBDA, THC, and THCA in authorized cannabis/hemp samples by HPLC-DAD or LC-MS.",
       matrix: "Authorized dried Cannabis/Hemp powder",
       compounds: ["CBDA", "CBD", "THCA", "Δ9-THC", "CBN", "CBG", "CBC"],
       samplePrep: [
-        "Record the representative ground sample, extract volume and dilution. Determine dry mass with a validated moisture procedure on a separate portion to preserve acidic analytes in the analytical aliquot.",
+        "Use only legally authorized material and grind the dried sample uniformly.",
+        "Add 10 mL MeOH or MeOH:acetonitrile solvent to 0.05–0.1 g powder and vortex.",
+        "Sonicate for 15–30 min, centrifuge, and dilute the supernatant as needed.",
+        "Filter through a 0.22 or 0.45 μm PTFE membrane into an amber HPLC vial."
       ],
       chromatographic: [
-        "The single-laboratory validation for AOAC 2018.11 quantified 12 cannabinoids by LC–DAD and used MS for additional identity confirmation. Use separation settings and calibration ranges verified on your own column and system.",
+        "Column: C18 or UHPLC C18, e.g., 100 × 2.1 mm, 1.7–3 μm",
+        "Mobile phase: A = water + 0.1% formic acid, B = acetonitrile + 0.1% formic acid",
+        "Gradient: increase B from about 60% to 90–95% to separate acidic and neutral cannabinoids.",
+        "Flow rate: 0.3–0.5 mL/min for UHPLC or 1.0 mL/min for HPLC; column temperature: 35–40℃",
+        "Detection: DAD around 220 nm; for MS, confirm transitions or accurate masses using standards"
       ],
       calculation: [
-        "Use a separate certified reference standard for each compound. Fit Area = a × C + b with C in µg/mL.",
-        "C = (Area − b)/a. Using the original extract volume V (mL), cumulative dilution to the injected vial DF and dry mass m (g), content (mg/g DW) = C × V × DF / (1000 × m).",
-        "Compare with the laboratory calibration range and LOQ. Areas below the intercept yield no reportable concentration.",
+        "Prepare a calibration curve for each cannabinoid standard: Area = a × C + b.",
+        "C(μg/mL) = (Area − b) / a",
+        "Content(mg/g DW) = C × extraction volume(mL) × DF / sample weight(g) / 1000"
       ],
       storage: [
-        "Follow certified standard storage conditions and expiry. Use the extract within its demonstrated stability period for the sample matrix.",
+        "Follow all legal storage rules; keep samples and extracts sealed and protected from light at 4℃ short-term or −20℃ long-term.",
+        "Acidic cannabinoids such as CBDA and THCA may decarboxylate with heat or long exposure; avoid high-temperature drying and extended standing.",
+        "Aliquot standards in amber vials at −20℃ and avoid repeated freeze-thaw cycles."
       ],
       notes: [
-        "Results are reported separately as mg/g DW per analyte. Resolve THCA from Δ9-THC and CBDA from CBD and verify their identities.",
-      ],
-      sources: [
-        {
-          name: "Václavík et al. (2019) · AOAC 2018.11",
-          url: "https://doi.org/10.1093/jaoac/102.6.1822",
-          scope:
-            "Single-laboratory LC–DAD validation and analyte/matrix scope.",
-        },
-        {
-          name: "Václavík et al. (2020) · dry-weight modification",
-          url: "https://cdnmedia.eurofins.com/eurofins-us/media/1713016/modification-of-aoac-official-methods-201811-for-quantification-of-cannabinoids-in-plant-materials-concentrates-and-oils.pdf",
-          scope:
-            "Modification for moisture determination and dry-weight reporting.",
-        },
-      ],
-      archiveNotes: [
-        "The archived C18, 220 nm setup was a lab example. The cited study has a defined scope and does not establish performance for the earlier instrument, gradient or storage conditions.",
-      ],
-    },
-  },
+        "This entry is for authorized research and quality-control analysis only. Handling and disposal must follow institutional and local regulations.",
+        "Report neutral and acidic forms separately; total THC/CBD conversions should be calculated according to your laboratory reporting standard."
+      ]
+    }
+  }
 };
 
 const LEGACY_ALIASES = {

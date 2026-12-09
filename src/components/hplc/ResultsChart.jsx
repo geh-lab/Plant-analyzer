@@ -7,7 +7,7 @@ import { exampleHplc } from '@/components/results/exampleReadings';
 import { hplcUnit } from '@/utils/resultCalculations';
 import { hplcMatrix, treatmentLabel } from '@/utils/comparisonMatrix';
 
-export default function ResultsChart({ results, analysisType, assayTitle, lang = 'ko' }) {
+export default function ResultsChart({ results, analysisType, assayTitle, archived = false, lang = 'ko' }) {
   const en = lang === 'en';
   const [compoundChoice, setCompound] = useState('');
   const [factorChoice, setFactor] = useState('');
@@ -24,7 +24,7 @@ export default function ResultsChart({ results, analysisType, assayTitle, lang =
   const compounds = [...preferred.filter(name => available.includes(name)), ...available.filter(name => !preferred.includes(name))];
   const compound = compounds.includes(compoundChoice) ? compoundChoice : compounds[0] || '';
   const unit = hplcUnit(analysisType);
-  const filePrefix = (previewing ? 'example-' : '') + 'hplc-' + analysisType;
+  const filePrefix = (previewing ? 'example-' : '') + 'hplc-' + analysisType + (archived ? '-desulfo-is' : '');
   return <section className="ra-panel">
     <div className="ra-panel-head"><div><h2>{en ? 'Concentration by compound' : '화합물별 농도 비교'}</h2>
       <p>{en ? 'Compare concentrations across compounds, factors and treatments.' : '화합물별 농도와 처리구 간 차이를 비교하세요.'}</p></div></div>

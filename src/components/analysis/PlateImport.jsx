@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronDown, Download, FileSpreadsheet } 
 import StudioSelect from '@/components/StudioSelect';
 import ResultActions from '@/components/results/ResultActions';
 import { getProtocols } from '@/data/absorbanceProtocols';
-import { buildPlatePreview, buildPlateSamples, identifyPlateAssays } from '@/utils/plateImport';
+import { buildPlatePreview, buildPlateSamples, identifyPlateAssays, standardUnitChoices } from '@/utils/plateImport';
 import { analyzeSample, absorbanceMetrics, resultIssue } from '@/utils/resultCalculations';
 import { displayNumber as fmt, downloadCsv } from '@/utils/resultData';
 
@@ -69,7 +69,7 @@ function SheetPreview({ sheet, fileName, analysisType, lang, params = {}, onSamp
   const [actionMessage,setActionMessage] = useState(null);
   const committing = useRef(false);
 
-  const preview = useMemo(() => buildPlatePreview(sheet,analysisType,{...settings,roles}),[sheet,analysisType,settings,roles]);
+  const preview = useMemo(() => buildPlatePreview(sheet,analysisType,{...settings,roles,sodWavelength:params.sod?.wavelength}),[sheet,analysisType,settings,roles,params.sod?.wavelength]);
   const curve = preview.calibration?.curve;
   const fileCurveSelected = Boolean(curve && useFileCurve);
   const staged = useMemo(() => {
@@ -92,7 +92,7 @@ function SheetPreview({ sheet, fileName, analysisType, lang, params = {}, onSamp
   const outsideRange = [...selected].filter(well => computed.get(well)?.issue === 'outside_plate_curve').length;
   const hasStandards = rows.some(r=>r.role==='standard' && Number.isFinite(sheet.layout[r.well]?.concentration));
   const firstResult = computed.values().next().value;
-  const metrics = firstResult ? absorbanceMetrics(analysisType,firstResult.unit,lang) : [];
+  const metrics = firstResult ? absorbanceMetrics(analysisType,firstResult.unit,lang,firstResult.calculation_method) : [];
   const fields = preview.fields || [];
   const matchingAssays = useMemo(() => preview.compatible ? [] : identifyPlateAssays(sheet).filter(type => type !== analysisType),[sheet,preview.compatible,analysisType]);
   const sizes = preview.timeRange || [];
@@ -111,7 +111,7 @@ function SheetPreview({ sheet, fileName, analysisType, lang, params = {}, onSamp
   const shown = showAll ? visible : visible.slice(shownPage*PAGE_SIZE,(shownPage+1)*PAGE_SIZE);
 
   function updateSettings(key,value) {
-    setSettings(prev => ({...prev,...(key==='signal'?{repeat:1}:{}),[key]:value}));
+    setSettings(prev => ({...prev,...(key==='signal'?{repeat:1}:{}),...(['signal','repeat'].includes(key)?{standardUnit:''}:{}),[key]:value}));
     setUseCalibration(false);
     setActionMessage(null);
   }
@@ -185,10 +185,16 @@ function SheetPreview({ sheet, fileName, analysisType, lang, params = {}, onSamp
     {invalidWindow && <p className="plate-error" role="alert">{t('측정 시간 범위 안에서 시작보다 늦은 종료 시점을 입력하세요.','Choose an end after the start, within the measured time range.')}</p>}
     {preview.needsWavelengthConsent && <label className="plate-choice plate-notice"><input type="checkbox" checked={wavelengthConsent} onChange={e=>setWavelengthConsent(e.target.checked)}/>
       <span>{t('장비의 652·665 nm와 계산식의 652.4·665.2 nm 차이를 확인했고, 이 대응을 적용합니다.','I have checked the reader’s 652/665 nm against the equation’s 652.4/665.2 nm and accept this mapping.')}</span></label>}
-    {preview.sampleBlankPairs>0 && <label className="plate-choice plate-notice"><input type="checkbox" checked={!!settings.pairSampleBlanks} onChange={e=>updateSettings('pairSampleBlanks',e.target.checked)}/>
-      <span>{t(`같은 번호의 SPLC 웰을 시료 블랭크로 사용 (${preview.sampleBlankPairs}쌍)`,`Use the matching SPLC well as the sample blank (${preview.sampleBlankPairs} pairs)`)}</span></label>}
+    {analysisType==='sod' && compatible && <p className="plate-notice">{t(
+      '실험법 본문은 560 nm, 인쇄된 식은 517 nm입니다. 계산 조건에서 실제 판독 파장을 확인하세요. 광 대조와 시료의 파장이 일치해야 합니다.',
+      'The written protocol specifies 560 nm and its printed equation specifies 517 nm. Confirm the measured wavelength in Calculation parameters. Use a light control measured at that wavelength.'
+    )} <a href="#assay-calculation-params">{t('계산 조건','Calculation parameters')}</a></p>}
     {preview.calibration && <div className="plate-calibration"><label className="plate-choice"><input type="checkbox" checked={curve ? useFileCurve : useCalibration} onChange={e=>curve ? setUseFileCurve(e.target.checked) : setUseCalibration(e.target.checked)}/><span><strong>{local(preview.calibration.label)}</strong></span></label>
-      {curve && <p>A = {fmt(curve.a)} × C {curve.b < 0 ? '−' : '+'} {fmt(Math.abs(curve.b))} · C ({curve.unit}){curve.unitAssumed ? t(' · 표준액 단위 확인 필요',' · Verify standard units') : ''}</p>}
+      {curve && <p>A = {fmt(curve.a)} × C {curve.b < 0 ? '−' : '+'} {fmt(Math.abs(curve.b))}{curve.unit ? ' · C ('+curve.unit+')' : ''}</p>}
+      {fileCurveSelected && curve?.unitAssumed && ['total_phenol','total_flavonoid'].includes(analysisType) && <Selector
+        label={t('이 파일의 표준액 농도 단위','Standard concentration unit for this file')} value={settings.standardUnit || ''}
+        options={[{value:'',label:t('실험 기록 확인 필요','Confirm from laboratory records')},...standardUnitChoices.map(v=>({value:v,label:v}))]}
+        change={value=>updateSettings('standardUnit',value)}/>}
       {curve ? <details className="plate-details"><summary>{t('검량선 근거와 표준 웰','Curve source and standard wells')}</summary>
         <p>{local(preview.calibration.basis)}</p>
         {preview.calibration.wells?.length>0&&<p>{t('표준 웰','Standard wells')} · {preview.calibration.wells.join(', ')}</p>}
@@ -202,7 +208,7 @@ function SheetPreview({ sheet, fileName, analysisType, lang, params = {}, onSamp
       <a className="au-jump" href="#assay-calculation-params">{t('계산 조건에서 검량선 입력','Enter calibration in calculation parameters')}</a>
       {readerCurveSummary && <details className="plate-details"><summary>{t('장비가 보고한 검량선','Calibration reported by the reader')}</summary>{readerCurveSummary}</details>}
     </div>}
-    {!preview.calibrationStatus && !curve && readerCurveSummary && <details className="plate-details"><summary>{t('장비가 보고한 검량선','Calibration reported by the reader')}</summary>{readerCurveSummary}</details>}
+    {!preview.calibrationStatus && !curve && readerCurveSummary && <details className="plate-details"><summary>{t('장비 검량선 기록 · 계산에 미사용','Reader curve · unused by this method')}</summary>{readerCurveSummary}</details>}
     {matchingAssays.length>0 && switchWithFile && <div className="plate-assay-switch">
       {matchingAssays.map(type=>{
         const title=getProtocols(lang)[type]?.title || type;

@@ -22,12 +22,17 @@ export default function CalculationInput({
     setMessage("");
   }, [initialValues, analysisType]);
   const label = (ko, english) => (en ? english : ko);
-  const fields = [
+  const fields = curve ? [
     ["sampleWeight", label("건조 시료 무게 (g)", "Dry sample mass (g)")],
     ["extractionVolume", analysisType === "artemisinin"
       ? label("재용해 부피 (mL)", "Reconstitution volume (mL)")
       : label("추출 부피 (mL)", "Extraction volume (mL)")],
     ["dilutionFactor", label("희석 배수", "Dilution factor"), 1],
+  ] : [
+    ["standardArea", label("표준 화합물 피크 면적", "Standard peak area")],
+    ["molecularWeight", label("분자량 (MW)", "Molecular weight (MW)")],
+    ["sampleWeight", label("건조 시료 무게 (g)", "Dry sample mass (g)")],
+    ["conversionFactor", label("환산계수", "Conversion factor"), 1],
   ];
   const input = (key, name, fallback = "", min) => (
     <label className="inst-field" key={key}>
@@ -103,10 +108,11 @@ export default function CalculationInput({
     <form className="inst-form" onSubmit={apply}>
       <h3>{label("정량 계산 조건", "Quantification settings")}</h3>
       <p className="inst-muted">
-        {label(
+        {curve ? label(
           "표준곡선의 농도 단위는 µg/mL입니다. 절편을 비우면 0을 사용합니다. 같은 배치의 질량·추출 부피·희석 배수를 사용합니다. 시료의 조건이 다르면 별도로 계산하세요. 결과는 검량 범위와 정량한계를 확인한 뒤 보고하세요.",
           "Use concentrations in µg/mL. A blank intercept uses zero. These sample conditions apply across this batch. Calculate separately when mass, extract volume or dilution differs. Check each result against the validated range and LOQ.",
-        )}
+        ) : label("표준 피크 면적과 분자량, 시료 건조질량을 입력하세요. 원본식의 고정값 0.5에 해당하는 표준 조건은 실험 기록에서 확인하세요.",
+          "Enter the standard peak area, molecular weight and dry sample mass. Check the standard preparation corresponding to the original formula’s fixed value of 0.5 in the lab record.")}
       </p>
       <div className="inst-labels">
         {fields.map(([k, n, v]) => input(k, n, v, "0"))}
@@ -129,7 +135,8 @@ export default function CalculationInput({
         </div>
       )}
       <p className="inst-note">
-        C (µg/mL) = (Area − b) / a · mg/g DW = C × V × DF / (m × 1000)
+        {curve ? "C (µg/mL) = (Area − b) / a · mg/g DW = C × V × DF / (m × 1000)" :
+          label("µmol/g DW = (시료 면적 / 표준 면적) × 0.5 / MW × 1000 / 시료 무게(g) × 환산계수", "µmol/g DW = (sample area / standard area) × 0.5 / MW × 1000 / sample mass (g) × conversion factor")}
       </p>
       <button className="inst-button">
         {label("계산 조건 적용", "Apply parameters")}
