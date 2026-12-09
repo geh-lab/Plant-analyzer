@@ -134,7 +134,7 @@ function AbsorbanceWorkspace({ type, lang, protocol, back, tab, setTab, transfer
   const Params = en ? CalculationParamsEn : CalculationParams;
   return <WorkspaceFrame lang={lang} back={back} backLabel={en ? 'Absorbance protocols' : '흡광도 분석 방법'} title={protocol.title} image="/instruments/absorbance.webp"
     description={type === 'mda' ? (en ? 'Measure MDA equivalents in the reaction mixture from the difference between A532 and A600.' : '532 nm와 600 nm 흡광도의 차이로 반응액의 MDA 환산 농도를 계산합니다.') :
-      (en ? 'Enter absorbance readings to quantify samples and compare treatment groups.' : '흡광도 측정값으로 시료를 정량하고 처리구별 차이를 비교합니다.')}
+      (en ? 'The reading volume is 200 µL per well in a 96-well plate.' : '96웰 플레이트의 판독 부피는 웰당 200 µL 기준입니다.')}
     activeTab={tab} inputKey="data_input_analysis" onTabChange={key=>{setReceived(null);setTab(key);}}>
     {storageError && <p role="alert" className="ra-warning">{en ? 'Browser storage is unavailable. Export your results before leaving.' : '브라우저 저장 공간을 사용할 수 없습니다. 페이지를 떠나기 전에 결과를 내보내세요.'}</p>}
     {tab === 'visualization' ? <ChartVisualization assayTitle={protocol.title} samples={picked.length ? picked : calculated} analysisType={type} lang={lang} selectedCount={picked.length}/> : <>

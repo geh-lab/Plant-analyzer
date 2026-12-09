@@ -4,6 +4,16 @@ import { makeCsv, numeric } from "./resultData.js";
 
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
+function csvReadingFields(type, lang, method, archive) {
+  const fields = getMeasurementFields(type, lang, method);
+  if (archive || method !== SCREENSHOT_METHOD || !["cat","pod"].includes(type)) return fields;
+  const wavelength = type === "cat" ? "240" : "470";
+  return fields.map(field => field.key === "sample_slope" ? {
+    ...field,
+    aliases: ["dA_min", "ΔA/min", "ΔA" + wavelength + "/min", type + "_sample_slope"]
+  } : field);
+}
+
 function csvRows(text, en) {
   const content = text.replace(/^\uFEFF/, "").trim();
   const firstLine = content.split(/[\r\n]/, 1)[0];
@@ -53,11 +63,18 @@ export function readAssayCsv(text, type, lang = "ko") {
     const line = en ? `Row ${index + 2}` : `${index + 2}행`;
     if (cells.length !== headers.length) throw new Error(`${line} · ${en ? "Column count differs from header." : "머리글과 열 수가 다릅니다."}`);
     const row = Object.fromEntries(headers.map((header, n) => [header, cells[n]]));
+    const fileType = row["Analysis type"] || row.analysis_type;
+    const wrongAssay = () => new Error(line + " · " + (en ? "This CSV belongs to a different assay. Open it in the matching workspace." : "이 CSV의 분석 항목이 다릅니다. 해당 분석에서 파일을 여세요."));
+    if (fileType && fileType !== type) throw wrongAssay();
     const method = type === "mda" ? MDA_METHOD : (row["Calculation method"] || (priorStudioExport ? PREVIOUS_METHOD : defaultAbsorbanceMethod(type)));
     if (![LAB_PDF_METHOD, ORIGINAL_METHOD, PREVIOUS_METHOD, SCREENSHOT_METHOD, UNKNOWN_METHOD, MDA_METHOD].includes(method) || (method === MDA_METHOD && type !== "mda")) {
       throw new Error(line + " · " + (en ? "Unrecognized calculation method in the CSV." : "CSV에 인식할 수 없는 계산식이 있습니다."));
     }
-    const fields = getMeasurementFields(type, lang, method);
+    const fields = csvReadingFields(type, lang, method, priorStudioExport);
+    if (priorStudioExport && !fileType) {
+      const hasHeader = field => [field.key,...field.aliases].some(key => headers.includes(key));
+      if (!fields.some(hasHeader) || fields.some(field => !field.optional && !hasHeader(field))) throw wrongAssay();
+    }
     const treatment = row.treatment_name || row["Treatment Name"];
     const name = row.sample_name || row["Sample Name"];
     if (!treatment || !name) throw new Error(`${line} · ${en ? "Enter treatment_name and sample_name." : "treatment_name과 sample_name을 입력하세요."}`);
@@ -73,6 +90,10 @@ export function readAssayCsv(text, type, lang = "ko") {
     if (method === PREVIOUS_METHOD || (priorStudioExport && method !== UNKNOWN_METHOD && row["Calculation parameters"])) {
       if (!row["Calculation parameters"]) throw new Error(line + " · " + (en ? "A historical result needs its saved calculation parameters." : "이전 계산식에는 당시의 계산 조건이 필요합니다."));
       sample.calculation_parameters = archivedObject(row["Calculation parameters"],line,"Calculation parameters");
+      if (!fileType && ["cat","pod"].includes(type)) {
+        const other = type === "cat" ? "pod" : "cat";
+        if (sample.calculation_parameters[other] && !sample.calculation_parameters[type]) throw wrongAssay();
+      }
     }
     if (method === UNKNOWN_METHOD) {
       sample.result = numeric(row["Recorded result"]);
@@ -105,8 +126,8 @@ export function assayTemplate(type) {
       if (type === "cat") return [-0.048, -0.052, -0.044, -0.046][n];
       return [0.123, 0.145, 0.198, 0.210][n];
     });
-    return [group, `Rep${(n % 2) + 1}`, ...readings, ...(type === "h2o2" ? [[.20,.22,.18,.21][n]] : [])];
+    return [group, `Rep${(n % 2) + 1}`, type, ...readings, ...(type === "h2o2" ? [[.20,.22,.18,.21][n]] : [])];
   });
-  const headers = ["treatment_name", "sample_name", ...fields.map(field => field.key), ...(type === "h2o2" ? ["Weight"] : [])];
+  const headers = ["treatment_name", "sample_name", "analysis_type", ...fields.map(field => field.key), ...(type === "h2o2" ? ["Weight"] : [])];
   return makeCsv([headers, ...sampleRows]);
 }

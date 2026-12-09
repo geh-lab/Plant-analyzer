@@ -134,7 +134,7 @@ function standardCalibration(type, rows, sheet, chosen, compatible, confirmedUni
     en += " Converted " + scale.input + " to " + unit + ".";
   }
   const {a,b} = curve;
-  return {calibration:{curve,points:enough ? points : [],wells:enough ? points.map(p=>p.well) : [],
+  return {calibration:{curve,reader,points:enough ? points : [],wells:enough ? points.map(p=>p.well) : [],
     overrides:type === "h2o2" ? {h2o2:{a,b}} : {std_a:a,std_b:b,std_unit:unit},
     label:["이 플레이트의 검량선 사용","Use this plate’s standard curve"],basis:[ko,en]},
     calibrationStatus:{state:"ready",reason:text(ko,en)}};
@@ -197,7 +197,7 @@ export function buildPlatePreview(sheet, analysisType, options={}) {
     ? text("장비가 광경로를 보정한 신호입니다. 검량선도 같은 보정 기준인지 확인하세요.","The reader normalized these signals for path length. Use a calibration with the same normalization.")
     : text("장비가 광경로를 보정한 흡광도를 가져옵니다. 실험 기록의 판독 조건과 일치하는지 확인하세요.","The reader corrected these absorbances for path length. Check the selected signal against your recorded measurement conditions."));
   if (kinetic && compatible) notices.push(text("시간 구간은 파일의 전체 판독 범위로 시작합니다. 반응 초기에 선형인 구간을 지정하고 기울기와 R²를 확인하세요. 대조·블랭크 웰에 역할을 지정하면 같은 구간의 대조 기울기를 적용할 수 있습니다.","The initial interval spans the recorded time series. Select the initial linear interval and inspect the slope and R². Assign the control or blank wells to use their slopes from that interval."));
-  if (analysisType==="anthocyanin" && compatible) notices.push(text("실험법은 1.5 mL 큐벳에서 A530과 A600을 측정합니다. 플레이트 파일은 실제 광경로와 보정 여부를 실험 기록과 대조하세요.","The protocol uses a 1.5 mL cuvette for A530 and A600. For plate measurements, check the optical path and correction against the experiment record."));
+  if (analysisType==="anthocyanin" && compatible) notices.push(text("이 실험법은 96웰 플레이트에 추출액을 웰당 200 µL씩 분주해 A530과 A600을 측정합니다. 가져온 파일의 판독 조건을 실험 기록과 대조하세요.","This protocol reads A530 and A600 in a 96-well plate with 200 µL of extract per well. Check the workbook’s reading conditions against your experiment record."));
   const fits=series?kineticFits(series,options):{};
   const measured=kinetic ? Object.keys(fits) : chosen.flatMap(f=>f.channels.flatMap(b=>[...Object.keys(b.values),...Object.keys(b.flags||{})]));
   const wells=[...new Set([...Object.keys(layout).filter(w=>layout[w]?.label),...measured])].sort(cmpWell);
@@ -225,6 +225,10 @@ export function buildPlatePreview(sheet, analysisType, options={}) {
     ? standardCalibration(analysisType,rows,sheet,chosen,compatible,options.standardUnit)
     : {calibration:compatible ? controlCalibration(analysisType,rows) : null};
   const counts={};for(const r of rows)counts[r.role]=(counts[r.role]||0)+1;
+  if (analysisType==="dpph_scavenging" && counts.sample_blank) notices.push(text(
+    "시료 블랭크 웰은 참고용으로 표시합니다. 소거율은 시료와 DPPH 대조구의 A517로 계산합니다.",
+    "Sample-blank wells are shown for reference. Scavenging uses A517 of the sample and DPPH control."
+  ));
   return {analysisType,fields,rows,counts,signals,repeats,compatible,needsWavelengthConsent,calibration,calibrationStatus,reportedCurve:sheet?.curves?.[0]||null,notices,kinetic,timeRange,signal,repeat,plate:sheet?.metadata?.plate};
 }
 
