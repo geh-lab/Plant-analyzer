@@ -1,4 +1,4 @@
-import { LAB_PDF_METHOD, defaultAbsorbanceMethod, PREVIOUS_METHOD } from "./absorbanceMethods.js";
+import { LAB_PDF_METHOD, SCREENSHOT_METHOD, defaultAbsorbanceMethod, PREVIOUS_METHOD } from "./absorbanceMethods.js";
 
 const COMMON_FIELDS = {
   chlorophyll_a_b: ["665.2", "652.4", "470"],
@@ -60,7 +60,7 @@ export const getMeasurementFields = (analysisType, lang = "ko", method = default
         placeholder: `${text.examplePrefix}: -0.050`,
         optional: false,
         aliases: ["240", "dA_min", "delta_A", "slope", "cat_sample_slope"]
-      }
+      }, ...(method === SCREENSHOT_METHOD ? [{key:"h2o2_control_slope",label:lang==="en"?"H₂O₂ control slope (ΔA240/min, optional per sample)":"H₂O₂ 대조 기울기 (ΔA240/min, 시료별 선택)",shortLabel:"ΔA240/min control",optional:true,placeholder:text.emptyHint,aliases:["control_slope","H2O2_control_slope"]}] : [])
     ];
   }
 
@@ -73,7 +73,7 @@ export const getMeasurementFields = (analysisType, lang = "ko", method = default
         placeholder: `${text.examplePrefix}: 0.050`,
         optional: false,
         aliases: ["470", "dA_min", "delta_A", "slope", "pod_sample_slope"]
-      }
+      }, ...(method === SCREENSHOT_METHOD ? [{key:"blank_slope",label:lang==="en"?"Blank slope (ΔA470/min, optional per sample)":"블랭크 기울기 (ΔA470/min, 시료별 선택)",shortLabel:"ΔA470/min blank",optional:true,placeholder:text.emptyHint,aliases:["Blank_slope"]}] : [])
     ];
   }
 

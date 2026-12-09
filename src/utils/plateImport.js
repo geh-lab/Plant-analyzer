@@ -1,7 +1,7 @@
 import { getMeasurementFields } from "./analysisFields.js";
-import { standardUnits as standardUnitChoices } from './labPdfAbsorbance.js';
+import { referenceMassUnits as standardUnitChoices } from './referenceAbsorbance.js';
 import { defaultAbsorbanceMethod } from "./absorbanceMethods.js";
-import { kineticFits, selectKineticSeries } from "./plateKinetics.js";
+import { kineticFits, selectKineticSeries, sodControlSettings } from "./plateKinetics.js";
 
 const text = (ko,en) => ({ko,en});
 const roles = new Set(["sample","unassigned","standard","blank","control","light","dark","sample_blank"]);
@@ -40,15 +40,20 @@ const concentrationFactors = {
 };
 
 export { standardUnitChoices };
+export const peroxideUnitChoices = ["mM","μM","nM","M"];
 
 function resolveCurveUnit(sheet, expected, readerUnits, confirmedUnit) {
   const labels = [...new Set([...(sheet.metadata?.concentrationUnits || []), sheet.metadata?.concentrationUnit, ...readerUnits].filter(Boolean))];
   if (!labels.length) {
-    const unit = expected === "mM" ? expected : standardUnitChoices.includes(confirmedUnit) ? confirmedUnit : null;
-    return {unit, factor:1, assumed:true};
+    if (expected === "mM") {
+      const factor=peroxideUnitChoices.includes(confirmedUnit) ? concentrationFactors.mM[confirmedUnit.replace("μ","u").toLowerCase()] : null;
+      return {unit:factor != null ? expected : null, factor:factor??1, assumed:true, input:factor != null ? confirmedUnit : null};
+    }
+    const unit=standardUnitChoices.includes(confirmedUnit) ? confirmedUnit : null;
+    return {unit,factor:1,assumed:true,input:unit};
   }
   const normalized=labels.map(label=>String(label).replace(/[µμ]/g,"u").replace(/\s/g,"").toLowerCase());
-  const base=expected === "mM" || normalized.every(u=>Object.hasOwn(concentrationFactors.mM,u)) ? "mM" : "µg/mL";
+  const base=expected;
   const factors=normalized.map(u=>concentrationFactors[base][u]);
   if (factors.some(f=>!Number.isFinite(f)) || new Set(factors).size>1) return {error:labels.join(" / ")};
   return {unit:base.replace("µ","μ"),factor:factors[0],assumed:false,input:labels.join(" / ")};
@@ -114,19 +119,16 @@ function standardCalibration(type, rows, sheet, chosen, compatible, confirmedUni
   const points = measured.map(p => ({...p,x:p.x * scale.factor}));
   const fit = enough ? regressStandards(points) : {a:reader.slope / scale.factor,b:reader.intercept,r2:reader.r2 ?? null,range:null,source:"reader"};
   if (!fit) return unavailable("표준점에서 양의 선형 기울기를 구할 수 없습니다.","The measured standards do not yield a positive linear fit.");
-  const curve = {...fit,key,unit,unitAssumed:scale.assumed,...(scale.assumed && type !== "h2o2" && unit ? {unitConfirmed:true} : {})};
+  const curve = {...fit,key,unit,unitAssumed:scale.assumed,...(scale.assumed && unit ? {unitConfirmed:true, confirmedInputUnit:scale.input} : {})};
   let ko = enough ? "선택 신호로 표준 웰 " + points.length + "개를 회귀했습니다." : "선택 신호에 해당하는 장비 선형 검량식을 사용합니다. 검증 범위는 파일에 없습니다.";
   let en = enough ? "Refit " + points.length + " standard wells using the selected signal." : "Using the reader’s linear fit for the selected signal. Its validated range is unavailable.";
   if (fit.range) {
     const bounds = fit.range.join("–") + (unit ? " "+unit : "") + " · R² " + short(fit.r2);
     ko += " " + bounds + "."; en += " " + bounds + ".";
   }
-  if (scale.assumed && type !== "h2o2") {
-    ko += unit ? " 실험 기록에서 확인한 농도 단위: "+unit+"." : " 파일에 표준액 농도 단위가 없습니다. 단위를 확인할 때까지 농도 결과는 비워 둡니다.";
-    en += unit ? " Concentration unit confirmed from the experiment record: "+unit+"." : " Standard concentration units are missing. Concentrations remain blank until the unit is confirmed.";
-  } else if (scale.assumed) {
-    ko += " 파일에 농도 단위가 없어 " + unit + "로 가정했습니다. 실험 기록에서 확인하세요.";
-    en += " The workbook omits the concentration unit. Confirm the assumed " + unit + " in your records.";
+  if (scale.assumed) {
+    ko += unit ? " 실험 기록에서 확인한 농도 단위: "+scale.input+"." : " 파일에 표준액 농도 단위가 없습니다. 단위를 확인할 때까지 농도 결과는 비워 둡니다.";
+    en += unit ? " Concentration unit confirmed from the experiment record: "+scale.input+"." : " Standard concentration units are missing. Concentrations remain blank until the unit is confirmed.";
   } else if (scale.factor !== 1) {
     ko += " " + scale.input + " 농도를 " + unit + "로 환산했습니다.";
     en += " Converted " + scale.input + " to " + unit + ".";
@@ -138,22 +140,34 @@ function standardCalibration(type, rows, sheet, chosen, compatible, confirmedUni
     calibrationStatus:{state:"ready",reason:text(ko,en)}};
 }
 
-function controlCalibration(type,rows,sodWavelength) {
-  const sod = type === "sod";
-  if (!sod && type !== "dpph_scavenging") return null;
-  const key=sod ? String(sodWavelength || "") : "517";
-  if (sod && !["517","560"].includes(key)) return null;
-  const controls=rows.filter(r=>r.role===(sod ? "light" : "control"));
-  if (!controls.length || controls.some(r=>!Number.isFinite(r.values[key]))) return null;
-  const value=mean(controls.map(r=>r.values[key]));
-  if (!(value>0)) return null;
-  const label=sod ? ["플레이트 광 대조 평균 사용","Use the plate light-control mean"] : ["플레이트 DPPH 대조 평균 사용","Use the plate DPPH control mean"];
-  const summary="A"+key+" · "+controls.length+" × · "+short(value)+" AU";
-  return {overrides:sod ? {sod:{wavelength:key,light_control_abs:value}} : {dpph_control:value}, label,basis:[summary,summary],wells:controls.map(r=>r.well)};
+function controlCalibration(type,rows) {
+  if (type === "sod") {
+    const lightWells=rows.filter(r=>r.role==="light").map(r=>r.well);
+    const darkWells=rows.filter(r=>r.role==="dark").map(r=>r.well);
+    const values=Object.fromEntries(rows.map(r=>[r.well,r.values["560"]]));
+    const {params}=sodControlSettings(values,{lightWells,darkWells});
+    if (!params) return null;
+    const detail="A560 · Light "+short(params.light_control_abs)+" AU ("+lightWells.join(", ")+") · Dark "+short(params.dark_blank_abs)+" AU ("+darkWells.join(", ")+")";
+    return {overrides:{sod:params},label:["플레이트의 광 대조와 암 블랭크 사용","Use plate light and dark controls"],basis:[detail,detail],wells:[...lightWells,...darkWells],lightWells,darkWells};
+  }
+  const descriptors={
+    cat:{role:"control",field:"sample_slope",key:"h2o2_control_slope",label:["플레이트 H₂O₂ 대조 기울기 사용","Use plate H₂O₂ control slope"]},
+    pod:{role:"blank",field:"sample_slope",key:"blank_slope",label:["플레이트 블랭크 기울기 사용","Use plate blank slope"]},
+    dpph_scavenging:{role:"control",field:"517",key:"dpph_control",label:["플레이트 DPPH 대조 흡광도 사용","Use plate DPPH control absorbance"]}
+  };
+  const method=descriptors[type];
+  if (!method) return null;
+  const refs=rows.filter(r=>r.role===method.role);
+  if (!refs.length || refs.some(r=>!Number.isFinite(r.values[method.field]))) return null;
+  const value=mean(refs.map(r=>r.values[method.field]));
+  const dpph=type==="dpph_scavenging";
+  if (dpph && !(value>0)) return null;
+  const override={[method.key]:value};
+  const summary=short(value)+(dpph?" AU":" ΔA/min");
+  return {overrides:dpph?override:{[type]:override},label:method.label,basis:[refs.length+"개 웰 평균 · "+summary,refs.length+"-well mean · "+summary],wells:refs.map(r=>r.well)};
 }
 
 function assayChannels(type, blocks, kind) {
-  if (type === "sod") return endpointChannels(blocks,["560","517"],kind).filter(f=>f.channels.length);
   return endpointChannels(blocks,getMeasurementFields(type).filter(f=>!f.optional).map(f=>f.key),kind);
 }
 
@@ -182,7 +196,7 @@ export function buildPlatePreview(sheet, analysisType, options={}) {
   if (signal==="corrected") notices.push(Object.hasOwn(curveUnits, analysisType)
     ? text("장비가 광경로를 보정한 신호입니다. 검량선도 같은 보정 기준인지 확인하세요.","The reader normalized these signals for path length. Use a calibration with the same normalization.")
     : text("장비가 광경로를 보정한 흡광도를 가져옵니다. 실험 기록의 판독 조건과 일치하는지 확인하세요.","The reader corrected these absorbances for path length. Check the selected signal against your recorded measurement conditions."));
-  if (kinetic && compatible) notices.push(text("시간 구간은 파일의 전체 판독 범위로 시작합니다. 반응 초기에 선형인 구간을 지정하고 기울기와 R²를 확인하세요. 블랭크 웰은 열평형 확인용입니다.","The initial interval spans the recorded time series. Select the initial linear interval and inspect the slope and R². Blank wells document thermal equilibration."));
+  if (kinetic && compatible) notices.push(text("시간 구간은 파일의 전체 판독 범위로 시작합니다. 반응 초기에 선형인 구간을 지정하고 기울기와 R²를 확인하세요. 대조·블랭크 웰에 역할을 지정하면 같은 구간의 대조 기울기를 적용할 수 있습니다.","The initial interval spans the recorded time series. Select the initial linear interval and inspect the slope and R². Assign the control or blank wells to use their slopes from that interval."));
   if (analysisType==="anthocyanin" && compatible) notices.push(text("실험법은 1.5 mL 큐벳에서 A530과 A600을 측정합니다. 플레이트 파일은 실제 광경로와 보정 여부를 실험 기록과 대조하세요.","The protocol uses a 1.5 mL cuvette for A530 and A600. For plate measurements, check the optical path and correction against the experiment record."));
   const fits=series?kineticFits(series,options):{};
   const measured=kinetic ? Object.keys(fits) : chosen.flatMap(f=>f.channels.flatMap(b=>[...Object.keys(b.values),...Object.keys(b.flags||{})]));
@@ -204,20 +218,19 @@ export function buildPlatePreview(sheet, analysisType, options={}) {
       values[key]=mean(list.map(b=>b.values[well]));
       for(const b of list) source.push({field:key,channel:b.label,wavelength:b.wavelength,cell:b.cells?.[well],reading:b.values[well]});
     }
-    if (analysisType==="sod" && Object.keys(values).length) issue=null;
     return {well,label,role,values,source,fit,issue,valid:compatible&&!issue};
   });
   const timeRange=series?.times.length?[Math.min(...series.times),Math.max(...series.times)]:null;
   const {calibration,calibrationStatus} = Object.hasOwn(curveUnits,analysisType)
     ? standardCalibration(analysisType,rows,sheet,chosen,compatible,options.standardUnit)
-    : {calibration:compatible ? controlCalibration(analysisType,rows,options.sodWavelength) : null};
+    : {calibration:compatible ? controlCalibration(analysisType,rows) : null};
   const counts={};for(const r of rows)counts[r.role]=(counts[r.role]||0)+1;
   return {analysisType,fields,rows,counts,signals,repeats,compatible,needsWavelengthConsent,calibration,calibrationStatus,reportedCurve:sheet?.curves?.[0]||null,notices,kinetic,timeRange,signal,repeat,plate:sheet?.metadata?.plate};
 }
 
 export function buildPlateSamples(preview, config) {
   if (!preview.compatible) return [];
-  const {selectedWells,groups={},names={},defaultGroup,fileName,sheetName,useCalibration}=config;
+  const {selectedWells,groups={},names={},freshWeights={},sampleDarkBlanks={},defaultGroup,fileName,sheetName,useCalibration}=config;
   const calibration=useCalibration ? preview.calibration : null;
   return preview.rows.filter(row=>row.valid && ["sample","unassigned"].includes(row.role) && selectedWells.has(row.well)).map(row=>{
     const provenance={file:fileName,sheet:sheetName,plate:preview.plate,well:row.well,label:row.label,signal:preview.signal,repeat:preview.repeat,channels:row.source};
@@ -225,10 +238,17 @@ export function buildPlateSamples(preview, config) {
     if(calibration) {
       provenance.overrides=calibration.overrides;
       provenance.controlWells=calibration.wells;
+      if(calibration.lightWells) {provenance.lightWells=calibration.lightWells; provenance.darkWells=calibration.darkWells;}
       if(calibration.curve) provenance.curve=calibration.curve;
     }
-    return {analysis_type:preview.analysisType, calculation_method:defaultAbsorbanceMethod(preview.analysisType), treatment_name:String(groups[row.well]||defaultGroup||"—").trim(),
-      sample_name:String(names[row.well]||row.label||row.well).trim(),absorbance_values:{...row.values},plate_import:provenance};
+    const values={...row.values};
+    if (preview.analysisType==="sod" && sampleDarkBlanks[row.well] != null && String(sampleDarkBlanks[row.well]).trim() !== "" && Number.isFinite(Number(sampleDarkBlanks[row.well]))) {
+      values.sample_dark_blank=Number(sampleDarkBlanks[row.well]);
+    }
+    const weight=Number(freshWeights[row.well]);
+    return {...(preview.analysisType==="h2o2" && Number.isFinite(weight) && weight>0 ? {weight} : {}),
+      analysis_type:preview.analysisType, calculation_method:defaultAbsorbanceMethod(preview.analysisType), treatment_name:String(groups[row.well]||defaultGroup||"—").trim(),
+      sample_name:String(names[row.well]||row.label||row.well).trim(),absorbance_values:values,plate_import:provenance};
   });
 }
 

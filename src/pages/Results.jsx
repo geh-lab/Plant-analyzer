@@ -16,16 +16,22 @@ import { useSegmentScroll } from '@/components/results/useSegmentScroll';
 import { AssayMissing, WorkspaceFrame } from '@/components/results/WorkspaceFrame';
 import { analyzeSample, confirmSavedCurveUnit, mergeCalibrationParams, preserveSavedMethod, snapshotSampleCalibration } from '@/utils/resultCalculations';
 import { readStored } from '@/utils/resultData';
-import { PREVIOUS_METHOD, LAB_PDF_METHOD, defaultAbsorbanceMethod } from '@/utils/absorbanceMethods';
+import { UNKNOWN_METHOD, defaultAbsorbanceMethod, sampleCalculationMethod } from '@/utils/absorbanceMethods';
 import { originalCurveAssays } from '@/utils/originalAbsorbance';
 import { plateSampleIdentity } from '@/utils/plateSampleIdentity';
-import { currentAbsorbanceParameterKey, readCurrentAbsorbanceParameters, readAbsorbanceParameters } from '@/utils/calibrationStorage';
+import { currentAbsorbanceParameterKey, readCurrentAbsorbanceParameters, readHistoricalAbsorbanceParameters } from '@/utils/calibrationStorage';
 
 const sampleKey = 'phyto_samples';
-function savedAssayRows(saved, type, params) {
-  return saved.filter(s => s?.analysis_type === type).map(s => preserveSavedMethod(s, params));
+function savedAssayRows(saved, type) {
+  const settings = new Map();
+  return saved.filter(s => s?.analysis_type === type).map(row => {
+    const method = sampleCalculationMethod(row);
+    if (row.calculation_parameters || method === defaultAbsorbanceMethod(type)) return preserveSavedMethod(row);
+    if (!settings.has(method)) settings.set(method, readHistoricalAbsorbanceParameters(type, method));
+    return preserveSavedMethod(row, settings.get(method));
+  });
 }
-const getAssayRows = type => savedAssayRows(readStored(sampleKey, []), type, readAbsorbanceParameters(type));
+const getAssayRows = type => savedAssayRows(readStored(sampleKey, []), type);
 
 function AbsorbanceWorkspace({ type, lang, protocol, back, tab, setTab, transfer, consumeTransfer, switchAssay }) {
   const en = lang === 'en';
@@ -65,7 +71,7 @@ function AbsorbanceWorkspace({ type, lang, protocol, back, tab, setTab, transfer
   }
   function changeRows(update) {
     const saved = readStored(sampleKey, []);
-    const own = storageError ? samples : savedAssayRows(saved, type, readAbsorbanceParameters(type));
+    const own = storageError ? samples : savedAssayRows(saved, type);
     const next = update(own);
     const stored = persist(sampleKey, saved.filter(s => s?.analysis_type !== type).concat(next));
     setSamples(next);
@@ -104,8 +110,8 @@ function AbsorbanceWorkspace({ type, lang, protocol, back, tab, setTab, transfer
     const saved = readStored(sampleKey, []);
     const currentMethod = defaultAbsorbanceMethod(type);
     const needsSnapshot = saved.some(s => s?.analysis_type === type && (!s.calculation_method || (!s.calculation_parameters &&
-      (s.calculation_method === PREVIOUS_METHOD || (currentMethod === LAB_PDF_METHOD && s.calculation_method !== currentMethod)))));
-    const confirmUnit = currentMethod === LAB_PDF_METHOD && next.std_unit && next.plateCalibrationSource;
+      s.calculation_method !== currentMethod && s.calculation_method !== UNKNOWN_METHOD)));
+    const confirmUnit = next.std_unit && next.plateCalibrationSource;
     const rowsStored = (!needsSnapshot && !confirmUnit && !storageError) || changeRows(rows => rows.map(row => confirmUnit ? confirmSavedCurveUnit(row, next) : row));
     if (rowsStored) persist(currentAbsorbanceParameterKey(type), next);
     setParams(next);

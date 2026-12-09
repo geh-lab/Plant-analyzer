@@ -1,0 +1,119 @@
+.assay-method-page .assay-detail {
+  --protocol-blue:#235ec4;
+  --protocol-blue-wash:color-mix(in srgb,var(--protocol-blue) 8%,var(--ui-panel));
+  --protocol-amber:#916600;
+  --protocol-card-radius:.9rem;
+}
+html[data-theme=dark] .assay-method-page .assay-detail {
+  --protocol-blue:#97bfff;
+  --protocol-amber:#f2cf73;
+}
+.assay-detail .protocol-heading {
+  display:flex;align-items:center;gap:.85rem;
+  padding:clamp(1rem,2vw,1.6rem);
+  color:var(--ui-ink);
+}
+.protocol-heading > div {min-width:0;flex:1}
+.assay-detail .protocol-heading h2 {margin:0;font-size:clamp(1.2rem,2.2vw,1.65rem);line-height:1.3;overflow-wrap:anywhere}
+.assay-detail .protocol-heading p {margin:.23rem 0 0;color:var(--ui-muted);line-height:1.4}
+.protocol-symbol {
+  display:grid;place-items:center;flex:none;width:3.2rem;height:3.2rem;
+  border:1px solid color-mix(in srgb,var(--protocol-blue) 32%,transparent);
+  background:var(--protocol-blue-wash);color:var(--protocol-blue);border-radius:1rem;
+}
+html[data-theme] .assay-method-page .protocol-heading .assay-start {
+  display:inline-flex;gap:.45rem;align-items:center;justify-content:center;
+  min-height:44px;padding:.6rem 1.1rem;margin:0;border-radius:.65rem;
+  background:#245ecb;color:white;white-space:normal;text-align:center;
+}
+html[data-theme] .assay-method-page .protocol-heading .assay-start:hover {background:#1c4eac}
+.assay-detail .method-panels {
+  --method-panel-gap:clamp(.85rem,1.6vw,1.55rem);
+  padding:clamp(.85rem,2vw,1.65rem);
+}
+.assay-detail .method-block,.assay-detail .method-planner,.assay-detail .method-quality {
+  border:1px solid var(--ui-line);border-radius:var(--protocol-card-radius);
+}
+.assay-detail .method-block,.assay-detail .method-planner {padding:clamp(.95rem,1.9vw,1.6rem)}
+.assay-detail .method-stack {display:grid;align-content:start;min-width:0;gap:var(--method-panel-gap)}
+.assay-detail .method-layout {grid-template-columns:repeat(2,minmax(0,1fr))}
+.assay-detail .method-block h3,.assay-detail .method-planner > h3 {
+  display:flex;align-items:center;gap:.55rem;margin:0 0 1rem;
+  color:var(--ui-ink);font-weight:660;font-size:1.03rem;line-height:1.45;
+}
+.assay-detail .method-block h3 svg {color:var(--ui-muted);flex:none}
+.assay-detail .method-storage h3 svg {color:var(--protocol-amber)}
+.assay-detail .method-procedure ol {counter-reset:protocol-step;list-style:none;padding:0}
+.assay-detail .method-procedure li {
+  position:relative;counter-increment:protocol-step;padding:0 0 0 2.05rem;min-height:1.55rem;
+}
+.assay-detail .method-procedure li + li {margin-top:.72rem}
+.assay-detail .method-procedure li::before {
+  content:counter(protocol-step);position:absolute;inset-inline-start:0;top:.05rem;
+  display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--protocol-blue) 36%,transparent);
+  background:var(--protocol-blue-wash);color:var(--protocol-blue);
+  font-size:.78rem;font-variant-numeric:tabular-nums;font-weight:660;
+}
+.assay-detail .method-block .protocol-note,.assay-detail .method-preparation > p {
+  margin:1rem 0 0;font-size:.84rem;
+}
+.assay-detail .method-calculations .assay-equations {display:grid;gap:.55rem;padding:0;background:transparent;color:var(--ui-ink)}
+.assay-detail .assay-equations > div {
+  margin:0;border:1px solid var(--ui-line);border-radius:.55rem;padding:.7rem .9rem;
+  background:var(--ui-well);line-height:1.6;overflow-wrap:anywhere;
+}
+.assay-detail .method-recipes,.assay-detail .method-storage ul {display:grid;gap:.6rem;padding:0;list-style:none}
+.assay-detail .method-recipes > div,.assay-detail .method-storage li {
+  margin:0;padding:.7rem .9rem;border-radius:.6rem;line-height:1.65;
+  border:1px solid color-mix(in srgb,var(--protocol-blue) 28%,var(--ui-line));
+  background:var(--protocol-blue-wash);
+}
+.assay-detail .method-recipes dt,.assay-detail .method-recipes dd {display:inline;margin:0}
+.assay-detail .method-recipes dt {margin-inline-end:.45rem}
+.assay-detail .method-recipes [data-mixture] {border-color:color-mix(in srgb,#c65c65 35%,var(--ui-line));background:color-mix(in srgb,#c65c65 10%,var(--ui-panel))}
+.assay-detail .method-storage li {
+  color:var(--ui-ink);
+  border-color:color-mix(in srgb,var(--protocol-amber) 32%,var(--ui-line));
+  background:color-mix(in srgb,var(--protocol-amber) 9%,var(--ui-panel));
+}
+.assay-detail .method-wavelengths ul {display:flex;flex-wrap:wrap;gap:.4rem;list-style:none;margin:0;padding:0}
+.assay-detail .method-wavelengths li {
+  padding:.18rem .72rem;border-radius:999px;background:#245ecb;color:white;font-weight:620;font-size:.85rem;
+}
+.assay-detail .method-planner,.assay-detail .method-panels > .method-quality {margin-top:var(--method-panel-gap)}
+.assay-detail .method-planner > h3 svg {color:var(--protocol-blue)}
+.assay-detail .method-illustrations {container:assay-bench / inline-size}
+.assay-detail .method-illustrations .assay-plates {border-radius:.65rem;overflow:hidden;margin:0 0 1rem}
+.assay-appendix summary > svg {flex:none}
+@container (max-width:43rem) {
+  .assay-detail .method-layout {grid-template-columns:minmax(0,1fr)}
+  .assay-detail .method-stack > * {order:0}
+}
+@container assay-bench (max-width:29rem) {
+  .assay-detail .protocol-heading {display:grid;grid-template-columns:2.5rem minmax(0,1fr);gap:.55rem .7rem}
+  .protocol-symbol {width:2.5rem;height:2.5rem;border-radius:.7rem}
+  .assay-detail .protocol-heading .assay-start {grid-column:1 / -1;width:100%}
+}
+@media print {
+  .protocol-heading .assay-start,.assay-detail .dilution-inputs {display:none}
+}
+html[data-theme=dark] .assay-method-page {
+  background-color:#262b38;
+  background-image:linear-gradient(138deg,rgba(33,38,52,.91),rgba(46,51,66,.96)),url("/instruments/absorbance.webp");
+  background-size:cover;background-position:center top;
+}
+html[data-theme=dark] .assay-method-page .assay-detail {
+  --ui-ink:#f1f3f9;--ui-muted:#d0d5e2;--ui-line:#606574;
+  --ui-panel:#424754;--ui-well:#353a46;--ui-accent:#a9cbff;
+  --glass-panel:rgba(81,86,100,.76);--glass-well:rgba(58,63,77,.88);--glass-border:#626776;
+}
+@media (prefers-reduced-transparency:reduce) {
+  html[data-theme=dark] .assay-method-page {background-image:none}
+  html[data-theme=dark] .assay-method-page .assay-detail {--glass-panel:#4a4f5d;--glass-well:#3c414f}
+}
+.assay-detail .method-panels > .assay-references {margin-top:var(--method-panel-gap)}
+.assay-detail .assay-references ul {list-style:none;margin:0;padding:0}
+.assay-detail .assay-references li {padding:.75rem 1rem;border-radius:.6rem;background:var(--ui-well)}
+.assay-detail .assay-references a {display:flex;align-items:center;gap:.3rem;width:fit-content;margin-top:.4rem;color:var(--protocol-blue);font-size:.85rem;text-underline-offset:.15rem}
+.assay-appendix .method-illustrations > p {margin:0 0 1rem;color:var(--ui-muted);font-size:.85rem}

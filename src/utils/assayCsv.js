@@ -1,5 +1,5 @@
 import { getFieldValueFromRow, getMeasurementFields } from "./analysisFields.js";
-import { defaultAbsorbanceMethod, LAB_PDF_METHOD, MDA_METHOD, ORIGINAL_METHOD, PREVIOUS_METHOD, UNKNOWN_METHOD } from "./absorbanceMethods.js";
+import { defaultAbsorbanceMethod, LAB_PDF_METHOD, MDA_METHOD, ORIGINAL_METHOD, PREVIOUS_METHOD, SCREENSHOT_METHOD, UNKNOWN_METHOD } from "./absorbanceMethods.js";
 import { makeCsv, numeric } from "./resultData.js";
 
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
@@ -54,7 +54,7 @@ export function readAssayCsv(text, type, lang = "ko") {
     if (cells.length !== headers.length) throw new Error(`${line} · ${en ? "Column count differs from header." : "머리글과 열 수가 다릅니다."}`);
     const row = Object.fromEntries(headers.map((header, n) => [header, cells[n]]));
     const method = type === "mda" ? MDA_METHOD : (row["Calculation method"] || (priorStudioExport ? PREVIOUS_METHOD : defaultAbsorbanceMethod(type)));
-    if (![LAB_PDF_METHOD, ORIGINAL_METHOD, PREVIOUS_METHOD, UNKNOWN_METHOD, MDA_METHOD].includes(method) || (method === MDA_METHOD && type !== "mda")) {
+    if (![LAB_PDF_METHOD, ORIGINAL_METHOD, PREVIOUS_METHOD, SCREENSHOT_METHOD, UNKNOWN_METHOD, MDA_METHOD].includes(method) || (method === MDA_METHOD && type !== "mda")) {
       throw new Error(line + " · " + (en ? "Unrecognized calculation method in the CSV." : "CSV에 인식할 수 없는 계산식이 있습니다."));
     }
     const fields = getMeasurementFields(type, lang, method);
@@ -105,8 +105,8 @@ export function assayTemplate(type) {
       if (type === "cat") return [-0.048, -0.052, -0.044, -0.046][n];
       return [0.123, 0.145, 0.198, 0.210][n];
     });
-    return [group, `Rep${(n % 2) + 1}`, ...readings];
+    return [group, `Rep${(n % 2) + 1}`, ...readings, ...(type === "h2o2" ? [[.20,.22,.18,.21][n]] : [])];
   });
-  const headers = ["treatment_name", "sample_name", ...fields.map(field => field.key)];
+  const headers = ["treatment_name", "sample_name", ...fields.map(field => field.key), ...(type === "h2o2" ? ["Weight"] : [])];
   return makeCsv([headers, ...sampleRows]);
 }

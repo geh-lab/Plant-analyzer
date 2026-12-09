@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Beaker, BookOpen, Calculator, ChartNoAxesCombined, ChevronDown, FlaskConical, Microscope, TestTube } from "lucide-react";
 import { pageUrl } from "@/data/workspaces";
 import PageReturnLinks from "@/components/PageReturnLinks";
 import { getProtocols } from "@/data/absorbanceProtocols";
 import { Button } from "@/components/ui/button";
-import { assayGroups, assayName } from "@/data/assayDirectory";
+import { assayGroups } from "@/data/assayDirectory";
 import AssayFigureBench from "@/components/assay/AssayFigureBench";
 import { ReagentInventory, ReagentPreparation, ReagentStorage } from "@/components/assay/AssayReagents";
 import { getAssayReagents } from "@/data/assayReagents";
@@ -13,6 +13,12 @@ import { assayFigures, specimenSources } from "@/components/assay/assayFigures";
 import AbsorbanceGuide from "@/components/analysis/AbsorbanceGuide";
 import DilutionPlanner from "@/components/analysis/DilutionPlanner";
 import "./assay.css";
+import "./protocolCards.css";
+
+const methodIcons = {
+  total_phenol: Beaker, total_flavonoid: FlaskConical, glucosinolate: Microscope,
+  dpph_scavenging: Calculator, cat: FlaskConical, pod: Beaker, sod: Microscope, h2o2: Calculator,
+};
 
 function AssayDilutions({ id, config, en }) {
   const [drafts, setDrafts] = useState({});
@@ -20,11 +26,10 @@ function AssayDilutions({ id, config, en }) {
   function editDraft(patch) {
     setDrafts(current => ({ ...current, [id]: { ...current[id], ...patch } }));
   }
-  return <details className="method-planner">
-    <summary><h3>{en ? "Standard dilution planner" : "표준액 희석 계산기"}</h3><ChevronDown size={17} aria-hidden="true"/></summary>
-    {(id === "total_phenol" || id === "total_flavonoid") && <p>{en ? "The stock concentration shown here is an example from the original calculator. Use this plan only when it matches your stock." : "표시된 원액 농도는 기존 희석 계산기의 예시입니다. 실제 원액 농도가 같을 때 이 분주량을 사용하세요."}</p>}
+  return <section className="method-planner" aria-labelledby="dilution-heading">
+    <h3 id="dilution-heading"><ChartNoAxesCombined size={19} aria-hidden="true"/>{config.title || (en ? "Standard dilution planner" : "표준액 희석 계산기")}</h3>
     <DilutionPlanner config={config} en={en} draft={drafts[id]} onEdit={editDraft}/>
-  </details>;
+  </section>;
 }
 
 function ProtocolDetails({ id, protocol: p, en }) {
@@ -47,71 +52,68 @@ function ProtocolDetails({ id, protocol: p, en }) {
     };
   }, [id]);
   const figure = assayFigures[id];
+  const MethodIcon = methodIcons[id] || TestTube;
   const reagents = getAssayReagents(id, en ? "en" : "ko");
-  const references = [...(p.references || [])];
-  if (specimenSources[id]) references.push({
-    ...specimenSources[id], note: en ? "Source for the plant material diagram." : "식물 시료 모식도의 근거 자료입니다."
-  });
+  const specimenSource = specimenSources[id];
   return (
     <article style={{ "--method-ink": figure.ink, "--method-tint": figure.tint }} className="assay-detail" aria-labelledby="protocol-title">
       <header className="assay-detail-head" ref={header}>
-        <div className="assay-detail-intro">
-          <h2 id="protocol-title"><span className="assay-detail-code">{id === "h2o2" ? <>H<sub>2</sub>O<sub>2</sub></> : figure.code}</span><span className="assay-detail-name">{assayName(id, p, en)}</span></h2>
-          <div className="assay-detail-tools">
-            <dl className="assay-detail-measure">
-              <div><dt>{en ? "Wavelength" : "측정 파장"}</dt><dd>{p.wavelengths.join(" / ")} nm</dd></div>
-              <div><dt>{en ? "Output" : "결과 단위"}</dt><dd>{p.unit}</dd></div>
-            </dl>
-            <Button asChild className="assay-start"><Link to={`/results${en ? "_en" : ""}?analysis_type=${id}`}>{en ? "Analyze samples" : "시료 분석하기"} <ArrowRight size={16} aria-hidden="true"/></Link></Button>
-            <nav className="method-quick-links" aria-label={en ? "On this assay page" : "이 분석의 바로가기"}>
-              <a className="method-jump" href="#method-procedure">{en ? "Measurement steps" : "실험 방법"}<ChevronDown size={13} aria-hidden="true"/></a>
-              <a className="method-jump" href="#absorbance-reliability" onClick={() => {
-                const ranges = document.querySelector("#absorbance-reliability details");
-                if (ranges) ranges.open = true;
-              }}>{en ? "Reliability guide" : "측정 신뢰도"}<ChevronDown size={13} aria-hidden="true"/></a>
-            </nav>
+        <div className="protocol-heading">
+          <span className="protocol-symbol" aria-hidden="true"><MethodIcon size={25}/></span>
+          <div>
+            <h2 id="protocol-title">{p.title}</h2>
+            {p.subtitle && p.subtitle !== p.title && <p lang="en">{p.subtitle}</p>}
           </div>
+          <Button asChild className="assay-start"><Link to={`/results${en ? "_en" : ""}?analysis_type=${id}`}>{en ? "Analyze samples" : "분석하기"} <ArrowRight size={16} aria-hidden="true"/></Link></Button>
         </div>
-        <AssayFigureBench id={id} en={en}/>
       </header>
       <div className="method-panels">
         <div className="method-layout">
-          <AbsorbanceGuide en={en} analysisType={id} compact/>
           <div className="method-stack">
             <section id="method-procedure" tabIndex={-1} className="method-block method-procedure" aria-labelledby="method-procedure-heading">
-              <h3 id="method-procedure-heading">{en ? "Measurement procedure" : "실험 방법"}</h3>
-              {p.sourceReadout && <p>{p.sourceReadout}</p>}
+              <h3 id="method-procedure-heading"><TestTube size={18} aria-hidden="true"/>{en ? "Experimental protocol" : "실험 프로토콜"}</h3>
               <ol>{p.protocol.map((step, i) => <li key={i}>{step}</li>)}</ol>
+              {p.optionalFiltration && <p className="protocol-note">{p.optionalFiltration}</p>}
             </section>
-            <ReagentPreparation guide={reagents} en={en}/>
-          </div>
-          <div className="method-stack">
-            <ReagentInventory reagents={p.reagents} en={en}/>
-            <ReagentStorage handling={reagents?.handling || p.storage_conditions} en={en}/>
             <section className="method-block method-calculations" aria-labelledby="method-calculations-heading">
-              <h3 id="method-calculations-heading">{en ? "Calculations and interpretation" : "계산식과 결과 해석"}</h3>
+              <h3 id="method-calculations-heading"><Calculator size={18} aria-hidden="true"/>{en ? "Calculation formulas" : "계산 공식"}</h3>
               <div className="assay-equations">{p.formulas.map((item, i) => <div key={i}>{item}</div>)}</div>
               {p.interpretation && <p>{p.interpretation}</p>}
             </section>
+            <section className="method-block method-wavelengths">
+              <h3><Microscope size={18} aria-hidden="true"/>{en ? "Measurement wavelengths" : "측정 파장"}</h3>
+              <ul>{p.wavelengths.map(wavelength => <li key={wavelength}>{wavelength} nm</li>)}</ul>
+            </section>
+          </div>
+          <div className="method-stack">
+            <ReagentPreparation guide={reagents} en={en}/>
+            <ReagentStorage handling={reagents?.handling || p.storage_conditions} en={en}/>
           </div>
         </div>
+        <AssayDilutions id={id} config={p.standard_curve_config} en={en}/>
+        {p.references?.length > 0 && <section className="method-block assay-references" aria-labelledby="method-references-heading">
+          <h3 id="method-references-heading"><BookOpen size={18} aria-hidden="true"/>{en ? "References" : "참고문헌"}</h3>
+          <ul>{p.references.map(ref => <li key={ref.citation}>
+            <span>{ref.citation}</span>
+            {ref.note && <p>{ref.note}</p>}
+            {ref.href && <a href={ref.href} target="_blank" rel="noreferrer">{/\.pdf$/i.test(ref.href) ? "PDF" : en ? "Source" : "원문"}<ArrowUpRight size={12} aria-hidden="true"/></a>}
+            {ref.doi && <a href={`https://doi.org/${ref.doi}`} target="_blank" rel="noreferrer">DOI {ref.doi}<ArrowUpRight size={12} aria-hidden="true"/></a>}
+          </li>)}</ul>
+        </section>}
+        <AbsorbanceGuide en={en} analysisType={id} compact/>
       </div>
-      <AssayDilutions id={id} config={p.standard_curve_config} en={en}/>
       <div className="assay-appendix">
-        {p.writing_guide && <details><summary>{p.writing_guide.title}<ChevronDown size={16} aria-hidden="true"/></summary>{p.writing_guide.content.map((entry, i) => <p key={i}>{entry.text} {entry.note}</p>)}</details>}
-        {references.length > 0 && <details className="assay-references">
-          <summary>{en ? "References" : "참고 자료"}<ChevronDown size={16} aria-hidden="true"/></summary>
-          <ul>{references.map(ref => (
-            <li key={ref.citation}>
-              <span>{ref.citation}</span>
-              {ref.note && <p>{ref.note}</p>}
-              <div>
-                {ref.href && <a href={ref.href} target="_blank" rel="noreferrer">{/\.pdf$/i.test(ref.href) ? "PDF" : en ? "Source" : "원문"}<ArrowUpRight size={12} aria-hidden="true"/></a>}
-                {ref.doi && <a href={`https://doi.org/${ref.doi}`} target="_blank" rel="noreferrer">DOI<ArrowUpRight size={12} aria-hidden="true"/></a>}
-              </div>
-            </li>
-          ))}</ul>
+        <details key={id + "-figures"} className="method-illustrations">
+          <summary>{en ? "Assay and plant material diagrams" : "측정 원리와 식물 시료 모식도"}<ChevronDown size={16} aria-hidden="true"/></summary>
+          <AssayFigureBench id={id} en={en}/>
+          {specimenSource && <p>{en ? "Plant diagram source" : "식물 시료 모식도 출처"} · <a href={specimenSource.href || `https://doi.org/${specimenSource.doi}`} target="_blank" rel="noreferrer">{specimenSource.citation}<ArrowUpRight size={12} aria-hidden="true"/></a></p>}
+        </details>
+        {p.reagents?.length > 0 && <details key={id + "-reagents"}>
+          <summary>{en ? "Reagent list" : "필요 시약 목록"}<ChevronDown size={16} aria-hidden="true"/></summary>
+          <ReagentInventory reagents={p.reagents}/>
         </details>}
+        {p.writing_guide && <details><summary>{p.writing_guide.title}<ChevronDown size={16} aria-hidden="true"/></summary>{p.writing_guide.content.map((entry, i) => <p key={i}>{entry.text} {entry.note}</p>)}</details>}
+
       </div>
     </article>
   );

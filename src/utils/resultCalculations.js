@@ -4,10 +4,12 @@ import { calculateMda } from './mda.js';
 import { isCalibrationCurveHplcType } from '../data/hplcProtocols.js';
 import { numeric } from './resultData.js';
 
-import { ORIGINAL_METHOD, PREVIOUS_METHOD, UNKNOWN_METHOD, LAB_PDF_METHOD, defaultAbsorbanceMethod, sampleCalculationMethod } from './absorbanceMethods.js';
+import { ORIGINAL_METHOD, PREVIOUS_METHOD, UNKNOWN_METHOD, LAB_PDF_METHOD, SCREENSHOT_METHOD, defaultAbsorbanceMethod, sampleCalculationMethod } from './absorbanceMethods.js';
 import { calculateOriginalAbsorbance, originalCurveAssays, originalUnits } from './originalAbsorbance.js';
 
 import { calculateLabPdf, curveUnit, pdfAssaySettings, pdfResultUnit } from './labPdfAbsorbance.js';
+
+import { calculateReference, referenceSettings, referenceResultUnit } from './referenceAbsorbance.js';
 
 const units = {
   chlorophyll_a_b: 'mg/g DW', carotenoid: 'mg/g DW', total_phenol: 'mg GAE/g DW',
@@ -30,7 +32,7 @@ export function snapshotSampleCalibration(sample, type, oldParams = {}) {
   const snapshot = type === 'h2o2'
     ? { h2o2: { a: oldParams.h2o2?.a ?? null, b: oldParams.h2o2?.b ?? 0 } }
     : { std_a: oldParams.std_a ?? null, std_b: oldParams.std_b ?? 0 };
-  if (sampleCalculationMethod(sample) === LAB_PDF_METHOD) snapshot.std_unit = oldParams.std_unit ?? null;
+  if (type !== 'h2o2' && [LAB_PDF_METHOD,SCREENSHOT_METHOD].includes(sampleCalculationMethod(sample))) snapshot.std_unit = oldParams.std_unit ?? null;
   if (oldParams.plateCalibrationSource) snapshot.plateCalibrationSource = oldParams.plateCalibrationSource;
   return { ...sample, calibration_snapshot: snapshot };
 }
@@ -54,14 +56,14 @@ export function effectiveSampleParams(sample, workspace = {}) {
 // rows still follow editable original settings. Unidentified recorded values stay intact.
 export function preserveSavedMethod(sample, workspace = {}) {
   const method = sampleCalculationMethod(sample);
-  if ((method === PREVIOUS_METHOD || (method === ORIGINAL_METHOD && defaultAbsorbanceMethod(sample.analysis_type) === LAB_PDF_METHOD)) && !sample.calculation_parameters)
+  if (method !== UNKNOWN_METHOD && method !== defaultAbsorbanceMethod(sample.analysis_type) && !sample.calculation_parameters)
     return { ...sample, calculation_method: method, calculation_parameters: effectiveSampleParams(sample, workspace) };
   return sample.calculation_method === method ? sample : { ...sample, calculation_method: method };
 }
 
 // A concentration unit confirmed later belongs only to the matching file and fit.
 export function confirmSavedCurveUnit(sample, params) {
-  if (sampleCalculationMethod(sample) !== LAB_PDF_METHOD || sample.calculation_parameters) return sample;
+  if (![LAB_PDF_METHOD,SCREENSHOT_METHOD].includes(sampleCalculationMethod(sample)) || sample.calculation_parameters) return sample;
   const plate = sample.plate_import, source = params.plateCalibrationSource;
   if (!plate?.curve || !source?.curve || !plate.overrides || plate.overrides.std_unit || !curveUnit(params.std_unit)) return sample;
   const sameFit = ['key','subtractKey','a','b','r2','source','unit'].every(key => plate.curve[key] === source.curve[key])
@@ -75,6 +77,7 @@ export function reportedSampleParams(sample, workspace = {}) {
   const method = sampleCalculationMethod(sample);
   if (method === UNKNOWN_METHOD) return sample.calculation_parameters || {};
   const params = effectiveSampleParams(sample, workspace);
+  if (method === SCREENSHOT_METHOD) return referenceSettings(sample.analysis_type, params, sample);
   if (method === LAB_PDF_METHOD) return pdfAssaySettings(sample.analysis_type, params, sample);
   return params;
 }
@@ -97,7 +100,8 @@ function calculateKnownSample(sample, workspace, method) {
   const values = { ...sample.absorbance_values };
   const original = method === ORIGINAL_METHOD;
   const pdf = method === LAB_PDF_METHOD;
-  const unit = pdf ? pdfResultUnit(type,params) : (original && originalUnits[type]) || units[type] || '';
+  const reference = method === SCREENSHOT_METHOD;
+  const unit = reference ? referenceResultUnit(type) : pdf ? pdfResultUnit(type,params) : (original && originalUnits[type]) || units[type] || '';
   const invalid = issue => ({
     result: null, unit, issue,
     ...(type === 'chlorophyll_a_b' && { chl_a: null, chl_b: null, total_chl: null, carotenoid: null }),
@@ -119,8 +123,8 @@ function calculateKnownSample(sample, workspace, method) {
     if (x < low - 1e-9 || x > high + 1e-9) return invalid('outside_plate_curve');
   }
 
-  if (original || pdf) {
-    const calculator = pdf ? calculateLabPdf : calculateOriginalAbsorbance;
+  if (original || pdf || reference) {
+    const calculator = reference ? calculateReference : pdf ? calculateLabPdf : calculateOriginalAbsorbance;
     const measured = calculator(type, values, params, sample, unit, invalid);
     return Object.values(measured).some(n => typeof n === 'number' && !Number.isFinite(n)) ? invalid('invalid_params') : measured;
   }
@@ -189,6 +193,8 @@ export { hplcConcentration } from './hplcQuantification.js';
 export function resultIssue(issue, lang) {
   const terms = {
     confirm_sod_wavelength: ['실험 기록에서 SOD 판독 파장을 확인하세요', 'Confirm the SOD wavelength from the run record'],
+    confirm_peroxide_curve_unit: ['가져오기 미리보기에서 H₂O₂ 표준액의 농도 단위를 확인하세요', 'Confirm the peroxide standard unit in the workbook preview'],
+    confirm_mass_curve_unit: ['표준곡선의 질량 농도 단위를 확인하세요', 'Confirm the mass concentration unit of the standard curve'],
     confirm_standard_unit: ['표준곡선 농도 단위를 확인하세요', 'Confirm the standard-curve concentration unit'],
     enter_enzyme_volumes: ['실제 반응액과 효소 추출액 분주량을 입력하세요', 'Enter the reaction and extract aliquot volumes'],
     enter_dw_loading: ['건물중 기준을 계산하려면 추출액의 조직 상당량(mg DW/mL)을 입력하세요', 'Enter the dry tissue equivalent (mg DW/mL) to calculate activity per mg'],
@@ -218,7 +224,7 @@ export function absorbanceMetrics(type, unit, lang, method = (unit === 'mg SnE/g
     if (type === 'glucosinolate') return [['result',en ? 'Glucosinolate' : '글루코시놀레이트',unit]];
     if (type === 'anthocyanin') return [['result',en ? 'Anthocyanin' : '안토시아닌',unit]];
   }
-  if (method === ORIGINAL_METHOD) {
+  if (method === ORIGINAL_METHOD || method === SCREENSHOT_METHOD) {
     if (type === 'glucosinolate') return [['result', en ? 'Glucosinolate' : '글루코시놀레이트', unit]];
     if (type === 'anthocyanin') return [['result', en ? 'Anthocyanin' : '안토시아닌', unit]];
     if (type === 'sod') return [['result', en ? 'SOD activity' : 'SOD 활성', 'unit/mg DW'], ['inhibition', en ? 'NBT inhibition' : 'NBT 광환원 억제율', '% inhibition']];
