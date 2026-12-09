@@ -11,32 +11,27 @@ const config={selectedWells:new Set(["A1","A2"]),groups:{},names:{},defaultGroup
 test("plate curve uses the selected channel, original standards and sample-only scope",()=>{
   const sheet={layout:{A1:{label:"SPL1"},A2:{label:"SPL2"},B1:{label:"STD1",concentration:0},B2:{label:"STD2",concentration:1},B3:{label:"STD3",concentration:2}},
     metadata:{},blocks:[channel("415",415,{A1:.7,A2:1.2,B1:.1,B2:.5,B3:.9})]};
-  const preview=buildPlatePreview(sheet,"total_flavonoid");
+  const preview=buildPlatePreview(sheet,"total_flavonoid",{standardUnit:"μg/mL"});
   assert.equal(preview.calibration.overrides.std_a,.4);
   const samples=buildPlateSamples(preview,config);
   assert.equal(samples.length,2);
-  const workspace={std_a:2,std_b:0,extractVolume:2,dryMass:.02};
-  assert.ok(Math.abs(analyzeSample(samples[0],workspace).result-.15)<1e-10);
+  const workspace={std_a:2,std_b:0,std_unit:"μg/mL",extractVolume:2,dryMass:.02};
+  assert.ok(Math.abs(analyzeSample(samples[0],workspace).result-1.5)<1e-10);
   assert.equal(analyzeSample(samples[1],workspace).issue,"outside_plate_curve");
   assert.equal(effectiveSampleParams(samples[0],workspace).extractVolume,2);
   assert.equal(workspace.std_a,2);
-  assert.equal(analyzeSample({...samples[1],plate_import:null},workspace).result,.06);
+  assert.equal(analyzeSample({...samples[1],plate_import:null},workspace).result,.6);
 });
 
-test("DPPH pairs sample blanks only on explicit selection and excludes control wells",()=>{
+test("DPPH imports the original A517 and uses control wells; matched SPLC stays a separate raw well",()=>{
   const sheet={layout:{A1:{label:"SPL1"},A2:{label:"SPLC1"},A3:{label:"CTL1"}},blocks:[channel("517",517,{A1:.4,A2:.1,A3:.6})]};
-  const raw=buildPlatePreview(sheet,"dpph_scavenging");
-  assert.equal(raw.rows[0].values.sample_blank,undefined);
-  const paired=buildPlatePreview(sheet,"dpph_scavenging",{pairSampleBlanks:true});
-  const [record]=buildPlateSamples(paired,config);
-  assert.equal(record.absorbance_values.sample_blank,.1);
-  assert.equal(paired.sampleBlankPairs,1);
-  assert.equal(buildPlateSamples(paired,config).length,1);
-  assert.ok(Math.abs(analyzeSample(record).result-50)<1e-10);
-  assert.equal(record.plate_import.channels[1].well,"A2");
-  sheet.layout.B1={label:"SPLC1"};
-  const ambiguous=buildPlatePreview(sheet,"dpph_scavenging",{pairSampleBlanks:true});
-  assert.equal(ambiguous.rows[0].valid,false);
+  const preview=buildPlatePreview(sheet,"dpph_scavenging");
+  const samples=buildPlateSamples(preview,config);
+  assert.equal(samples.length,1);
+  assert.deepEqual(samples[0].absorbance_values,{"517":.4});
+  assert.equal(preview.rows.find(r=>r.well==="A2").role,"sample_blank");
+  assert.equal(samples[0].plate_import.channels.length,1);
+  near(analyzeSample(samples[0]).result,100/3);
 });
 
 test("nominal wavelengths require review and corrected outputs are kept distinct from raw AU",()=>{
@@ -101,19 +96,17 @@ test("Epoch phenol, flavonoid and peroxide standards match independent fits from
   }
 });
 
-test("sinigrin and anthocyanin curves use normalized concentrations and the selected optical signal",()=>{
+test("new glucosinolate and anthocyanin XLSX samples use original measurements even on plates containing standards",()=>{
   const gsl=standardPlate(425,[0,.01,.02],[.1,.4,.7],{concentrationUnit:"mg/mL"});
-  const {curve}=buildPlatePreview(gsl,"glucosinolate").calibration;
-  assert.deepEqual(curve.range,[0,20]);near(curve.a,.03);assert.equal(curve.unitAssumed,false);
   const antho=standardPlate(530,[0,10,20],[.2,.45,.55],{concentrationUnit:"mg/L"});
   antho.blocks.push(channel("600",600,{A1:.08,B1:.1,B2:.25,B3:.25}));
-  const cal=buildPlatePreview(antho,"anthocyanin").calibration;
-  assert.equal(cal.curve.key,"530");assert.equal(cal.curve.subtractKey,"600");
-  near(cal.curve.a,.01);near(cal.curve.b,.1);
-  assert.deepEqual(cal.wells,["B1","B2","B3"]);
-  gsl.metadata.concentrationUnit="mM";
-  const rejected=buildPlatePreview(gsl,"glucosinolate");
-  assert.equal(rejected.calibration,null); assert.match(rejected.calibrationStatus.reason.en,/unit/);
+  for(const [sheet,type,expected] of [[gsl,"glucosinolate",1.40+118.86*.2],[antho,"anthocyanin",(.2-.08)*2*449.2/(26900*.02)]]) {
+    const preview=buildPlatePreview(sheet,type);
+    assert.equal(preview.calibration,null);assert.equal(preview.calibrationStatus,undefined);
+    const [sample]=buildPlateSamples(preview,config);
+    assert.equal(sample.plate_import.overrides,undefined);
+    near(analyzeSample(sample,{std_a:12,std_b:8}).result,expected);
+  }
 });
 
 test("reported-only linear curves require an unambiguous signal and preserve missing bounds and fit quality",()=>{
@@ -134,15 +127,61 @@ test("reported-only linear curves require an unambiguous signal and preserve mis
   reported.formula="Y=A*X^2+B";assert.equal(buildPlatePreview(sheet,"total_flavonoid",{repeat:2}).calibration,null);
 });
 
-test("standards absent from a raw/corrected GSL or anthocyanin plate do not produce a calibration",()=>{
-  const gsl=standardPlate(425,[],[]);gsl.blocks.push(channel("Corrected [425]",425,{A1:.4},1,"corrected"));
-  for(const signal of ["raw","corrected"]) {
-    const p=buildPlatePreview(gsl,"glucosinolate",{signal});
-    assert.equal(p.calibration,null);assert.equal(p.calibrationStatus.state,"unavailable");assert.ok(p.calibrationStatus.reason.ko);
+test("reader equations stay visible as provenance but never supply the new GSL or anthocyanin result",()=>{
+  const gsl=standardPlate(425,[],[]);
+  gsl.blocks.push(channel("Corrected [425]",425,{A1:.4},1,"corrected"));
+  const antho=standardPlate(530,[],[]);
+  antho.blocks.push(channel("600",600,{A1:.08}));
+  for(const [sheet,type,signal] of [[gsl,"glucosinolate","425"],[antho,"anthocyanin","A530 − A600"]]) {
+    sheet.curves=[{name:"StdCurve",formula:"Y=A*X+B",slope:.1,intercept:.2,signal}];
+    const p=buildPlatePreview(sheet,type);assert.equal(p.calibration,null);assert.equal(p.calibrationStatus,undefined);
+    assert.deepEqual(p.reportedCurve,sheet.curves[0]);
   }
-  const antho=standardPlate(530,[],[]);antho.blocks.push(channel("600",600,{A1:.08}));
-  antho.curves=[{name:"StdCurve",formula:"Y=A*X+B",slope:.1,intercept:.2}];
-  assert.equal(buildPlatePreview(antho,"anthocyanin").calibration,null);
-  antho.curves[0].signal="A530 − A600";
-  assert.equal(buildPlatePreview(antho,"anthocyanin").calibration.curve.subtractKey,"600");
+});
+
+test('a phenol or flavonoid file has its own confirmed concentration unit, without borrowing one from another fit',()=>{
+  const file=standardPlate(765,[0,10,20],[.1,.2,.3]);
+  const base=buildPlatePreview(file,'total_phenol');
+  assert.equal(base.calibration.curve.unit,null);
+  assert.equal(base.calibration.overrides.std_unit,null);
+  const [row]=buildPlateSamples(base,config);
+  assert.equal(analyzeSample(row,{std_unit:'mg/mL'}).issue,'confirm_standard_unit');
+  const confirmed=buildPlatePreview(file,'total_phenol',{standardUnit:'μM'});
+  near(confirmed.calibration.curve.a,.01);
+  assert.equal(confirmed.calibration.curve.unitConfirmed,true);
+  const [confirmedRow]=buildPlateSamples(confirmed,config);
+  near(analyzeSample(confirmedRow,{std_unit:'mg/mL'}).result,10);
+  assert.equal(analyzeSample(confirmedRow).unit,'μM');
+  file.metadata.concentrationUnit='µM';
+  const declared=buildPlatePreview(file,'total_phenol');
+  assert.equal(declared.calibration.curve.unitAssumed,false);
+  near(declared.calibration.curve.a,10);assert.equal(declared.calibration.overrides.std_unit,'mM');
+});
+
+test('SOD uses a recorded optical channel and matching light control; dark wells remain separate records',()=>{
+  const sheet={layout:{A1:{label:'SPL1'},B1:{label:'Light'},C1:{label:'Dark'}},blocks:[
+    channel('560',560,{A1:.3,B1:.8,C1:.1}),channel('517',517,{A1:.19,B1:.5,C1:.1})
+  ]};
+  const unconfirmed=buildPlatePreview(sheet,'sod');
+  assert.equal(unconfirmed.calibration,null);
+  const [raw]=buildPlateSamples(unconfirmed,config);assert.deepEqual(raw.absorbance_values,{'560':.3,'517':.19});
+  assert.equal(analyzeSample(raw).issue,'confirm_sod_wavelength');
+  const p=buildPlatePreview(sheet,'sod',{sodWavelength:'517'});
+  assert.deepEqual(p.calibration.overrides.sod,{wavelength:'517',light_control_abs:.5});
+  assert.deepEqual(p.calibration.wells,['B1']);
+  const [sample]=buildPlateSamples(p,config);near(analyzeSample(sample).inhibition,62);
+  sheet.blocks.pop();
+  assert.equal(buildPlatePreview(sheet,'sod',{sodWavelength:'517'}).calibration,null);
+});
+
+test('enzyme plate slopes retain sign; quality-control blanks never replace a PDF sample rate',()=>{
+  for (const [type,lambda,readings] of [['cat',240,[.7,.6,.5]],['pod',470,[.2,.3,.4]]]) {
+    const sheet={layout:{A1:{label:'SPL1'},B1:{label:'BLK1'},C1:{label:'CTL1'}},kinetics:[{
+      wavelength:lambda,kind:'raw',times:[0,30,60],values:{A1:readings,B1:[.1,.11,.12],C1:[.6,.57,.55]}
+    }]};
+    const p=buildPlatePreview(sheet,type),[record]=buildPlateSamples(p,config);
+    assert.equal(p.calibration,null);near(record.absorbance_values.sample_slope,type==='cat'?-.2:.2);
+    assert.equal(record.plate_import.fit.wavelength,lambda);assert.equal(record.plate_import.fit.unit,'ΔA/min');
+    assert.equal(record.plate_import.overrides,undefined);
+  }
 });

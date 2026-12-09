@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeSample, effectiveSampleParams, hplcConcentration, mergeCalibrationParams, snapshotSampleCalibration } from '../src/utils/resultCalculations.js';
+import { PREVIOUS_METHOD, ORIGINAL_METHOD } from '../src/utils/absorbanceMethods.js';
 import { summarize, makeCsv } from '../src/utils/resultData.js';
 
 test('MDA concentrations use both readings and measured path length', () => {
@@ -17,12 +18,12 @@ test('MDA concentrations use both readings and measured path length', () => {
 });
 
 test('absorbance requires measured inputs and a valid calibration', () => {
-  const sample = { analysis_type: 'total_phenol', absorbance_values: { 765: .5 } };
+  const sample = { calculation_method:ORIGINAL_METHOD, analysis_type: 'total_phenol', absorbance_values: { 765: .5 } };
   assert.equal(analyzeSample(sample).result, null);
   assert.equal(analyzeSample(sample, { std_a: .2, std_b: .1 }).result, .2);
   assert.equal(analyzeSample({ ...sample, absorbance_values: {} }, { std_a: .2 }).result, null);
-  assert.ok(Math.abs(analyzeSample({ analysis_type: 'cat', absorbance_values: { 240: -.05 } }, { cat: { h2o2_control_slope: -.01 } }).result - (.04 / .0436) * (200 / 3) * (2 / 20)) < 1e-10);
-  assert.equal(analyzeSample({ analysis_type: 'h2o2', absorbance_values: { 390: .5 } }, { h2o2: { a: .5 } }).result_fw, null);
+  assert.ok(Math.abs(analyzeSample({ calculation_method:ORIGINAL_METHOD, analysis_type: 'cat', absorbance_values: { 240: -.05 } }, { cat: { h2o2_control_slope: -.01 } }).result - .04 * 152.9) < 1e-10);
+  assert.equal(analyzeSample({ analysis_type: 'h2o2', absorbance_values: { 390: .5 } }, { h2o2: { a: .5 } }).result_fw, 100);
 });
 
 test('workbook calibration merges only the supplied coefficients into flat or nested settings', () => {
@@ -72,6 +73,7 @@ test('legacy records missing a slope stay unquantified after a valid file curve 
     [{analysis_type:'h2o2', absorbance_values:{390:1}}, {h2o2:{a:2,b:0}}, {h2o2:{a:null,b:0}}],
   ];
   for (const [sample, next, expected] of entries) {
+    sample.calculation_method = ORIGINAL_METHOD;
     const frozen = snapshotSampleCalibration(sample, sample.analysis_type, {});
     assert.deepEqual(frozen.calibration_snapshot, expected);
     assert.equal(analyzeSample(frozen, next).issue, 'invalid_curve');
@@ -83,10 +85,10 @@ test('HPLC handles external calibration, reference ratios and invalid mass', () 
   const params = { X_a: 10, X_b: 200, extractionVolume: 10, sampleWeight: .2, dilutionFactor: 2 };
   const row = { compound: 'X', area: 1200 };
   assert.equal(hplcConcentration(row, params, 'phenol'), 10);
-  assert.equal(hplcConcentration({ ...row, area: 0 }, params, 'phenol'), null);
+  assert.equal(hplcConcentration({ ...row, area: 0 }, params, 'phenol'), 0);
   assert.equal(hplcConcentration({ ...row, area: null }, params, 'phenol'), null);
   assert.equal(hplcConcentration(row, { ...params, sampleWeight: 0 }, 'phenol'), null);
-  assert.equal(hplcConcentration({ ...row, area: 12 }, { standardArea: 24, molecularWeight: 125, sampleWeight: 1 }, 'glucosinolate'), null);
+  assert.equal(hplcConcentration({ ...row, area: 12 }, { standardArea: 24, molecularWeight: 125, sampleWeight: 1 }, 'glucosinolate'), 2);
 });
 
 test('summary counts real zeroes, omits unavailable readings and reports sample uncertainty', () => {
@@ -106,9 +108,9 @@ test('CSV distinguishes zero from missing values and quotes arbitrary sample nam
   assert.equal(makeCsv([['a,",b', 'f\ng', '=1+1', 0, null]]), '\uFEFF"a,"",b","f\ng","\'=1+1",0,');
 });
 
-test('oxidative assays retain calibration basis, mass balance and endpoint semantics', () => {
+test('archived Studio oxidative assays retain calibration basis, mass balance and endpoint semantics', () => {
   const calc = (type, values, p = {}, extra = {}) => analyzeSample({
-    analysis_type: type, absorbance_values: values, ...extra
+    calculation_method: PREVIOUS_METHOD, analysis_type: type, absorbance_values: values, ...extra
   }, { [type]: p });
   const close = (observed, wanted) => assert.ok(Math.abs(observed - wanted) < 1e-9, String(observed));
   close(calc('cat', {240: -.0536}, {control_slope: -.01, l: 1, DF: 1}).result, 200 / 3 * 2 / 20);

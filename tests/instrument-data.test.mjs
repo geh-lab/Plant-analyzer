@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   parseGasExchange,
   kjeldahlNitrogen,
+  originalKjeldahlNitrogen,
 } from "../src/utils/instrumentData.js";
 import {
   parsePeakPdfLines,
@@ -11,6 +12,12 @@ import {
   hplcFileInfo,
 } from "../src/utils/hplcPeaks.js";
 
+test("original Kjeldahl worksheet uses its fixed factor for 0.1 g and 0.05 N", () => {
+  assert.equal(originalKjeldahlNitrogen("3"), 3 * 0.7);
+  assert.equal(originalKjeldahlNitrogen("0"), 0);
+  assert.equal(originalKjeldahlNitrogen(""), null);
+  assert.equal(originalKjeldahlNitrogen("-1"), null);
+});
 test("Kjeldahl corrects for the blank, accepts a measured zero and rejects invalid denominators", () => {
   const sample = { sample: 2.1, blank: 0.1, normality: 0.05, mass: 0.1 };
   assert.ok(Math.abs(kjeldahlNitrogen(sample) - 1.4007) < 1e-9);
@@ -101,7 +108,7 @@ import {
 } from "../src/utils/hplcQuantification.js";
 import { HPLC_PROTOCOLS } from "../src/data/hplcProtocols.js";
 
-test("desulfated peaks use a sample-specific internal-standard amount, dry mass and analyte-to-standard factors", () => {
+test("saved desulfated-peak method uses a sample-specific internal-standard amount, dry mass and analyte-to-standard factors", () => {
   const params = {
     method: "desulfo-is",
     standardCompound: "Glucotropaeolin",
@@ -143,7 +150,7 @@ test("desulfated peaks use a sample-specific internal-standard amount, dry mass 
       { standardArea: 12, sampleWeight: 1, molecularWeight: 300 },
       "glucosinolate",
     ),
-    null,
+    100 / 12 * 0.5 / 300 * 1000,
   );
 });
 test("compound-specific calibration resolves individual slopes, intercepts and sample dilution", () => {
@@ -161,7 +168,7 @@ test("compound-specific calibration resolves individual slopes, intercepts and s
   assert.ok(Math.abs(get("Arbutin", 200) - 1.5) < 1e-10);
   assert.ok(Math.abs(get("Rutin", 200) - 0.57) < 1e-10);
   assert.equal(get("Arbutin", 100), 0);
-  assert.equal(get("Arbutin", 99), null);
+  assert.equal(get("Arbutin", 99), 0);
   assert.equal(get("Another", 200), null);
 });
 test("all HPLC method families expose the same primary references in Korean and English", () => {
@@ -207,4 +214,22 @@ test("HPLC and absorbance GSL calibrations cannot overwrite one another or their
   store.set("calc_params_" + type, color);
   assert.deepEqual(readHplcParameters(type, read), {});
   assert.deepEqual(readAbsorbanceParameters(type, read), color);
+});
+
+test("original RT matching uses the closest peak in the same integer minute, with the first tie retained", () => {
+  const file = { name: "leaf.csv", rawPeaks: [{ rt: 5.01, area: 99 }, { rt: 4.2, area: 12 }] };
+  const matched = rematchHplcFile(file, { A: 4.96, B: 4.4 });
+  assert.deepEqual(matched.processedResults.map(r=>r.area), [12,12]);
+  assert.equal(matched.processedResults[0].matchStatus, "shared-original");
+  assert.equal(rematchHplcFile({...file,tolerance:0.1}, {A:4.96}).processedResults[0].area, 99);
+  const ties={rawPeaks:[{rt:1.25,area:1},{rt:1.75,area:2}]};
+  assert.equal(rematchHplcFile(ties,{A:1.5}).processedResults[0].area,1);
+});
+
+test("restored HPLC phenol targets keep the original ambiguous name separate from 4-hydroxybenzoic acid", () => {
+  assert.equal(HPLC_PROTOCOLS.phenol.ko.compounds.length,15);
+  for (const name of ["4-Hydroxybenzoic acid","4-Hydroxy-3-benzoic acid"]) {
+    assert(HPLC_PROTOCOLS.phenol.en.compounds.includes(name));
+    assert.equal(hplcConcentration({compound:name,area:10},{[name+"_a"]:2,sampleWeight:1,extractionVolume:2},"phenol"),0.01);
+  }
 });

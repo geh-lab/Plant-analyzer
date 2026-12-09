@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { assayTemplate, readAssayCsv } from '../src/utils/assayCsv.js';
+import { analyzeSample } from '../src/utils/resultCalculations.js';
+import { makeCsv } from '../src/utils/resultData.js';
+import { defaultAbsorbanceMethod, LAB_PDF_METHOD, ORIGINAL_METHOD, PREVIOUS_METHOD, UNKNOWN_METHOD } from '../src/utils/absorbanceMethods.js';
+import { plottedResult, resultCohorts } from '../src/utils/absorbanceResultView.js';
+import { exampleAbsorbance } from '../src/components/results/exampleReadings.js';
+
+test('anthocyanin template uses actual paired wavelengths and CSV archives retain their original per-sample equation', () => {
+  const [sample] = readAssayCsv(assayTemplate('anthocyanin'),'anthocyanin','en');
+  assert.equal(sample.calculation_method,LAB_PDF_METHOD);
+  const current = analyzeSample(sample,{std_a:200,std_b:10});
+  assert.equal(current.unit,'mg/g');
+  assert.ok(Math.abs(current.result-(.283-.063)*2*449.2/(26900*.02))<1e-12);
+  const oldCsv = makeCsv([['Sample Name','Treatment Name','530','600','C3G equivalents (mg C3G eq./g DW)','QC','Calculation parameters'],
+    ['Leaf A','T',.53,.03, .25,'OK',JSON.stringify({std_a:.2,std_b:0,extractVolume:2,dryMass:.02})]]);
+  const [old] = readAssayCsv(oldCsv,'anthocyanin','en');
+  assert.equal(old.calculation_method,PREVIOUS_METHOD);
+  const oldResult = analyzeSample(old,{std_a:100});
+  assert.equal(oldResult.unit,'mg C3G eq./g DW');assert.ok(Math.abs(oldResult.result-.25)<1e-12);
+  const groups=resultCohorts([{...old,...oldResult},{...sample,...current}],'anthocyanin','en');
+  assert.deepEqual(groups.map(g=>g.unit),['mg/g','mg C3G eq./g DW']);
+  assert.ok(groups.every(g=>g.samples.length===1));
+});
+
+test('original and earlier calculations stay in separate figure cohorts even with identical units',()=>{
+  const groups=resultCohorts([ORIGINAL_METHOD,PREVIOUS_METHOD].map(method=>({
+    analysis_type:'cat',calculation_method:method,unit:'μmol/min/mg DW',result:5
+  })),'cat','ko');
+  assert.equal(groups.length,2);assert.notEqual(groups[0].id,groups[1].id);
+  const [missing]=readAssayCsv(makeCsv([['Sample Name','Treatment Name','530','600','Result unit','Recorded result','Calculation method','Calculation parameters','QC'],
+    ['Legacy','G',null,null,'a.u.',7,UNKNOWN_METHOD,'{}','Unknown']]),'anthocyanin');
+  assert.equal(analyzeSample(missing).result,7);assert.equal(analyzeSample(missing).unit,'a.u.');
+  assert.equal(plottedResult({result_fw:5,freshWeightFallback:true},'result_fw'),null);
+  assert.equal(plottedResult({result_fw:5,freshWeightFallback:false},'result_fw'),5);
+});
+
+test('each absorbance example is for its selected assay and uses the real calculation engine',()=>{
+  const assays=['chlorophyll_a_b','carotenoid','total_flavonoid','total_phenol','glucosinolate','anthocyanin','cat','pod','sod','h2o2','dpph_scavenging','mda'];
+  for (const lang of ['ko','en']) for (const assay of assays) {
+    const samples=exampleAbsorbance(lang,assay);
+    assert.equal(samples.length,10);
+    for (const s of samples) {
+      assert.equal(s.analysis_type,assay);assert.equal(s.calculation_method,defaultAbsorbanceMethod(assay));
+      assert.ok(Number.isFinite(s.result),assay+' must have a numeric example');
+      assert.ok(!s.issue,assay+' unexpected issue '+s.issue);
+    }
+  }
+});

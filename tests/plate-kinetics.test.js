@@ -157,7 +157,7 @@ test("SOD repeats are channels; roles use explicit layout and independent disjoi
   assert.ok(Math.abs(params.dark_blank_abs - 0.15) < 1e-12);
   near(
     calculateSodActivity({ 560: values.A1 }, { sod: params }).result,
-    100 * (1 - (0.45 - 0.15) / (0.85 - 0.15)),
+    0.02 * 100 * (1 - (0.45 - 0.15) / (0.85 - 0.15)),
   );
   assert.equal(
     calculateSodActivity({ 560: 0.1 }, { sod: params }).issue,

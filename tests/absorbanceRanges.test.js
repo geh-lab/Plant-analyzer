@@ -9,7 +9,7 @@ test("AU guide resolves exact endpoints without gaps and ignores missing reading
 });
 
 test("AU guidance covers every assay and distinguishes pigment cuvettes, blanks, rates and calibration", () => {
-  const scopes = {chlorophyll_a_b: "0.3–0.85", total_phenol: "gallic acid", total_flavonoid: "quercetin", glucosinolate: "sinigrin", h2o2: "H₂O₂/KI", anthocyanin: "C3G", mda: "A532 − A600", cat: "control slope minus the sample", pod: "sample slope minus the blank", sod: "50%", dpph_scavenging: "scavenging (%)"};
+  const scopes = {chlorophyll_a_b: "0.3–0.85", total_phenol: "gallic acid", total_flavonoid: "quercetin", glucosinolate: "118.86", h2o2: "H₂O₂/KI", anthocyanin: "A530 − A600", mda: "A532 − A600", cat: "initial decrease in A240", pod: "initial rise in A470", sod: "517 nm", dpph_scavenging: "scavenging (%)"};
   for (const [id, term] of Object.entries(scopes)) {
     const scope = absorbanceScope(id);
     assert.ok(scope.note[1].includes(term));
