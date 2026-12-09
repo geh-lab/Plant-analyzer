@@ -4,6 +4,21 @@ import { getAssayReagents } from "../src/data/assayReagents.js";
 import { pigmentProtocols } from "../src/data/pigmentProtocols.js";
 import { oxidativeProtocols } from "../src/data/oxidativeProtocols.js";
 
+test("SOD lists the reaction buffer separately from extraction PBS and preserves the storage choices", () => {
+  for (const [lang, sodium] of [["ko", /인산나트륨/], ["en", /sodium phosphate/i]]) {
+    const sod = oxidativeProtocols(lang).sod;
+    assert.ok(sod.reagents.some(name => /50 mM PBS/.test(name)));
+    assert.ok(sod.reagents.some(name => sodium.test(name) && /50 mM/.test(name) && /pH 7\.0/.test(name)));
+    assert.equal(sod.recipes.length, 6);
+  }
+  const storage = oxidativeProtocols("en").sod.storage_conditions;
+  const riboflavin = storage.find(text => text.startsWith("Riboflavin:"));
+  const nbt = storage.find(text => text.startsWith("NBT:"));
+  assert.match(riboflavin, /amber or foil-wrapped.*prompt use.*recommended/);
+  assert.match(nbt, /4 °C.*dark.*amber or foil-wrapped.*recommended/);
+  assert.doesNotMatch(nbt, /immediat|prompt/);
+});
+
 test("both translations preserve the worksheet preparation amounts, vessels, controls and units", () => {
   for (const lang of ["ko", "en"]) {
     const pigments = pigmentProtocols(lang);
@@ -26,8 +41,16 @@ test("both translations preserve the worksheet preparation amounts, vessels, con
     assert.match(pigments.glucosinolate.preparationNote,/36\.5 mg/);
     assert.match(pigments.dpph_scavenging.recipes[1].prep,/200 mg/);
     for (const [k,method] of Object.entries(assays)) {
+      const readout = lang === "en" ? /200 µL per well/ : /웰당 200 µL/;
+      assert.ok(method.protocol.some(step => readout.test(step)), k + " " + lang);
       const reagent = getAssayReagents(k,lang);
-      assert.equal(reagent.recipes.length, method.reagents.length,k);
+      if (["total_phenol","total_flavonoid","glucosinolate"].includes(k)) {
+        assert.ok(method.reagents.includes("90% MeOH"),k);
+        assert.ok(method.reagents.some(name => /증류수|distilled water/i.test(name)),k);
+        assert.equal(reagent.recipes.length + 2,method.reagents.length,k);
+      } else {
+        assert.equal(reagent.recipes.length, method.reagents.length,k);
+      }
       assert.ok(reagent.handling.length > 0,k);
       if (["cat","pod","sod","h2o2"].includes(k)) assert.match(method.optionalFiltration,/0\.45 µm/);
       else assert.equal(method.optionalFiltration,undefined,k);

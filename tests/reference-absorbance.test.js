@@ -49,6 +49,20 @@ test('each enzyme uses its own measured control, correction sign and per-assay d
   assert.equal(calc('sod',{560:.45},{sod:{light_control_abs:.8}}).result,null);
 });
 
+test('per-sample control alone supports custom optical path and dilution and survives export',()=>{
+  for (const [type, sampleSlope, key, referenceSlope, factor] of [
+    ['cat', -.0732, 'h2o2_control_slope', -.0066, 152.9],
+    ['pod', .118, 'blank_slope', .0132, .0376]
+  ]) {
+    const settings = { [type]:{[key]:null,pathlength:.62,dilutionFactor:2.5} };
+    const measured = sample(type,{sample_slope:sampleSlope,[key]:referenceSlope});
+    const rate = type === 'cat' ? referenceSlope - sampleSlope : sampleSlope - referenceSlope;
+    close(analyzeSample(measured,settings).result,rate*factor/.62*2.5);
+    assert.equal(reportedSampleParams(measured,settings)[type][key],referenceSlope);
+    assert.equal(analyzeSample(sample(type,{sample_slope:sampleSlope}),settings).result,null);
+  }
+});
+
 test('peroxide DW/FW use actual measured fresh mass for current results only',()=>{
   const p={h2o2:{a:.5,b:.1,vol:2,dw:.02}};
   const h=calc('h2o2',{390:.3},p);

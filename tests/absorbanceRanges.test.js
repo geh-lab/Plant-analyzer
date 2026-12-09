@@ -30,6 +30,10 @@ test("manual input guidance covers only measured channels and interprets a low b
     assert.match(readingFeedback(assay, "600", 0, true).text, /background wavelength/i);
     assert.equal(readingFeedback(assay, "600", 3, true).tone, "high");
   }
-  for (const assay of ["chlorophyll_a_b", "carotenoid"]) assert.match(readingFeedback(assay, "665.2", 0.2, true).text, /cuvette/i);
+  for (const assay of ["chlorophyll_a_b", "carotenoid"]) {
+    assert.match(readingFeedback(assay, "665.2", 0.2, true).text, /cuvette/i);
+    assert.equal(readingFeedback(assay, "665.2", 2.3).tone, "high");
+    assert.equal(readingFeedback(assay, "652.4", .04).tone, "low");
+  }
   assert.match(readingFeedback("mda", "532", 0.2).text, /실험실 참고/);
 });

@@ -103,6 +103,10 @@ test("new glucosinolate and anthocyanin XLSX samples use original measurements e
   for(const [sheet,type,expected] of [[gsl,"glucosinolate",1.40+118.86*.2],[antho,"anthocyanin",(.2-.08)*2*449.2/(26900*.02)]]) {
     const preview=buildPlatePreview(sheet,type);
     assert.equal(preview.calibration,null);assert.equal(preview.calibrationStatus,undefined);
+    if (type === "anthocyanin") for (const lang of ["ko","en"]) {
+      const notices=preview.notices.map(n=>n[lang]).join(" ");
+      assert.match(notices,/200 µL/);assert.match(notices,/96/);assert.doesNotMatch(notices,/cuvette|큐벳/i);
+    }
     const [sample]=buildPlateSamples(preview,config);
     assert.equal(sample.plate_import.overrides,undefined);
     near(analyzeSample(sample,{std_a:12,std_b:8}).result,expected);
@@ -137,6 +141,17 @@ test("reader equations stay visible as provenance but never supply the new GSL o
     const p=buildPlatePreview(sheet,type);assert.equal(p.calibration,null);assert.equal(p.calibrationStatus,undefined);
     assert.deepEqual(p.reportedCurve,sheet.curves[0]);
   }
+});
+
+test("plate guidance distinguishes the matched reader equation from other reported signals", () => {
+  const sheet=standardPlate(415,[],[]);
+  const other={name:"Other",formula:"Y=A*X+B",slope:.2,intercept:.02,unit:"mg/L",signal:"765"};
+  const used={...other,name:"Matching",signal:"415",slope:.4};
+  sheet.curves=[other,used];
+  assert.equal(buildPlatePreview(sheet,"total_flavonoid").calibration.reader, used);
+  const standardSheet=standardPlate(415,[0,10,20],[.1,.2,.3]);
+  standardSheet.curves=[other,used];
+  assert.equal(buildPlatePreview(standardSheet,"total_flavonoid").calibration.reader,null);
 });
 
 test('a phenol or flavonoid file has its own confirmed concentration unit, without borrowing one from another fit',()=>{
