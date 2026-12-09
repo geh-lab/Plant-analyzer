@@ -1,0 +1,1 @@
+import{j as o}from"./index-Bu6k4pM8.js";import r from"./Home-DOv4tc6V.js";import"./PageReturnLinks-D89d50DK.js";import"./arrow-left-BNfgShFo.js";/* empty css              */function p(){return o.jsx(r,{lang:"en"})}export{p as default};
