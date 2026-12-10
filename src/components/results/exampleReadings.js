@@ -57,7 +57,7 @@ export function exampleAbsorbance(lang, type = 'mda') {
   return exampleSamples(lang).map(s => {
     const sample = {
       analysis_type:type, calculation_method:defaultAbsorbanceMethod(type),
-      sample_name:s.name, treatment_name:s.group, absorbance_values:exampleReadings(type,s.signal),
+      sample_name:s.name, treatment_name:s.group, replicate:s.replicate, absorbance_values:exampleReadings(type,s.signal),
       ...(type === 'h2o2' ? {weight:.2} : {})
     };
     return {...sample, ...analyzeSample(sample,exampleSettings[type])};

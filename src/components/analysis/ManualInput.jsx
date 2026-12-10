@@ -9,15 +9,17 @@ import "@/pages/assay.css";
 export default function ManualInput({ analysisType, onSaveSample, lang = "ko" }) {
   const en = lang === "en";
   const [group, setGroup] = useState("");
-  const [name, setName] = useState("");
+  const [replicate, setReplicate] = useState("");
   const [weight, setWeight] = useState("");
   const [readings, setReadings] = useState({});
   const [feedback, setFeedback] = useState("");
   const fields = getMeasurementFields(analysisType, lang);
   function save(e) {
     e.preventDefault();
-    if (!group.trim() || !name.trim()) {
-      setFeedback(en ? "Enter a treatment and sample name." : "처리구와 시료명을 입력하세요.");
+    const treatment = group.trim();
+    const replicateLabel = replicate.trim();
+    if (!treatment || !replicateLabel) {
+      setFeedback(en ? "Enter a treatment and replicate." : "처리구와 반복수를 입력하세요.");
       return;
     }
     const values = {};
@@ -27,14 +29,14 @@ export default function ManualInput({ analysisType, onSaveSample, lang = "ko" })
       if (value === "" || !Number.isFinite(Number(value))) return;
       values[field.key] = Number(value);
     }
-    const sample = { treatment_name: group.trim(), sample_name: name.trim(), analysis_type: analysisType, absorbance_values: values };
+    const sample = { treatment_name: treatment, sample_name: treatment, replicate: replicateLabel, analysis_type: analysisType, absorbance_values: values };
     if (analysisType === "h2o2" && weight) {
       if (Number(weight) <= 0) { setFeedback(en ? "Enter a positive fresh weight." : "생체중을 양수로 입력하세요."); return; }
       sample.weight = Number(weight);
     }
     onSaveSample(sample, false);
-    setFeedback(en ? `Added ${name.trim()}.` : `${name.trim()} 시료를 추가했습니다.`);
-    setName("");
+    setFeedback(en ? `Added ${treatment} · ${replicateLabel}.` : `${treatment} · ${replicateLabel} 시료를 추가했습니다.`);
+    setReplicate("");
     setReadings({});
     setWeight("");
   }
@@ -42,7 +44,7 @@ export default function ManualInput({ analysisType, onSaveSample, lang = "ko" })
     <form className="assay-form" onSubmit={save}>
       <div className="assay-form-fields">
         <label>{en ? "Treatment" : "처리구"}<Input required value={group} onChange={e => setGroup(e.target.value)} placeholder="Control" /></label>
-        <label>{en ? "Sample / replicate" : "시료명 / 반복"}<Input required value={name} onChange={e => setName(e.target.value)} placeholder="Rep1" /></label>
+        <label>{en ? "Replicate" : "반복수"}<Input required value={replicate} onChange={e => setReplicate(e.target.value)} placeholder="Rep1" /></label>
       </div>
       <div className="assay-form-fields">
         {fields.map(field => {

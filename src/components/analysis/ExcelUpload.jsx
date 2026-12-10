@@ -107,7 +107,8 @@ export default function ExcelUpload({ analysisType, onSamplesUploaded, onCalibra
         <Button type="button" variant="outline" onClick={downloadTemplate}><Download aria-hidden="true"/>{t("CSV 양식 다운로드", "Download CSV template")}</Button>
       </div>
       <details className="plate-csv-help"><summary>{t("CSV 양식의 열", "CSV template columns")}</summary>
-        <p>{t("필수 열", "Required columns")} · treatment_name, sample_name, {getMeasurementFields(analysisType, lang).filter(f => !f.optional).map(f => f.key).join(", ")}</p>
+        <p>{t("기본 양식", "Template")} · treatment_name, replicate, {getMeasurementFields(analysisType, lang).filter(f => !f.optional).map(f => f.key).join(", ")}</p>
+        <p>{t("처리구는 treatment_name, 반복은 replicate에 입력하세요. 별도 시료명은 sample_name에 입력할 수 있습니다. 기존 시료명이 있으면 반복은 비워도 됩니다.", "Enter the treatment in treatment_name and the replicate in replicate. Use sample_name for a separate sample ID. A row with a sample name can leave replicate blank.")}</p>
         {["cat","pod"].includes(analysisType) && <p>{t(
           "sample_slope에는 반응의 선형 구간에서 구한 부호 있는 분당 흡광도 변화(ΔA/min)를 입력하세요.",
           "Enter the signed change in absorbance per minute (ΔA/min) over the linear part of the reaction in sample_slope."

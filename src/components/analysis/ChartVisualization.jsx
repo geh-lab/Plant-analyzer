@@ -6,6 +6,7 @@ import { exampleAbsorbance, exampleBasis } from '@/components/results/exampleRea
 import { absorbanceMetrics } from '@/utils/resultCalculations';
 import { defaultAbsorbanceMethod } from '@/utils/absorbanceMethods';
 import { plottedResult, resultCohorts } from '@/utils/absorbanceResultView';
+import { distinctSampleName, sampleReplicate } from '@/utils/sampleIdentity';
 
 export default function ChartVisualization({ samples, analysisType, assayTitle, lang = 'ko', selectedCount = 0 }) {
   const en = lang === 'en';
@@ -20,9 +21,10 @@ export default function ChartVisualization({ samples, analysisType, assayTitle, 
   const metrics = cohort?.metrics || absorbanceMetrics(analysisType, '', lang, defaultAbsorbanceMethod(analysisType));
   const [key, label, unit] = metrics.find(m => m[0] === choice) || metrics[0];
   const group = sample => sample.treatment_name || (en ? 'Unassigned' : '미지정');
+  const sampleLabel = sample => distinctSampleName(sample) || sampleReplicate(sample) || sample.sample_name || group(sample);
   const matrix = {
     columns: metrics.map(([key, label, unit]) => ({key, label, unit})),
-    rows: rows.map(s => ({ name:s.sample_name, group:group(s), values:Object.fromEntries(metrics.map(([key]) => [key,plottedResult(s,key)])) }))
+    rows: rows.map(s => ({ name:sampleLabel(s), group:group(s), values:Object.fromEntries(metrics.map(([key]) => [key,plottedResult(s,key)])) }))
   };
   const identifyMethod = cohort && (cohorts.length > 1 || cohort.method !== defaultAbsorbanceMethod(analysisType));
   const filePrefix = (previewing ? 'example-' : '') + analysisType + (identifyMethod ? '-' + cohort.method : '');
@@ -47,6 +49,6 @@ export default function ChartVisualization({ samples, analysisType, assayTitle, 
         <StudioSelect value={key} onValueChange={setChoice} aria-label={en ? 'Metric' : '비교 지표'}
           options={metrics.map(([value, label]) => ({value,label}))}/>
       </label>}
-      observations={rows.map(s => ({ name:s.sample_name,group:group(s),value:plottedResult(s,key) }))}/>
+      observations={rows.map(s => ({ name:sampleLabel(s),group:group(s),value:plottedResult(s,key) }))}/>
   </section>;
 }
