@@ -77,7 +77,8 @@ export function readAssayCsv(text, type, lang = "ko") {
     }
     const treatment = row.treatment_name || row["Treatment Name"];
     const name = row.sample_name || row["Sample Name"];
-    if (!treatment || !name) throw new Error(`${line} · ${en ? "Enter treatment_name and sample_name." : "treatment_name과 sample_name을 입력하세요."}`);
+    const replicate = row.Replicate || row.replicate;
+    if (!treatment || (!replicate && !name)) throw new Error(`${line} · ${en ? "Enter treatment_name and either replicate or sample_name." : "treatment_name과 함께 replicate 또는 sample_name을 입력하세요."}`);
     const absorbance_values = {};
     for (const field of fields) {
       const str = String(getFieldValueFromRow(row, field)).trim().replace(",", ".");
@@ -86,7 +87,7 @@ export function readAssayCsv(text, type, lang = "ko") {
       absorbance_values[field.key] = Number(str);
     }
     if (type === "sod" && method === LAB_PDF_METHOD && !priorStudioExport && !["517","560"].some(k => k in absorbance_values)) throw new Error(line + " · " + (en ? "Provide a recorded A517 or A560." : "실측한 A517 또는 A560이 필요합니다."));
-    const sample = { treatment_name: treatment, sample_name: name, absorbance_values, analysis_type: type, calculation_method:method };
+    const sample = { treatment_name: treatment, sample_name: name || treatment, absorbance_values, analysis_type: type, calculation_method:method };
     if (method === PREVIOUS_METHOD || (priorStudioExport && method !== UNKNOWN_METHOD && row["Calculation parameters"])) {
       if (!row["Calculation parameters"]) throw new Error(line + " · " + (en ? "A historical result needs its saved calculation parameters." : "이전 계산식에는 당시의 계산 조건이 필요합니다."));
       sample.calculation_parameters = archivedObject(row["Calculation parameters"],line,"Calculation parameters");
@@ -104,7 +105,7 @@ export function readAssayCsv(text, type, lang = "ko") {
       if (source.file && source.sheet && source.well && Array.isArray(source.channels)) sample.plate_import = source;
     }
     if (row.Description || row.description) sample.description = row.Description || row.description;
-    if (row.Replicate || row.replicate) sample.replicate = row.Replicate || row.replicate;
+    if (replicate) sample.replicate = replicate;
     if (type === "h2o2" && (row.Weight || row.weight)) {
       const str = (row.Weight || row.weight).replace(",", ".");
       if (!decimal.test(str) || !Number.isFinite(Number(str)) || Number(str) <= 0) throw new Error(`${line} · ${en ? "Fresh weight must be positive." : "생체중은 양수로 입력하세요."}`);
@@ -126,8 +127,8 @@ export function assayTemplate(type) {
       if (type === "cat") return [-0.048, -0.052, -0.044, -0.046][n];
       return [0.123, 0.145, 0.198, 0.210][n];
     });
-    return [group, `Rep${(n % 2) + 1}`, type, ...readings, ...(type === "h2o2" ? [[.20,.22,.18,.21][n]] : [])];
+    return [group, (n % 2) + 1, ...readings, type, ...(type === "h2o2" ? [[.20,.22,.18,.21][n]] : [])];
   });
-  const headers = ["treatment_name", "sample_name", "analysis_type", ...fields.map(field => field.key), ...(type === "h2o2" ? ["Weight"] : [])];
+  const headers = ["treatment_name", "replicate", ...fields.map(field => field.key), "analysis_type", ...(type === "h2o2" ? ["Weight"] : [])];
   return makeCsv([headers, ...sampleRows]);
 }
