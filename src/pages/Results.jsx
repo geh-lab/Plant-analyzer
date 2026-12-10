@@ -19,6 +19,7 @@ import { readStored } from '@/utils/resultData';
 import { UNKNOWN_METHOD, defaultAbsorbanceMethod, sampleCalculationMethod } from '@/utils/absorbanceMethods';
 import { originalCurveAssays } from '@/utils/originalAbsorbance';
 import { plateSampleIdentity } from '@/utils/plateSampleIdentity';
+import { sampleReplicate } from '@/utils/sampleIdentity';
 import { currentAbsorbanceParameterKey, readCurrentAbsorbanceParameters, readHistoricalAbsorbanceParameters } from '@/utils/calibrationStorage';
 
 const sampleKey = 'phyto_samples';
@@ -127,6 +128,7 @@ function AbsorbanceWorkspace({ type, lang, protocol, back, tab, setTab, transfer
   }
   const calculated = useMemo(() => samples.map(s => ({ ...s, issue: null, ...analyzeSample(s, params) })).sort((a, b) =>
     String(a.treatment_name || '').localeCompare(String(b.treatment_name || ''), lang, { numeric: true }) ||
+    sampleReplicate(a).localeCompare(sampleReplicate(b), lang, { numeric: true }) ||
     String(a.sample_name || '').localeCompare(String(b.sample_name || ''), lang, { numeric: true })), [samples, params, lang]);
   const picked = calculated.filter(s => selectedIds.has(s.id));
   const Manual = en ? ManualInputEn : ManualInput;
